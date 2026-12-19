@@ -49,8 +49,9 @@ test('职业排名对照使用封存记录，东西对调不计升位，降级�
  assert.throws(()=>run('score',lock),/differs from the frozen version/);
 });
 
-test('历史对照报告保留零覆盖、分歧和同批基线，不发布个人记录',()=>{
- const data=JSON.parse(readFileSync(new URL('../src/data/ziweiRankAudit.json',import.meta.url),'utf8'));
+for(const [batch,total] of [['Audit',93],['Replication',16]]){
+test('历史对照报告保留零覆盖、分歧和同批基线，不发布个人记录 · '+total+' 人',()=>{
+ const data=JSON.parse(readFileSync(new URL('../src/data/ziweiRank'+batch+'.json',import.meta.url),'utf8'));
  const doc=readFileSync(new URL('../docs/ziwei-rank-audit.md',import.meta.url),'utf8');
  assert.deepEqual(Object.keys(data).sort(),['lock','observed','sensitivity','strict']);
  for(const key of [data.lock,data.observed]){
@@ -59,7 +60,7 @@ test('历史对照报告保留零覆盖、分歧和同批基线，不发布个�
  }
  for(const g of [data.strict,data.sensitivity]){
   assert.ok(Object.values(g).every(Number.isSafeInteger));
-  assert.equal(g.total,93);
+  assert.equal(g.total,total);
   assert.equal(g.unknown+g.missingDOB,0);
   assert.equal(g.scored+g.abstain,g.total);
   assert.equal(g.hits+g.falsePositive+g.missed,g.scored);
@@ -71,3 +72,4 @@ test('历史对照报告保留零覆盖、分歧和同批基线，不发布个�
  assert.equal(m.hits,m.scored-m.actualYes);
  assert.ok(m.hits<m.baselineHits);
 });
+}

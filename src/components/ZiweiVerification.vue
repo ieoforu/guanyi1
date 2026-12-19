@@ -1,6 +1,7 @@
 <script setup>
 import ZiweiBlindReview from './ZiweiBlindReview.vue';
 import audit from '../data/ziweiRankAudit.json';
+import replication from '../data/ziweiRankReplication.json';
 import {evaluatePersonalEvidence} from '../ziweiBlindReview.js';
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue';
 import {BASIS_LABELS,PROFESSIONAL_VERSION} from '../ziweiProfessionalChart.js';
@@ -101,7 +102,8 @@ async function restore(e){
    <summary>历史对照 · 为什么没有采用无时辰的排名判断</summary>
    <p>六期日本相扑榜单共 {{audit.strict.total}} 人，均缺少可靠出生时辰。逐一比较全天可能的出生时段，要求方向一致时，{{audit.strict.abstain}} 人都无法判断。没有可评分案例，不能计算命中率。</p>
    <p>放宽到超过半天同向，有 {{audit.sensitivity.scored}} 人可判断。盘面全部猜未升，猜中 {{audit.sensitivity.hits}} 人，漏掉 {{audit.sensitivity.missed}} 名升位者。同一批人只按上期胜场判断，猜中 {{audit.sensitivity.baselineHits}} 人。</p>
-   <p>该规则未通过检验。职业排名与职级晋升是不同结果。这批历史资料不计入你的个人记录。</p>
+   <p>另取未参加首批对照的 {{replication.strict.total}} 人复核，严格条件下仍全部弃判。放宽后能判断 {{replication.sensitivity.scored}} 人，盘面猜中 {{replication.sensitivity.hits}} 人，上期战绩猜中 {{replication.sensitivity.baselineHits}} 人。</p>
+   <p>该规则未通过检验。职业排名与职级晋升是不同结果。以上历史资料不计入你的个人记录。</p>
    <a href="https://github.com/ieoforu/guanyi1/blob/main/docs/ziwei-rank-audit.md" target="_blank" rel="noopener noreferrer">查看资料来源、方法和完整结果</a>
   </details>
   <div v-if="!masked" class="tools">
