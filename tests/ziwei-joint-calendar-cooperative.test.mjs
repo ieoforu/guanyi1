@@ -11,7 +11,7 @@ test('共同年历在首位候选的年内就能响应取消，不继续算完�
  try{const r=await buildZiweiJointCalendar(p,'career',2024,12,{yieldControl:()=>Promise.resolve(),shouldCancel:()=>queries>=9});assert.equal(r.status,'cancelled');assert.deepEqual(r.segments,[]);assert.ok(queries<=9,'should stop inside the candidate calendar; actual queries: '+queries);}finally{engine.withOptions=original;}
 });
 
-const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-joint-calendar-1.145.json',import.meta.url),'utf8'));
+const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-joint-calendar-1.217.0.json',import.meta.url),'utf8'));
 const packetFor=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,...spec.extra});if(spec.missingDecades)delete p.candidates[1].decades;return p;};
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const immediate={yieldControl:()=>Promise.resolve()};

@@ -1,0 +1,66 @@
+{
+  "version": "GY-ZW-1.217.0",
+  "syntheticBase": {
+    "date": "1990-06-15",
+    "time": "23:30",
+    "gender": "男",
+    "recordBasis": "standard-beijing",
+    "calculationBasis": "standard-beijing",
+    "dayBoundary": "compare"
+  },
+  "records": [
+    {
+      "spec": {
+        "extra": {},
+        "topic": "career",
+        "date": "2028-06-15",
+        "hour": 12,
+        "short": true
+      },
+      "candidates": 2,
+      "sha256": "8d5d4feebaf99c4d6bb003703d59a5da9fab6914469972d5ec793d057b336cd9"
+    },
+    {
+      "spec": {
+        "extra": {
+          "time": "20:30",
+          "rangeEnd": "1990-06-16T00:30",
+          "dayBoundary": "midnight"
+        },
+        "topic": "study",
+        "date": "1990-06-15",
+        "hour": 0,
+        "short": true
+      },
+      "candidates": 4,
+      "sha256": "bca1d9d38c7467bbd7fb3579ada171d834cce20f76ea7d95d25d0a0d8b685aa3"
+    },
+    {
+      "spec": {
+        "extra": {
+          "transformationTable": "transcription",
+          "horoscopeDivide": "exact",
+          "ageDivide": "birthday"
+        },
+        "topic": "money",
+        "date": "2023-04-06",
+        "hour": 12,
+        "short": false
+      },
+      "candidates": 2,
+      "sha256": "86466e1b0943173de37926b36cef37b22a9f14235b1deb04c135721ebace3160"
+    },
+    {
+      "spec": {
+        "extra": {},
+        "topic": "money",
+        "date": "2028-06-15",
+        "hour": 0,
+        "short": true,
+        "missingDecades": true
+      },
+      "candidates": 2,
+      "sha256": "e6fbeb8118827a9fa80aaf19761e3d1bc03ff18ff5d7e38cde048f04f983ebb6"
+    }
+  ]
+}

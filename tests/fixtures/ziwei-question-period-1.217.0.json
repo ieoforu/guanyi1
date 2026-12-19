@@ -1,0 +1,112 @@
+[
+  {
+    "name": "short",
+    "range": "2027年3月1日至2027年3月3日",
+    "year": 2027,
+    "timeIndex": 0,
+    "input": {
+      "date": "1990-06-15",
+      "time": "23:30",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "compare"
+    },
+    "question": "2027年3月1日至2027年3月3日能正式晋升吗？",
+    "criterion": "2027年3月1日至2027年3月3日正式职级提高",
+    "date": "2027-06-15",
+    "referenceDate": "2026-12-03",
+    "includeSourceMonths": false,
+    "readingSha256": "53e1882f59306e74ea4b39cfd8ca3f38bf463db130e9f5d6df6171f4dccbde2b",
+    "comparisonSha256": "0084594d988330fc27130f827c6e00efeeff33b872f682c4137bc65b526b3e13",
+    "secondReadingSha256": "c2a1a063e7bb89d037744fd0b0dcefa66c4f32ebd0446e1c18db286738b41708"
+  },
+  {
+    "name": "source-spring",
+    "range": "2024年2月8日至2024年2月11日",
+    "year": 2024,
+    "timeIndex": 12,
+    "includeSourceMonths": true,
+    "input": {
+      "date": "1990-06-15",
+      "time": "23:30",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "compare"
+    },
+    "question": "2024年2月8日至2024年2月11日能正式晋升吗？",
+    "criterion": "2024年2月8日至2024年2月11日正式职级提高",
+    "date": "2027-06-15",
+    "referenceDate": "2026-12-03",
+    "readingSha256": "7570aeb1e4de36d9123635f2f242dce26e094ad546b749394067fe33fa5f9c36",
+    "comparisonSha256": "8af56b71e8cc352af5febb2e7091d3376bb497086aae34a938dd47422811ef01",
+    "secondReadingSha256": "d104975806b6d2d043132a8503112232f68aea2c314f566a97bdaec708426366"
+  },
+  {
+    "name": "all-with-gap",
+    "range": "2026年12月30日至2027年1月3日或2027年3月1日至2027年3月3日",
+    "year": "all",
+    "timeIndex": 0,
+    "input": {
+      "date": "1990-06-15",
+      "time": "23:30",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "compare"
+    },
+    "question": "2026年12月30日至2027年1月3日或2027年3月1日至2027年3月3日能正式晋升吗？",
+    "criterion": "2026年12月30日至2027年1月3日或2027年3月1日至2027年3月3日正式职级提高",
+    "date": "2027-06-15",
+    "referenceDate": "2026-12-03",
+    "includeSourceMonths": false,
+    "readingSha256": "3d5fd08bb6d116160d1172199f1fa571d39495c9e0c462a6bff2ef276a7a1291",
+    "comparisonSha256": "a2499f2bae4756cb83d46a67037c99224ad3f0c51875ecafc2cd0e4699f56bf6",
+    "secondReadingSha256": "ffcec7e636ad52ff4ceefaa0bd1ff4c3c3663d69d6bc6c206d3f1b6c153c8c66"
+  },
+  {
+    "name": "upper-boundary",
+    "range": "2099年12月30日至2099年12月31日",
+    "year": 2099,
+    "timeIndex": 12,
+    "includeSourceMonths": true,
+    "input": {
+      "date": "1990-06-15",
+      "time": "23:30",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "compare"
+    },
+    "question": "2099年12月30日至2099年12月31日能正式晋升吗？",
+    "criterion": "2099年12月30日至2099年12月31日正式职级提高",
+    "date": "2027-06-15",
+    "referenceDate": "2026-12-03",
+    "readingSha256": "461a7bd86fe1dfcf8e0ab357a98b7c79d2789090ed2410bd992f576529daade1",
+    "comparisonSha256": "86441e1bc9065f9208c5819120f7d6e4790d10a1586eed82fc912ec86c0a01dc",
+    "secondReadingSha256": "7066c4df303e7cb61c0368310d8b5eb0aca80b628ac58ca3a9ddb2515a0c27cc"
+  },
+  {
+    "name": "childhood",
+    "range": "2024年7月1日至2024年7月2日",
+    "year": 2024,
+    "timeIndex": 0,
+    "input": {
+      "date": "2024-06-15",
+      "time": "23:30",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "compare"
+    },
+    "question": "2024年7月1日至2024年7月2日能正式晋升吗？",
+    "criterion": "2024年7月1日至2024年7月2日正式职级提高",
+    "date": "2027-06-15",
+    "referenceDate": "2026-12-03",
+    "includeSourceMonths": false,
+    "readingSha256": "17006ab0543855e3bed820c78da01e0b08c11960bfb09174a58eede6db835f78",
+    "comparisonSha256": "19d3b4e42c59930cc23e8d89f0d74be1d38e90723501f1ce7d2f5de3478e2417",
+    "secondReadingSha256": "59f3b6ffef265ecc9a97852d40cc8bf1a5184e79df55362534a27d6a15a1b222"
+  }
+]

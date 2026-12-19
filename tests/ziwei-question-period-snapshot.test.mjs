@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';import {interpretZiweiQuestion} from '../src/ziweiQuestion.js';import {buildZiweiQuestionPeriodReading} from '../src/ziweiQuestionPeriodReading.js';import {buildZiweiQuestionPeriodComparison} from '../src/ziweiQuestionPeriodComparison.js';
-const fixtures=JSON.parse(readFileSync(new URL('./fixtures/ziwei-question-period-1.160.json',import.meta.url),'utf8')),fast={yieldControl:()=>Promise.resolve()},hash=r=>createHash('sha256').update(JSON.stringify(r)).digest('hex');
+const fixtures=JSON.parse(readFileSync(new URL('./fixtures/ziwei-question-period-1.217.0.json',import.meta.url),'utf8')),fast={yieldControl:()=>Promise.resolve()},hash=r=>createHash('sha256').update(JSON.stringify(r)).digest('hex');
 const prepare=(f=fixtures[0])=>({p:buildProfessionalChart(f.input),i:interpretZiweiQuestion(f),f});
 const reading=({p,i,f},options={},index=0)=>buildZiweiQuestionPeriodReading(p.candidates[index],i,'career','promotion',f.year,f.timeIndex,f.date,{...fast,includeSourceMonths:f.includeSourceMonths,...options});
 const comparison=({p,i,f},options={})=>buildZiweiQuestionPeriodComparison(p,i,'career','promotion',f.year,f.timeIndex,f.date,{...fast,includeSourceMonths:f.includeSourceMonths,...options});
