@@ -1,4 +1,5 @@
 <script setup>
+import ZiweiPatternFrame from './ZiweiPatternFrame.vue';
 import {computed} from 'vue';
 import {buildTopicGuide} from '../ziweiTopicGuide.js';
 const props=defineProps({report:Object,analysis:Object,candidate:Object,interpretation:Object,date:String,timeIndex:Number,count:Number,incomplete:Boolean});
@@ -24,7 +25,6 @@ const guide=computed(()=>buildTopicGuide(props));
     <p><b>{{guide.focus.name}} · {{guide.focus.stars}}</b></p>
     <p>{{guide.focus.anchor}}</p>
     <p v-if="guide.focus.question">{{guide.focus.question}}</p>
-    <p v-if="guide.supports.length" class="note">同宫辅星 · {{guide.supports.join('、')}}</p>
    </div>
    <div>
     <h5>现实核对</h5>
@@ -46,6 +46,7 @@ const guide=computed(()=>buildTopicGuide(props));
     <p class="note">{{guide.plan.tests.find(t=>t.kind===prompt.kind)?.limit}}</p>
    </div>
   </div>
+  <ZiweiPatternFrame :chart="candidate.chart" :branch-index="guide.focus.branchIndex"/>
   <details class="evidence">
    <summary>{{guide.date?'本命与运限四化 · '+guide.date:'本命四化联系'}}</summary>
    <p class="note">按承化星本命原位归组。生年看本命，十年大限看阶段，流年、流月看所选时间。同一星反复出现只算一条线索。</p>

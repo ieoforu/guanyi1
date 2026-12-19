@@ -1,4 +1,5 @@
 <script setup>
+import ZiweiPatternFrame from './ZiweiPatternFrame.vue';
 import {computed} from 'vue';
 import {buildZiweiLifeReading,buildNatalOutline} from '../ziweiLifeReading.js';
 import {reviewReadingChart} from '../ziweiReadingLens.js';
@@ -34,6 +35,7 @@ const areas=computed(()=>outline.value?buildZiweiLifeReading(props.chart):[]);
         </button>
       </div>
       <p v-if="outline.tension">{{outline.tension}}</p>
+      <ZiweiPatternFrame :chart="chart" :branch-index="outline.positions[0].branchIndex" choose/>
       <h4 class="zlife-title">把盘面放回生活</h4>
       <p class="zlife-note">以下是从传统象意提出的核对问题。用具体经历检验，反例也要保留。单凭盘面无法认定个人特质或未来结果。</p>
       <div class="zlife-grid">
