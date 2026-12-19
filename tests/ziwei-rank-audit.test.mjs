@@ -37,6 +37,14 @@ test('职业排名对照使用封存记录，东西对调不计升位，降级�
   actualYes:2,calledYes:2,falsePositive:1,missed:1,onlyRule:2,onlyBaseline:2});
  assert.equal(done.sensitivity.scored,0);
  assert.equal(done.sensitivity.abstain,6);
+ // A participant already seen in 2025 cannot be included even in 2014.
+ mkdirSync(join(work,'replication','jan'),{recursive:true});
+ for(const year of [2014,2016,2018,2020,2022,2024]){
+  const east=[6,7].map(rikishiID=>({rikishiID,rank:'Maegashira 3 East',wins:9}));
+  write('replication/jan/'+year+'.json',{bashoId:year+'01',east,west:[]});
+  write('replication/locked-'+year+'.json',year===2014?[{id:7,year,number:3,baseline:'yes',strict:'no',sensitivity:'no'}]:[]);
+ }
+ assert.match(run('freeze','--replicate'),/^observations 1 SHA256 /);
  write('locked-2015.json',[{id:1,year:2015,number:3,baseline:'yes',strict:'yes',sensitivity:'abstain'}]);
  assert.throws(()=>run('score',lock),/differs from the frozen version/);
 });

@@ -73,3 +73,9 @@ node scripts/ziwei-rank-audit.mjs freeze "$work" --replicate
 # 公开并验证第二批校验值后，设置 digest 并核对
 node scripts/ziwei-rank-audit.mjs score "$work" "$digest" --replicate
 ```
+
+第二批初始记录见下。六个年份依次新增 7、1、0、1、2、5 人，共 16 人。已核对两批编号无重叠。仅凭人数便可确定无法达到 30 例的评分门槛。尚未取得第二批三月结果。
+
+```text
+SHA256 dbf43181d360238d8ca620f159070c6d883d9f76d4eddbcab71fc06a40507736
+```
