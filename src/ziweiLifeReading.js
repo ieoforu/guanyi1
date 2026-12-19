@@ -1,3 +1,4 @@
+import {pairedReading,palaceCheck,transformationQuestions} from './ziweiReadingLens.js';
 import {readZiweiPalace} from './ziweiPalaceReading.js';
 
 // Contemporary examples of the registered traditional symbols. Each example
@@ -19,7 +20,7 @@ const modern = {
   破军:['拆解旧结构、重做流程、接受变动成本','先试行一套新办法，再用反馈决定保留或调整'],
 };
 const palaceWork = {
-  命宫:'看你发起事情、作选择和表现自己的方式。',
+  命宫:'看你在没有外部指令时怎样作选择。',
   兄弟:'看手足、同辈间怎样分工、互相帮助和保留各自的空间。',
   夫妻:'看亲密关系里谁提议、谁定案，怎样照顾感受与分担生活。',
   子女:'看与晚辈、学生或自己长期培育的作品相处时，怎样给空间与反馈。',
@@ -27,21 +28,14 @@ const palaceWork = {
   疾厄:'把象意落在自我照护、压力节奏和恢复习惯上。',
   迁移:'看换环境、见客户或接触陌生团队时，怎样适应并发挥长处。',
   交友:'看社群与合作网络中，如何建立分工、利益边界和信任。',
-  官禄:'看在工作里更容易拿起哪类任务、靠什么交付成果。',
+  官禄:'看工作任务、决策权限和交付标准。',
   田宅:'看如何安排居住、共同空间与长期积累。',
   福德:'看安静下来后真正重视的东西，以及什么能恢复精力。',
   父母:'看与长辈、导师或制度支持互动时，怎样接受经验与表达边界。',
 };
-const special = {
-  '夫妻/紫微':'例如两个人安排住处、家庭开支或与长辈往来时，可能更在意谁能统筹和拍板。成熟的表现是愿意扛责任、把信息讲透，再一起定案；分工失衡时，容易变成一个人包办。',
-  '财帛/武曲':'例如做项目时习惯先算工时、回款和毛利，或用预算表管理固定支出。盘面由执行、结算和资源掌控来读收入方式，积蓄还要对照田宅与福德。',
-  '财帛/天府':'例如更关心手上还有多少可周转资源、应急金够不够，收入到账后容易先安排固定份额再花用。',
-  '官禄/天机':'例如擅长产品梳理、排程、研究或流程优化。优势在找到可行方案，工作条件变化太快时也需要清楚的定案节点。',
-  '夫妻/天同':'例如遇到家务或假期分配有分歧时，往往先顾双方感受。太想维持和气时，重要分工可能一直没有说定。',
-};
 export const ZIWEI_BRIGHTNESS_PLAIN = {
-  庙:'星性的表达条件较充分，容易发挥其惯常长处。',
-  旺:'星性表现明显，长处和相应压力都容易看见。',
+  庙:'传统上视为表达条件较充分。',
+  旺:'传统上强调这颗星的特性。',
   得:'有可以发挥的条件，遇到合适情境时较容易用上。',
   利:'有些情境较顺手，发挥范围要结合宫位以及其他星曜。',
   平:'表现较中性，尤其要看同宫与三方的配合。',
@@ -49,29 +43,21 @@ export const ZIWEI_BRIGHTNESS_PLAIN = {
   陷:'星性的表达较易遇到阻力或不稳，宜看如何调节和补足条件。',
 };
 const transformations = {
-  禄:['资源、机会与愿意投入','容易把更多时间、资源或关注带进这一块，也要看投入是否有回报。'],
-  权:['主导、责任与推进力','常见的画面是更愿意拍板或多担任务，团队或伴侣需要明确如何共同决定。'],
-  科:['条理、专业表达与被认可','例如用文件、作品、资格或清楚的说法，让能力或安排更容易被理解。'],
-  忌:['反复关注、牵挂与磨合','例如同一件事容易反复确认或想得更久，适合把成本、边界及责任写明。'],
+  禄:'资源和投入。新增的资源从哪里来，最后能留下多少？',
+  权:'主导与责任。承担结果的人是否也有决定权？',
+  科:'表达与认可。有没有独立于自我评价的书面反馈或作品记录？',
+  忌:'反复与牵挂。找出反复投入的环节，区分必要复核和无效返工。',
 };
 const friction = {
-  擎羊:'遇到分歧容易直接说、直接做，先谈清边界和不能承受的代价。',
-  陀罗:'事情常需要多一道确认，反复修改或进度拖延时，确认卡在哪一步。',
-  火星:'事情一急就容易立刻反应，临时决定前可以先留出缓冲时间。',
-  铃星:'急迫感或心里累积的紧张容易在某一刻显出来，先讲清触发点。',
-  地空:'构想与手头可用的资源可能有落差，先用小规模试做验证。',
-  地劫:'中途额外的耗费或遗漏值得留意，分段验收并预留余量。',
+  擎羊:'发生分歧时，直接推进省下了多少时间，又增加了多少协调成本？',
+  陀罗:'把等待和返工分开，哪一步真正影响进度？',
+  火星:'临时决定前留出缓冲，比较前后两次决定的代价。',
+  铃星:'回想一次突然中断的沟通，之前有哪些顾虑没有说出口？',
+  地空:'先用手头资源做一次小规模试验，检查设想能否落地。',
+  地劫:'核对预算外支出，区分一次性损耗与持续性成本。',
 };
-
-export function ziweiTransformationReading(star, kind, palaceName) {
-  const entries = transformations[kind];
-  if (!entries) return '';
-  if (kind === '禄' && palaceName === '夫妻') {
-    const example = star === '紫微' ? '例如更愿意把生活安排好、承担开支或主动协调家人。' :
-      '例如愿意为共同生活花时间、出资源，或主动创造相处机会。';
-    return `${star}化禄把关系里的资源和投入放大。${example}也要看投入、决定和责任是否由双方商量。`;
-  }
-  return `${star}化${kind}在${palaceName}，可从${entries[0]}来读。${entries[1]}`;
+export function ziweiTransformationReading(star,kind,palaceName){
+  return transformations[kind]?star+'化'+kind+'在'+palaceName+'，关注'+transformations[kind]:'';
 }
 
 export function buildZiweiPalaceLifeReading(reading) {
@@ -80,15 +66,14 @@ export function buildZiweiPalaceLifeReading(reading) {
   const location = palaceWork[palace.name];
   const annotate = note => ({
     ...note,
-    example: special[palace.name+'/'+note.name] ||
-      (modern[note.name] ? `放到${palace.name}，可观察${modern[note.name][0]}的方式。日常例子是${modern[note.name][1]}。` : ''),
+    example: starNotes.length===1&&modern[note.name]?'例如'+modern[note.name][1]+'。':'',
     brightnessReading: ZIWEI_BRIGHTNESS_PLAIN[note.brightness] || '',
     transformationReading: ziweiTransformationReading(note.name,note.mutagen,palace.name),
     frictionReading: friction[note.name] || '',
   });
   const stars = starNotes.map(annotate);
   const supports = supportNotes.map(annotate);
-  return {location, stars, supports,
+  return {location, stars, supports,check:palaceCheck(palace.name),pair:pairedReading(stars),
     changes:[...stars,...supports].filter(star=>star.transformationReading),
     friction:[...stars,...supports].filter(star=>star.frictionReading)};
 }
@@ -122,15 +107,52 @@ export function buildZiweiLifeReading(chart) {
     const angles = anchors.flatMap(star=>modern[star.name]?.[0] || []);
     const origin = hasMain ? `本宫${anchors.map(star=>star.name).join('、')}` :
       `本宫无十四主星。对宫${reading.opposite?.name||''}${anchors.map(star=>star.name).join('、')||'也无十四主星'}，单列为参照`;
-    const example = hasMain ? details.stars.find(star=>star.example)?.example :
+    const example = hasMain ? details.pair||details.stars[0]?.example :
       (angles.length ? `可先从对宫的${angles.join('及')}理解外部配合，再回看本宫已有的辅星和四化。` : '');
     const related = [...new Set([...reading.related.filter(Boolean),...context.map(key=>byName.get(key)).filter(Boolean)])];
     const tensions = details.friction.map(s=>`${s.name}同宫。${s.frictionReading}`);
-    return [{title,branchIndex:palace.branchIndex,headline:palaceSummary(palace),intro:
+    return [{title,name,isBody:palace.isBody,check:details.check,branchIndex:palace.branchIndex,headline:palaceSummary(palace),intro:
       `${details.location}${origin}${hasMain&&angles.length?'，象意可从'+angles.join('及')+'切入':''}。`,
     example,changes:details.changes.map(star=>star.transformationReading),tensions,
-    related:related.map(palaceSummary),
+    related:related.map(p=>{
+      const delta=(p.branchIndex-palace.branchIndex+12)%12;
+      const role=delta===6?'对宫':[4,8].includes(delta)?'三合':'主题关联';
+      return role+' · '+palaceSummary(p)+' · '+palaceCheck(p.name).subject;
+    }),
     limit:name==='财帛'?'盘面可比较收入、积累和压力的象意。实际财富等级还要核收入、资产和负债。':
       name==='夫妻'?'这组宫位描述相处方式与关系需求。实际婚姻状态、伴侣身份和婚期需要现实资料。':''}];
   });
+}
+
+// The two trines and the opposite are physical relationships. A separate
+// topic link (e.g. income to housing) is never relabelled as a trine.
+export function describeReadingPalace(chart,palace){
+  const stars=palace.majorStars;
+  const {subject}=palaceCheck(palace.name);
+  const opposite=chart.palaces.find(p=>p.branchIndex===(palace.branchIndex+6)%12);
+  const angle=stars.map(s=>modern[s.name]?.[0]).filter(Boolean).join(' / ');
+  const reference=opposite?.majorStars.map(s=>s.name).join('、');
+  return {
+    name:palace.name,branch:palace.branch,branchIndex:palace.branchIndex,subject,
+    stars:stars.map(s=>s.name+(s.mutagen?'化'+s.mutagen:'')).join('、')||'无十四主星',
+    anchor:angle||('先看本宫辅星与四化。对宫'+opposite?.name+'的'+(reference||'宫位背景')+'只作参照'),
+    question:pairedReading(stars)||(stars.length===1&&modern[stars[0].name]?'回想最近一次需要你'+modern[stars[0].name][1]+'的场合，结果怎样？':''),
+  };
+}
+
+export function buildNatalOutline(chart){
+  const get=name=>chart.palaces.find(p=>p.name===name);
+  const life=get('命宫'),body=chart.palaces.find(p=>p.isBody);
+  if(!life||!body)return null;
+  const positions=['命宫','官禄','财帛','迁移'].map(name=>describeReadingPalace(chart,get(name)));
+  const bodyCheck=palaceCheck(body.name);
+  const changes=chart.palaces.flatMap(p=>[...p.majorStars,...p.supportStars].filter(s=>s.mutagen)
+    .map(s=>({star:s.name,kind:s.mutagen,palace:p.name,branchIndex:p.branchIndex,
+      subject:palaceCheck(p.name).subject,question:transformationQuestions(p.name)[s.mutagen]})))
+    .sort((a,b)=>'禄权科忌'.indexOf(a.kind)-'禄权科忌'.indexOf(b.kind));
+  const grouped=chart.palaces.map(p=>changes.filter(c=>p.name===c.palace)).find(rows=>rows.length>1&&rows.some(c=>c.kind==='忌'));
+  const tension=grouped?'本命'+grouped[0].palace+'同见'+grouped.map(c=>c.star+'化'+c.kind).join('、')+'。核对这方面的投入和代价能否分别举出实例，勿以四化相抵。':'';
+  return {positions,body:body.name,tension,changes,
+    focus:life===body?'命身同宫。可以把“我会怎么选”和“我实际怎么做”放在同一件事里比较，留意没有兑现的打算。':
+      '身宫落'+body.name+'。从命宫看选择方式，再到'+bodyCheck.subject+'这件事上核对实际行动。两者不一致时，优先看当时的条件。'};
 }
