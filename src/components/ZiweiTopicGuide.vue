@@ -1,4 +1,6 @@
 <script setup>
+import ZiweiObservationWindow from './ZiweiObservationWindow.vue';
+defineEmits(['select-date']);
 import ZiweiPatternFrame from './ZiweiPatternFrame.vue';
 import {computed} from 'vue';
 import {buildTopicGuide} from '../ziweiTopicGuide.js';
@@ -47,6 +49,8 @@ const guide=computed(()=>buildTopicGuide(props));
    </div>
   </div>
   <ZiweiPatternFrame :chart="candidate.chart" :branch-index="guide.focus.branchIndex"/>
+  <ZiweiObservationWindow :candidate="candidate" :guide="guide" :topic-id="report.topic.id" :interpretation="interpretation"
+    :date="date" :time-index="timeIndex" @select-date="$emit('select-date',$event)"/>
   <details class="evidence">
    <summary>{{guide.date?'本命与运限四化 · '+guide.date:'本命四化联系'}}</summary>
    <p class="note">按承化星本命原位归组。生年看本命，十年大限看阶段，流年、流月看所选时间。同一星反复出现只算一条线索。</p>
