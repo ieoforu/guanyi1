@@ -10,9 +10,11 @@ import {natalEngine,periodEngine} from '../src/ziweiEngine.js';
 import {reviewZiweiCandidateMutagens} from '../src/ziweiCandidateMutagens.js';
 import {forecastDirection} from '../src/ziweiForecast.js';
 
-const [, ,mode,folder,yearArg]=process.argv;
+const [mode,folder,yearArg]=process.argv.slice(2).filter(a=>a!=='--replicate');
 assert(folder,'Pass a local audit directory outside the repository.');
-const root=resolve(folder),years=[2015,2017,2019,2021,2023,2025];
+const replication=process.argv.slice(2).includes('--replicate');
+const original=[2015,2017,2019,2021,2023,2025],years=replication?[2014,2016,2018,2020,2022,2024]:original;
+const root=replication?resolve(folder,'replication'):resolve(folder);
 const read=name=>JSON.parse(readFileSync(join(root,name),'utf8'));
 const save=(name,data)=>writeFileSync(join(root,name),JSON.stringify(data)+'\n',{mode:0o600,flag:'wx'});
 const checksum=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -24,10 +26,11 @@ const list=(data,month)=>{
   assert.equal(new Set(all.map(r=>r.rikishiID)).size,all.length);
   return all;
 };
-function cohort(){
-  const seen=new Set(),rows=[];
-  for(const year of years){
-    for(const p of list(read('jan/'+year+'.json'),year+'01')){
+function entrants(batches,base,seen=new Set()){
+  const rows=[];
+  for(const year of batches){
+    const january=JSON.parse(readFileSync(join(base,'jan',year+'.json'),'utf8'));
+    for(const p of list(january,year+'01')){
       const rank=/^Maegashira (\d+) (East|West)$/.exec(p.rank);
       if(!rank||seen.has(p.rikishiID))continue;
       assert(Number.isSafeInteger(p.rikishiID)&&Number.isInteger(p.wins));
@@ -36,6 +39,11 @@ function cohort(){
     }
   }
   return rows.sort((a,b)=>a.year-b.year||a.id-b.id);
+}
+function cohort(){
+  // For the second sample, exclude all first-sample IDs, using January inputs only.
+  const excluded=replication?entrants(original,resolve(folder)).map(r=>r.id):[];
+  return entrants(years,root,new Set(excluded));
 }
 function masked(row,birth){
   if(!birth||!Number.isFinite(Date.parse(birth)))return {...row,strict:'unknown',sensitivity:'unknown'};

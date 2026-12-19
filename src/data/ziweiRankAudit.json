@@ -1,0 +1,34 @@
+{
+  "lock": "096dd60b5c223ac8622289eca8e0bb1da7925bd0cd1824b06e2e5d26af7b0ae5",
+  "observed": "d64ee0ea5bf5784a17d0f9764c66bbe18d65d3674b6e77ff6c5539c240b2dae7",
+  "strict": {
+    "total": 93,
+    "missingDOB": 0,
+    "unknown": 0,
+    "abstain": 93,
+    "scored": 0,
+    "hits": 0,
+    "baselineHits": 0,
+    "actualYes": 0,
+    "calledYes": 0,
+    "falsePositive": 0,
+    "missed": 0,
+    "onlyRule": 0,
+    "onlyBaseline": 0
+  },
+  "sensitivity": {
+    "total": 93,
+    "missingDOB": 0,
+    "unknown": 0,
+    "abstain": 64,
+    "scored": 29,
+    "hits": 17,
+    "baselineHits": 28,
+    "actualYes": 12,
+    "calledYes": 0,
+    "falsePositive": 0,
+    "missed": 12,
+    "onlyRule": 1,
+    "onlyBaseline": 12
+  }
+}
