@@ -33,8 +33,9 @@ test('晚子时进日：春节前一天即切换年层；2099年末不偷偷推�
  assert.equal(buildZiweiMonthCalendar(c,2099,12).segments.at(-1).end,'2099-12-30');
  assert.throws(()=>professionalPeriods(c,'2099-12-31',12),/2100/);
 });
-test('出生年仅从出生日期覆盖，倒置年份、非法时辰和超界年份拒绝',()=>{
- const c=candidate();assert.equal(buildZiweiMonthCalendar(c,1990).segments[0].start,'1990-06-15');
+test('出生年从查询时辰首个有效日期覆盖，倒置年份、非法时辰和超界年份拒绝',()=>{
+ const c=candidate();assert.equal(buildZiweiMonthCalendar(c,1990).segments[0].start,'1990-06-16');
+ assert.equal(buildZiweiMonthCalendar(c,1990,c.options.timeIndex).segments[0].start,'1990-06-15');
  assert.throws(()=>buildZiweiMonthCalendar(c,1989));assert.throws(()=>buildZiweiMonthCalendar(c,2100));assert.throws(()=>buildZiweiMonthCalendar(c,2024,13));
 });
 test('分层四化保留本命宫名与本层宫名，重复结构不换算概率',()=>{

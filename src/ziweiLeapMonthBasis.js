@@ -1,6 +1,7 @@
-import {astro,version} from 'iztro';
+import {version} from 'iztro';
+import {natalEngine} from './ziweiEngine.js';
 import {Solar} from 'lunar-javascript';
-import {parseZiweiWallTime} from './ziweiTime.js';
+import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
 import {ZIWEI_LEAP_SOFTWARE_SOURCE as source} from './data/ziweiLeapSoftwareSource.js';
 const mod=n=>(n%12+12)%12;
@@ -14,7 +15,7 @@ export function reviewZiweiLeapMonthBasis(candidate){
   if(version!=='2.6.5')return held('当前软件版本与本节已核实现不对应。');
   const o=candidate?.options,c=o?.config,chart=candidate?.chart;
   if(o?.type!=='solar'||o.language!=='zh-CN'||!['男','女'].includes(o.gender)||!Number.isInteger(o.timeIndex)||o.timeIndex<0||o.timeIndex>12||typeof o.fixLeap!=='boolean'||!['current','forward'].includes(c?.dayDivide)||!['zhongzhou','default'].includes(c.algorithm)||!['normal','exact'].includes(c.yearDivide)||!['normal','exact'].includes(c.horoscopeDivide)||!['normal','birthday'].includes(c.ageDivide))return held('本次日期、时辰或安星口径不足，先重新生成候选。');
-  const clock=parseZiweiWallTime(candidate.time?.calculationTime),clockHour=clock.hour===23?12:Math.floor((clock.hour+1)/2);
+  const clock=parseZiweiWallTime(candidate.time?.calculationTime),clockHour=ziweiClockSlot(clock.hour);
   if(clock.normalized.slice(0,10)!==o.dateStr||clockHour!==o.timeIndex)return held('采用钟表日期或时辰与本盘设置不对应，暂缓用月说明。');
   const late=o.timeIndex===12&&c.dayDivide==='forward',effective=Solar.fromYmd(...o.dateStr.split('-').map(Number)).next(late?1:0),effectiveDate=effective.toYmd();
   parseZiweiWallTime(effectiveDate+'T12:00');
@@ -22,7 +23,7 @@ export function reviewZiweiLeapMonthBasis(candidate){
   if(lunarId(chart?.rawDates?.lunarDate)!==lunarId(expected))return held('本盘农历日期与采用日期、换日设置不对应。');
   // Fresh calculation retains each chart's own configuration. Verify the
   // existing natal frame before describing its month; do not repair it here.
-  const raw=astro.withOptions(o).toJSON(),ps=chart.palaces;
+  const raw=natalEngine(o).toJSON(),ps=chart.palaces;
   if(lunarId(raw.rawDates.lunarDate)!==lunarId(expected)||!Array.isArray(ps)||ps.length!==12||new Set(ps.map(p=>p?.index)).size!==12||raw.palaces.some(p=>{const a=ps.find(a=>a?.index===p.index);return !a||a.name!==nameOf(p.name)||a.branch!==p.earthlyBranch||a.branchIndex!==ZIWEI_BRANCHES.indexOf(p.earthlyBranch)||a.ganzhi!==p.heavenlyStem+p.earthlyBranch;})||chart.life!==raw.earthlyBranchOfSoulPalace||chart.body!==raw.earthlyBranchOfBodyPalace)return held('当前命身宫或宫位框架与采用设置不对应，先重新排盘。');
   const soul=raw.palaces.find(p=>p.name==='命宫'),hour=o.timeIndex%12;
   const actualMonthIndex=mod(soul.index+hour),addNatal=expected.isLeap&&o.fixLeap&&expected.lunarDay>15;

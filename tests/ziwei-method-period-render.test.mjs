@@ -9,7 +9,7 @@ test('主盘实际口径页同时保留本命与运限两个独立入口，运�
 });
 test('真实模板显示同一查询、两侧采用日与六层独立事实，以及本命与本层双宫名',async()=>{
  const $=await render();assert.match($('.zpmethod-query').text(),/2028-02-03.*晚子时.*只切换|2028-02-03.*晚子时.*仅切换/);assert.equal($('.zpmethod-layer').length,6);assert.match($('.zpmethod').text(),/虚岁核对/);assert.match($('[aria-label="流年的单项口径运限对照"]').text(),/右弼化科.*太阳化科/s);assert.match($('.zpmethod').text(),/本层.*本命/s);assert.equal($('.zpmethod button').length,1);
- const held=await render({c:candidate('2020-06-01'),axis:'ageDivide',date:'2020-06-01',hour:0});assert.match(held('[aria-label="大限的单项口径运限对照"]').text(),/童限.*尚未进入/s);assert.match(held('[aria-label="大限的单项口径运限对照"]').text(),/不展示占位四化/);
+ const held=await render({c:candidate('2020-06-01'),axis:'ageDivide',date:'2020-06-01',hour:6});assert.match(held('[aria-label="大限的单项口径运限对照"]').text(),/童限.*尚未进入/s);assert.match(held('[aria-label="大限的单项口径运限对照"]').text(),/不展示占位四化/);
 });
 test('新候选、日期、时辰或比较轴立即清除旧结果，下一次仅计算当前查询',()=>{
  const script=compileScript(parse(readFileSync(new URL('../src/components/ZiweiMethodPeriodComparison.vue',import.meta.url),'utf8')).descriptor,{id:'period-method',genDefaultAs:'Component'}).content,code=script.replace(/^import\s+\{([^}]+)\}\s+from ['"]vue['"];?\r?$/gm,'const {$1}=Vue;').replace(/^import\s+\{([^}]+)\}\s+from ['"][^'"]+ziweiMethodComparison\.js['"];?\r?$/gm,'const {$1}=comparison;').replace(/^import\s+\{([^}]+)\}\s+from ['"][^'"]+ziweiMethodPeriodComparison\.js['"];?\r?$/gm,'const {$1}=periodComparison;');

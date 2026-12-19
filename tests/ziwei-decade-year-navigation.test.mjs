@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
 import {astro} from 'iztro';import {Solar} from 'lunar-javascript';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessional.js';
 import {buildZiweiDecadeYearNavigation as navigate} from '../src/ziweiDecadeYearNavigation.js';
+import {periodEngine} from '../src/ziweiEngine.js';
 import {ziweiNominalAge} from '../src/ziweiPeriodBasis.js';
 const make=extra=>buildProfessionalChart({date:'1990-12-31',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight',...extra}).candidates[0];
 const query='2027-07-01';
@@ -35,10 +36,20 @@ test('晚子进日只前移一次入口钟表日，保留当前查询时辰与�
  const p=professionalPeriods(b,query,12);for(const e of late.entries)assert.equal(professionalPeriods(b,e.date,12).decadal.index,p.decadal.index);
 });
 
-test('闰月重复月日的生日规则不假设年龄单调，入口年份与逐日实际软件覆盖一致',()=>{
- const c=make({date:'1990-03-20',ageDivide:'birthday'}),date='2023-04-01',p=professionalPeriods(c,date),r=read(c,date),engine=astro.withOptions(c.options),seen=new Set(),ages=[];
- assert.equal(r.status,'ready');for(let d=Solar.fromYmd(2023,1,1);d.toYmd()<='2023-12-31';d=d.next(1)){const actual=engine.horoscope(d.toYmd(),0);ages.push(actual.age.nominalAge);if(actual.decadal.name==='大限'&&actual.decadal.index===p.decadal.index)seen.add(2023);}
- assert.ok(ages.some((a,i)=>i&&a<ages[i-1]),'synthetic birthday fixture must expose the repeated-month decrease');assert.equal(indexes(r).includes(2023),seen.has(2023));for(const e of r.entries)assert.equal(engine.horoscope(e.date,0).decadal.index,p.decadal.index);
+test('闰月重复月日时，原库会退回一岁，修正后逐日年龄连续且大限年份入口吻合',()=>{
+ const c=make({date:'1990-03-20',ageDivide:'birthday'}),date='2023-04-01',p=professionalPeriods(c,date),r=read(c,date);
+ const raw=astro.withOptions(c.options),engine=periodEngine(c.options),seen=new Set(),ages=[];
+ assert.equal(r.status,'ready');
+ assert.equal(raw.horoscope('2023-03-21',0).age.nominalAge-raw.horoscope('2023-03-22',0).age.nominalAge,1);
+ for(let d=Solar.fromYmd(2023,1,1);d.toYmd()<='2023-12-31';d=d.next(1)){
+  const actual=engine.periods(d.toYmd(),0);
+  ages.push(actual.age.nominalAge);
+  if(actual.decadal.name==='大限'&&actual.decadal.index===p.decadal.index)seen.add(2023);
+ }
+ assert.ok(ages.every((a,i)=>!i||a>=ages[i-1]));
+ assert.equal(ages.at(-1)-ages[0],1);
+ assert.equal(indexes(r).includes(2023),seen.has(2023));
+ for(const e of r.entries)assert.equal(engine.periods(e.date,0).decadal.index,p.decadal.index);
  const leap=make({date:'2023-03-25',ageDivide:'birthday'});assert.equal(leap.chart.rawDates.lunarDate.isLeap,true);assert.equal(read(leap,'2045-07-01').status,'ready');
 });
 

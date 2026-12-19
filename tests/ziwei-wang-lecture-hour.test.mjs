@@ -30,7 +30,7 @@ test('晚子采用日仅推进一次，跨春节仍为子宫；0点换日保留�
  const c=candidate({dayBoundary:'zi-start'}),late=reviewWangLectureHour(c,'2024-02-09',12),next=reviewWangLectureHour(c,'2024-02-10',0);
  assert.equal(late.scope.effectiveDate,'2024-02-10');assert.equal(late.scope.advanced,true);assert.deepEqual(late.position,next.position);
  const current=reviewWangLectureHour(candidate(),'2024-02-09',12);assert.equal(current.scope.effectiveDate,'2024-02-09');assert.equal(current.scope.advanced,false);assert.deepEqual(current.position,late.position);
- const outside=reviewWangLectureHour(c,'2099-12-31',12);assert.equal(outside.status,'held');assert.equal(outside.position,null);assert.match(outside.reason,/1950—2099/);
+ const outside=reviewWangLectureHour(c,'2099-12-31',12);assert.equal(outside.status,'held');assert.equal(outside.position,null);assert.match(outside.reason,/推进2100年.*超出/);
 });
 
 test('非法查询、缺失候选与不完整本命框架暂停，不能凭时支填出看似完整的宫位',()=>{

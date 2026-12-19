@@ -11,6 +11,9 @@ test('五个单项每次只改变对应采用字段，其余出生与口径完�
   const c=candidate(extra),before=JSON.stringify(c),calls=[],saved=engine.withOptions;engine.withOptions=options=>{calls.push(structuredClone(options));return saved(options);};let r;try{r=compare(c,id);}finally{engine.withOptions=saved;}
   assert.equal(r.status,'ready',id);assert.equal(calls.length,2,id+' should calculate each setting once');assert.equal(JSON.stringify(c),before);assert.equal(r.review.rows.length,12);assert.equal(r.review.summary.length,5);assert.equal(r.review.sides[0].context.label,'当前采用');assert.equal(r.review.sides[1].context.label,'仅切换'+r.name);
   const expected=structuredClone(c.options);if(id==='fixLeap')expected.fixLeap=!expected.fixLeap;else if(id==='mutagens')expected.config.mutagens=structuredClone(extra.transformationTable==='transcription'?ZIWEI_SOFTWARE_TRANSFORMATIONS:ZIWEI_REPRODUCTION_TRANSFORMATIONS);else{const choices={algorithm:['zhongzhou','default'],dayDivide:['current','forward'],yearDivide:['normal','exact']};expected.config[id]=choices[id].find(v=>v!==expected.config[id]);}
+  // Only the temporary natal engine ties both iztro boundary switches
+  // to the natal year. The submitted period rule stays intact.
+  expected.config.horoscopeDivide=expected.config.yearDivide;
   assert.deepEqual(calls[0],expected);assert.deepEqual(calls[1],c.options);assert.ok(r.review.rows.every(r=>r.facets.every(f=>f.values.every(v=>v.available))));assert.equal(r.candidate,undefined);assert.equal(r.packet,undefined);
  }
 });

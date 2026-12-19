@@ -51,7 +51,7 @@ test('对照筛选清除返回位置，断开的源节点、后续换查询及�
 test('跨日候选使旧查询早于新生日时保留查询记录，回到本命并说明原因，仍可阅读正确原位',async()=>{
  const h=professionalLifecycle(),s=h.state;try{
   await setProfessionalInput(s,{date:'2000-01-01',time:'23:59',rangeEnd:'2000-01-02T00:01',dayBoundary:'midnight'});const p=s.packet.value;assert.equal(p.candidates.length,2);
-  s.selectedId.value=p.candidates[0].id;s.periodDate.value='2000-01-01';s.calculatePeriod();s.scope.value='yearly';let focused=0;s.palaceReadingElement.value={isConnected:true,focus:()=>focused++,scrollIntoView(){}};
+  s.selectedId.value=p.candidates[0].id;s.periodDate.value='2000-01-01';s.periodTime.value=12;s.calculatePeriod();assert.ok(s.periods.value);s.scope.value='yearly';let focused=0;s.palaceReadingElement.value={isConnected:true,focus:()=>focused++,scrollIntoView(){}};
   const request=create(p,p.candidates[0].id,p.candidates[1].id);await s.openNatalPairPalace({request,row:request.review.rows[0],index:1,returnElement:source().element});
   assert.equal(s.candidate.value,p.candidates[1]);assert.equal(s.periodDate.value,'2000-01-01');assert.equal(s.periods.value,null);assert.equal(s.scope.value,'origin');assert.match(s.periodError.value,/不能早于出生日期/);assert.equal(s.selectedBranch.value,0);assert.equal(focused,1);assert.ok(s.natalPairReturn.value);
  }finally{h.unmount();}

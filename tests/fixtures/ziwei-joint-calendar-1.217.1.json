@@ -1,5 +1,5 @@
 {
-  "version": "GY-ZW-1.217.0",
+  "version": "GY-ZW-1.217.1",
   "syntheticBase": {
     "date": "2024-12-30",
     "time": "23:30",
@@ -17,7 +17,7 @@
         "extra": {}
       },
       "segments": 3,
-      "sha256": "8aed907b681ce54147bc6db1f27310e2c1c20fd2636b1efcf803be41d10e14ca"
+      "sha256": "29b0fabb76bc78bd9cb34de98908f19b69feca0fce3020227a0099c4e3a6af9f"
     },
     {
       "spec": {
@@ -35,7 +35,7 @@
         }
       },
       "segments": 3,
-      "sha256": "43b4887c63d04d8764e20ac90a9937850bc0ca5ffe59b99eeebf10e15657d69b"
+      "sha256": "1e02995c26a58e2d0b2429eea3c1238134697b34328e0b88b2269e1c8d50a9c9"
     },
     {
       "spec": {
@@ -45,8 +45,8 @@
         "extra": {},
         "missingDecades": true
       },
-      "segments": 3,
-      "sha256": "7776eb1166113552fa9e6bade881f400de4686ebca1230c790a4304ff7862417"
+      "segments": 2,
+      "sha256": "b29b5e6cab87345fd60941f3f62c373e0e6a0d60a80debea5927df8635a92b7c"
     }
   ]
 }

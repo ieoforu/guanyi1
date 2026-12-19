@@ -4,6 +4,9 @@ const nominal=day=>Date.UTC(...day.split('-').map((n,i)=>i===1?Number(n)-1:Numbe
 const transitions=ZIWEI_PRC_DST.map(row=>({...row,startUtc:nominal(row.start)+2*HOUR-8*HOUR,endUtc:nominal(row.end)+2*HOUR-9*HOUR}));
 const formatWall=ms=>new Date(ms).toISOString().slice(0,19);
 
+// Keep 00:00 (early Zi, 0) distinct from 23:00 (late Zi, 12).
+export const ziweiClockSlot=hour=>Math.floor((hour+1)/2);
+
 export function parseZiweiWallTime(value){
   if(typeof value!=='string')throw new Error('请填写完整的公历记录时间。');
   const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);

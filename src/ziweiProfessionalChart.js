@@ -1,23 +1,33 @@
-import {astro} from 'iztro';
-import {Solar} from 'lunar-javascript';
+import {natalEngine,periodEngine} from './ziweiEngine.js';
 import {resolveZiweiLunarInput} from './ziweiBirthCalendar.js';
-import {parseZiweiWallTime} from './ziweiTime.js';
-import {resolveBirthTime,solarTimes,formatZiweiTime} from './ziweiSolarTime.js';
+import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
+import {resolveBirthTime,solarTimes,formatZiweiTime,crossesSolarMinute} from './ziweiSolarTime.js';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
 import {ZIWEI_REPRODUCTION_TRANSFORMATIONS,ZIWEI_SOFTWARE_TRANSFORMATIONS} from './data/ziweiTransformations.js';
-export const PROFESSIONAL_VERSION='GY-ZW-1.217.0';
+export const PROFESSIONAL_VERSION='GY-ZW-1.217.1';
 export const ENGINE_VERSION='iztro@2.6.5';
 export const MUTAGENS=['禄','权','科','忌'];
 export const BASIS_LABELS={'standard-beijing':'北京时间','local-clock':'当地钟表时','mean-solar':'地方平太阳时','true-solar':'真太阳时'};
 const allStars=p=>[...p.majorStars,...p.minorStars];
 const palaceName=name=>name==='仆役'?'交友':name;
+// Both birth forms submit the precision of the clock record. An explicit
+// zero means an exact minute. The hidden solar range stays in the form only.
+export function professionalFormInput(form){
+  const input={...form},birthSecond=input.birthSecond;
+  if(input.calendarType==='lunar')input.rangeEnd='';
+  if(birthSecond!==''&&birthSecond!=null){
+    if(!Number.isInteger(birthSecond)||birthSecond<0||birthSecond>59)throw new Error('出生秒数应为 0 至 59 的整数。');
+    input.time=input.time.slice(0,5)+':'+String(birthSecond).padStart(2,'0');
+  }
+  return input;
+}
 export function birthWallTime(input){
   if(input.calendarType==='lunar')return resolveZiweiLunarInput(input).wallTime;
   return input.wallTime||(input.date+'T'+input.time);
 }
 export function chartOptions(input,calculationTime,policy){
   const hour=Number(calculationTime.slice(11,13));
-  return {type:'solar',dateStr:calculationTime.slice(0,10),timeIndex:hour===23?12:Math.floor((hour+1)/2),gender:input.gender,fixLeap:input.leapRule!=='same-month',language:'zh-CN',
+  return {type:'solar',dateStr:calculationTime.slice(0,10),timeIndex:ziweiClockSlot(hour),gender:input.gender,fixLeap:input.leapRule!=='same-month',language:'zh-CN',
     config:{algorithm:input.algorithm||'zhongzhou',dayDivide:policy==='zi-start'?'forward':'current',yearDivide:input.yearDivide||'normal',horoscopeDivide:input.horoscopeDivide||'normal',ageDivide:input.ageDivide||'normal',
       // Adopted tables belong to this chart; editing one must never rewrite
       // canonical references, a sibling candidate or a later calculation.
@@ -48,11 +58,13 @@ function* professionalChartSteps(input){
   const packet={kind:'guanyi.ziwei.professional',version:PROFESSIONAL_VERSION,engine:ENGINE_VERSION,input:{...input,wallTime},civil,candidates:[],status:'held',reason:civil.reason};
   // At minute input precision enumerate the inclusive interval, retaining each
   // distinct date/hour/policy/UTC-offset. This catches solar and DST boundaries.
-  const end=input.rangeEnd?parseZiweiWallTime(input.rangeEnd).wallEpoch:start.wallEpoch;
+  const splitMinute=crossesSolarMinute(input,start,civil);
+  const end=input.rangeEnd?parseZiweiWallTime(input.rangeEnd).wallEpoch:start.wallEpoch+(splitMinute?59000:0);
+  const step=splitMinute?1000:60000;
   if(end<start.wallEpoch||end-start.wallEpoch>86400000)throw new Error('出生时间范围须从起始时间往后，且不超过24小时。');
   if(input.rangeEnd&&input.calendarType==='lunar')throw new Error('时间范围比较请先切换为公历输入。');
   if((!civil.candidates.length&&!input.rangeEnd)||input.recordBasis==='unknown')return packet;
-  const samples=[];for(let ms=start.wallEpoch;ms<=end;ms+=60000)samples.push(ms);if(samples.at(-1)!==end)samples.push(end);
+  const samples=[];for(let ms=start.wallEpoch;ms<=end;ms+=step)samples.push(ms);if(samples.at(-1)!==end)samples.push(end);
   const groups=new Map(),unavailable=new Map(),clockSegments=[];let invalidSamples=0;
   function exclude(key,time,policy,reason){
     const found=unavailable.get(key);
@@ -91,7 +103,7 @@ function* professionalChartSteps(input){
     if((sampleIndex+1)%32===0||sampleIndex+1===samples.length)yield {phase:'samples',processed:sampleIndex+1,total:samples.length};
   }
   for(const c of groups.values()){
-    const a=astro.withOptions(c.options),raw=a.toJSON();
+    const a=natalEngine(c.options),raw=a.toJSON();
     c.chart=normalizeProfessionalChart(raw);c.decades=a.decadalList();
     c.time.lunar=raw.rawDates.lunarDate;c.time.hour=raw.time;
     packet.candidates.push(c);
@@ -99,9 +111,11 @@ function* professionalChartSteps(input){
   }
   packet.status=!packet.candidates.length?'held':packet.candidates.length>1?'choose-candidate':'ready';
   packet.invalidSamples=invalidSamples;
+  if(splitMinute)packet.splitMinute=true;
   if(unavailable.size)packet.unavailableCandidates=[...unavailable.values()];
   if(input.rangeEnd)packet.rangeCoverage={start:start.normalized,end:parseZiweiWallTime(input.rangeEnd).normalized,samples:samples.length,invalidSamples,clockSegments};
   packet.reason=!packet.candidates.length?(unavailable.values().next().value?.reason||civil.reason):packet.candidates.length>1?'时间范围、夏令时或换日产生不同候选，请分别查看。':null;
+  if(splitMinute&&packet.candidates.length)packet.reason='本分钟内太阳时跨越时辰或日期，已按秒分别计算。请按原始钟表的秒数范围查看候选，或补填出生秒数。';
   return packet;
 }
 export function buildProfessionalChart(input){
@@ -127,13 +141,7 @@ export async function buildProfessionalChartAsync(input,{shouldCancel=()=>false,
   }finally{work.return();}
 }
 export function professionalPeriods(candidate,date,timeIndex=0){
-  parseZiweiWallTime(date+'T12:00');
-  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12)throw new Error('请指定0—12之间的有效运限时辰。');
-  if(date==='2099-12-31'&&timeIndex===12&&candidate.options.config.dayDivide==='forward')throw new Error('晚子时将查询日期推进2100年，超出当前运限范围。');
-  const birth=candidate.chart.rawDates.lunarDate;
-  const query=Solar.fromYmd(...date.split('-').map(Number)).next(timeIndex===12&&candidate.options.config.dayDivide==='forward'?1:0).getLunar();
-  if(date<candidate.options.dateStr||query.getYear()<birth.lunarYear)throw new Error('运限日期不能早于出生日期。');
-  return astro.withOptions(candidate.options).horoscope(date,timeIndex).toJSON();
+  return periodEngine(candidate.options).periods(date,timeIndex);
 }
 export function palaceFlights(candidate,branchIndex){
   const p=candidate.chart.palaces.find(p=>p.branchIndex===branchIndex);

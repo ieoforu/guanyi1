@@ -1,4 +1,5 @@
-import {astro} from 'iztro';
+import {periodEngine} from './ziweiEngine.js';
+import {firstZiweiQueryDate} from './ziweiPeriodBasis.js';
 import {Lunar,Solar} from 'lunar-javascript';
 const DAY=86400000,dateMs=date=>Date.parse(date+'T00:00:00Z'),dateText=ms=>new Date(ms).toISOString().slice(0,10);
 
@@ -12,7 +13,7 @@ function signature(h,lunar){
 function* monthCalendarFrames(candidate,year,timeIndex){
  if(!Number.isInteger(year)||year<1950||year>2099)throw new Error('年月浏览范围为1950—2099年。');
  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12)throw new Error('请指定有效的运限时辰。');
- const start=Math.max(dateMs(`${year}-01-01`),dateMs(candidate.options.dateStr)),end=dateMs(`${year+1}-01-01`);
+ const start=Math.max(dateMs(`${year}-01-01`),dateMs(firstZiweiQueryDate(candidate.options,timeIndex))),end=dateMs(`${year+1}-01-01`);
  if(start>=end)throw new Error('这一公历年早于出生日期。');
  const cuts=new Set([start,end]);
  const lateForward=timeIndex===12&&candidate.options.config.dayDivide==='forward';
@@ -30,12 +31,12 @@ function* monthCalendarFrames(candidate,year,timeIndex){
  }
  const bounds=[...cuts].sort((a,b)=>a-b),segments=[];
  yield {year,done:0,total:bounds.length-1};
- const engine=astro.withOptions(candidate.options);
+ const engine=periodEngine(candidate.options);
  for(let i=0;i<bounds.length-1;i++){
   const from=dateText(bounds[i]),to=dateText(bounds[i+1]-DAY),effectiveDate=dateText(bounds[i]+(lateForward?DAY:0)),l=Solar.fromYmd(...effectiveDate.split('-').map(Number)).getLunar();
   // Avoid advancing a 2099 query into 2100 through the late-Zi policy.
   if(from==='2099-12-31'&&timeIndex===12&&candidate.options.config.dayDivide==='forward'){yield {year,done:i+1,total:bounds.length-1};continue;}
-  const h=engine.horoscope(from,timeIndex).toJSON(),key=signature(h,l),previous=segments.at(-1);
+  const h=engine.periods(from,timeIndex),key=signature(h,l),previous=segments.at(-1);
   if(previous?.signature===key)previous.end=to;
   else segments.push({id:from,start:from,end:to,label:monthCaption(l),signature:key,periods:h,ganzhi:h.monthly.heavenlyStem+h.monthly.earthlyBranch,
     monthPalace:candidate.chart.palaces.find(p=>p.index===h.monthly.index)?.name||'未进入本层',lunarMonth:l.getMonth(),lunarYear:l.getYear()});

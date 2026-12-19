@@ -15,7 +15,7 @@ test('实际十二年支两种性别与软件小限原位对照，保持输入�
 });
 test('晚子采用日先换年龄；生日当天零岁不进入小限序列',()=>{
  const c=candidate({dayBoundary:'zi-start'}),r=reviewLuSmallLimit(c,'2024-02-09',12,professionalPeriods(c,'2024-02-09',12));assert.equal(r.status,'ready');assert.ok(r.agrees);assert.equal(r.age,35);
- const born=candidate({ageDivide:'birthday'});assert.equal(reviewLuSmallLimit(born,born.options.dateStr,0,professionalPeriods(born,born.options.dateStr)).status,'held');
+ const born=candidate({ageDivide:'birthday'});assert.equal(reviewLuSmallLimit(born,born.options.dateStr,born.options.timeIndex,professionalPeriods(born,born.options.dateStr,born.options.timeIndex)).status,'held');
 });
 test('陈旧结果、损坏宫位、无效年支及软件缺位置分别保留',()=>{
  const c=candidate(),date='2026-11-28',h=professionalPeriods(c,date);assert.equal(reviewLuSmallLimit(c,'2026-11-29',0,h).status,'held');

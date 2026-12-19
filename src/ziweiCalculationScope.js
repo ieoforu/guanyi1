@@ -1,4 +1,5 @@
 import {astro} from 'iztro';
+import {natalEngine,periodEngine} from './ziweiEngine.js';
 
 // Only a synchronous reading owns this map. Never retain a birth record across
 // calls, yield points, candidates or edits, and never cache a caller's chart.
@@ -25,7 +26,7 @@ function plainSnapshot(value,seen=new Set()){
  }finally{seen.delete(value);}
 }
 function calculate(kind,options,date,timeIndex){
- const fresh=()=>{const chart=astro.withOptions(options);return (kind==='natal'?chart:chart.horoscope(date,timeIndex)).toJSON();};
+ const fresh=()=>kind==='natal'?natalEngine(options).toJSON():periodEngine(options).periods(date,timeIndex);
  if(!activeScope)return fresh();
  let key;
  // An unusual input bypasses reuse; the original engine still validates it.

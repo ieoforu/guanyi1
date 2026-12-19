@@ -1,5 +1,4 @@
 import {buildFeixingLayerComparisonReading,compareFeixingLayerReadings} from './ziweiFeixingLayerComparison.js';
-import {astro} from 'iztro';
 import {reviewZiweiCurrentNatalFrame} from './ziweiCurrentNatalFrame.js';
 import {reviewZiweiPeriodBasis} from './ziweiPeriodBasis.js';
 import {reviewZiweiCandidateFacts} from './ziweiCandidateFactComparison.js';
@@ -49,7 +48,7 @@ export function analyzeZiweiLayers(candidate,topicId,periods,query=null){
  const scopes=[{key:'origin',name:'本命',status:validNatal?'ready':'held',reason:validNatal?'':natalFrame.status!=='ready'?natalFrame.reason:natalReview.reason,rows:natal}];
  const basis=query?.date?reviewZiweiPeriodBasis(candidate,query.date,query.timeIndex,periods,{requireMonthly:false,requireYearly:false}):null;
  let current,queryReason=natalFrame.status!=='ready'?natalFrame.reason:!basis?'没有明确的当前查询日期与时辰，不沿用旧运限。':basis.status!=='ready'?(basis.reason||'查询年龄与当前候选不对应，先复核日期及口径。'):'';
- if(!queryReason)try{current=astro.withOptions(candidate.options).horoscope(query.date,query.timeIndex).toJSON();}catch{queryReason='无法按当前候选与查询重新核对运限。';}
+ if(!queryReason)try{current=professionalPeriods(candidate,query.date,query.timeIndex);}catch{queryReason='无法按当前候选与查询重新核对运限。';}
  const frame=p=>p&&JSON.stringify([p.name,p.index,p.heavenlyStem,p.earthlyBranch,Array.isArray(p.palaceNames)?p.palaceNames.map(nameOf):null]);
  for(const key of ['decadal','yearly','monthly']){
   const p=periods?.[key];if(!p&&!query)continue;

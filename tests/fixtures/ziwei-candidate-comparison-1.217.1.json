@@ -1,5 +1,5 @@
 {
-  "version": "GY-ZW-1.217.0",
+  "version": "GY-ZW-1.217.1",
   "syntheticBase": {
     "date": "1990-06-15",
     "time": "23:30",
@@ -33,7 +33,7 @@
         "short": true
       },
       "candidates": 4,
-      "sha256": "bca1d9d38c7467bbd7fb3579ada171d834cce20f76ea7d95d25d0a0d8b685aa3"
+      "sha256": "54525c8cd66efd86fa5b1d11ffa132aee1bbe0380339ba3bc23c167594e0fa29"
     },
     {
       "spec": {
@@ -48,7 +48,7 @@
         "short": false
       },
       "candidates": 2,
-      "sha256": "86466e1b0943173de37926b36cef37b22a9f14235b1deb04c135721ebace3160"
+      "sha256": "9b85d99660fb66be4ed32a2dcfd3d087c723b2f33ffb28891a94e675adadcb58"
     },
     {
       "spec": {

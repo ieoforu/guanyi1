@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';import {compareZiweiSynthesis} from '../src/ziweiSynthesisSensitivity.js';
-const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-synthesis-comparison-1.217.0.json',import.meta.url),'utf8'));
+const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-synthesis-comparison-1.217.1.json',import.meta.url),'utf8'));
 const make=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,...spec.extra});p.candidates.forEach((c,i)=>c.comparisonLabel='合成候选'+(i+1));if(spec.missingDecades)delete p.candidates[1].decades;return p;};
 const hash=r=>createHash('sha256').update(JSON.stringify(r)).digest('hex'),immediate={yieldControl:()=>Promise.resolve()};
 test('综合比较首个让出前固定整组候选、配置、标签与大限，后续编辑不进入当前结果',async()=>{
@@ -12,8 +12,17 @@ test('综合比较首个让出前固定整组候选、配置、标签与大限�
   assert.notEqual(hash(await compareZiweiSynthesis(p,spec.topic,spec.date,spec.hour,immediate)),sha256);
  }
 });
-test('未编辑请求保持改动前三组完整结果，含出生前查询、独立标签与一份大限待核',async()=>{
- for(const {spec,sha256}of baseline.records){const p=make(spec),before=JSON.stringify(p),r=await compareZiweiSynthesis(p,spec.topic,spec.date,spec.hour,immediate);assert.equal(hash(r),sha256);assert.equal(JSON.stringify(p),before);assert.ok(r.rows.every(row=>row.values.every(v=>v.label.startsWith('合成候选'))));}
+test('未编辑请求保持三组完整结果，含出生前查询、独立标签与一份大限待核',async()=>{
+ for(const {spec,sha256}of baseline.records){const p=make(spec),before=JSON.stringify(p),r=await compareZiweiSynthesis(p,spec.topic,spec.date,spec.hour,immediate);
+  if(spec.date<p.input.date){
+   const layers=r.rows.filter(row=>row.id.startsWith('layer:'));
+   assert.deepEqual(layers.map(row=>row.id),['layer:origin','layer:decadal','layer:yearly','layer:monthly']);
+   for(const layer of layers)for(const v of layer.values){
+    assert.equal(v.available,layer.id==='layer:origin');
+    if(!v.available)assert.match(v.text,/早于出生日期/);
+   }
+  }
+  assert.equal(hash(r),sha256);assert.equal(JSON.stringify(p),before);assert.ok(r.rows.every(row=>row.values.every(v=>v.label.startsWith('合成候选'))));}
 });
 test('已经取消的综合请求不克隆功能星、不排盘，也不再安排首次等待',async()=>{
  const {spec}=baseline.records[0],p=make(spec),engine=createRequire(import.meta.url)('iztro/lib/astro/astro.js'),original=engine.withOptions;let calls=0,yields=0;

@@ -1,6 +1,6 @@
 <script setup>
 import {ref,shallowRef,computed,watch,markRaw,onBeforeUnmount,nextTick} from 'vue';
-import {buildProfessionalChart,buildProfessionalChartAsync,professionalPeriods,palaceFlights,periodTransformations,BASIS_LABELS} from '../ziweiProfessionalChart.js';
+import {buildProfessionalChart,buildProfessionalChartAsync,professionalFormInput,professionalPeriods,palaceFlights,periodTransformations,BASIS_LABELS} from '../ziweiProfessionalChart.js';
 import {PROFESSIONAL_TOPICS} from '../ziweiTopicCatalog.js';
 import {ZIWEI_BRANCH_POSITIONS} from '../ziweiBase.js';
 import {readZiweiPalace} from '../ziweiPalaceReading.js';
@@ -24,6 +24,7 @@ import ZiweiEmptyPalaceReading from './ZiweiEmptyPalaceReading.vue';
 import ZiweiStructureReading from './ZiweiStructureReading.vue';
 import {interpretZiweiQuestion} from '../ziweiQuestion.js';
 import {resolveZiweiDecadeTarget} from '../ziweiDecadeYearNavigation.js';
+import {firstZiweiQueryDate} from '../ziweiPeriodBasis.js';
 import {shiftZiweiQuery,ZIWEI_QUERY_HOURS} from '../ziweiQueryNavigation.js';
 import ZiweiStarLookup from './ZiweiStarLookup.vue';
 import {buildZiweiStarLookup,resolveZiweiStarLookupSelection} from '../ziweiStarLookup.js';
@@ -44,7 +45,7 @@ import ZiweiPalaceNavigator from './ZiweiPalaceNavigator.vue';
 import {buildZiweiBoardNavigation,resolveZiweiBoardNavigation} from '../ziweiBoardNavigation.js';
 import {reviewZiweiNatalMetadata,ziweiNatalMetadataValue} from '../ziweiNatalMetadata.js';
 import {withZiweiCalculationScope} from '../ziweiCalculationScope.js';
-const defaults=()=>({calendarType:'solar',date:'',time:'',gender:'',lunarYear:'',lunarMonth:1,lunarDay:1,isLeapMonth:false,province:'',city:'',longitude:'',timeZone:'Asia/Shanghai',recordBasis:'legal-clock',calculationBasis:'true-solar',dayBoundary:'compare',leapRule:'split',algorithm:'zhongzhou',transformationTable:'software',yearDivide:'normal',horoscopeDivide:'normal',ageDivide:'normal',rangeEnd:''});
+const defaults=()=>({calendarType:'solar',date:'',time:'',birthSecond:'',gender:'',lunarYear:'',lunarMonth:1,lunarDay:1,isLeapMonth:false,province:'',city:'',longitude:'',timeZone:'Asia/Shanghai',recordBasis:'legal-clock',calculationBasis:'true-solar',dayBoundary:'compare',leapRule:'split',algorithm:'zhongzhou',transformationTable:'software',yearDivide:'normal',horoscopeDivide:'normal',ageDivide:'normal',rangeEnd:''});
 const flightSource=ref('palace');
 const showFlightLines=ref(false),flightKinds=ref(['禄','权','科','忌']);
 const form=ref(defaults()),packet=ref(null),selectedId=ref(''),selectedBranch=ref(null),isDemo=ref(true),error=ref(''),notice=ref('');
@@ -167,8 +168,13 @@ const shownFlights=computed(()=>flightSource.value==='period'?periodFlight.value
 watch(scope,layer=>{if(layer==='origin')flightSource.value='palace';});
 const activeTopic=computed(()=>PROFESSIONAL_TOPICS.find(t=>t.id===topic.value)||PROFESSIONAL_TOPICS[0]);
 const scopeLabels=computed(()=>({origin:'本命',decadal:periods.value?.decadal?.name||'大限',age:'小限',yearly:'流年',monthly:'流月',daily:'流日',hourly:'流时'}));
+const firstPeriodDate=computed(()=>{
+ if(!candidate.value)return '';
+ try{return firstZiweiQueryDate(candidate.value.options,Number(periodTime.value));}
+ catch{return '';}
+});
 const periodYears=computed(()=>{
- const year=Number(periodDate.value.slice(0,4)),birth=Number(candidate.value?.options.dateStr.slice(0,4));
+ const year=Number(periodDate.value.slice(0,4)),birth=Number(firstPeriodDate.value.slice(0,4));
  if(!year||!birth)return [];
  const start=Math.max(birth,Math.min(year-3,2093));
  return Array.from({length:Math.min(7,2100-start)},(_,i)=>start+i);
@@ -355,9 +361,7 @@ async function create(){
  cancelBuild('');const token=buildToken;building.value=true;let paint=true;
  error.value='';notice.value='';isDemo.value=false;packet.value=null;selectedId.value='';
  try{
-  // The solar range draft remains editable when switching back, but it is
-  // inactive while the form submits a single lunar clock record.
-  const submitted={...form.value,rangeEnd:form.value.calendarType==='lunar'?'':form.value.rangeEnd};
+  const submitted=professionalFormInput(form.value);
   const result=await buildProfessionalChartAsync(submitted,{shouldCancel:()=>token!==buildToken,yieldControl:()=>{const first=paint;paint=false;return waitForBuildYield(first);},onProgress:p=>{if(token===buildToken)buildProgress.value=`${p.phase==='samples'?'已核对时间范围':'已生成候选盘'} ${p.processed}/${p.total}`;}});
   if(token!==buildToken||result.status==='cancelled')return;
   if(result.status==='failed'){error.value=result.error.message;return;}
@@ -404,10 +408,10 @@ function openLifePalace(branch){
  });
 }
 function choosePeriodYear(year){
- const birth=candidate.value?.options.dateStr;
- if(!birth||!Number.isInteger(year))return;
+ const first=firstPeriodDate.value;
+ if(!first||!Number.isInteger(year)||year<Number(first.slice(0,4)))return;
  const date=`${year}-07-01`;
- selectTiming({date:date<birth?birth:date,scope:'yearly',reanchor:true});
+ selectTiming({date:date<first?first:date,scope:'yearly',reanchor:true});
 }
 function chooseBoardScope(layer){
  scope.value=layer;
@@ -417,7 +421,9 @@ function focusLayerPalace(){
  const branch=scope.value==='origin'?palaces.value.find(p=>p.name==='命宫')?.branchIndex:activeLayerBranch.value;
  if(Number.isInteger(branch))selectedBranch.value=branch;
 }
-function candidateLabel(c){return ziweiNatalCandidateOption(c,packet.value?.candidates.indexOf(c))+` · 命宫${metadataValue(c,'life')}`;}
+function candidateLabel(c){
+ return ziweiNatalCandidateOption(c,packet.value?.candidates.indexOf(c),packet.value?.splitMinute)+` · 命宫${metadataValue(c,'life')}`;
+}
 function palaceIdentity(p){return describeZiweiBoardPalace(p,boardLayer.value);}
 function displayedName(p){return palaceIdentity(p).displayName;}
 function periodMarks(p,star){return transformations.value.filter(t=>t.star===star.name&&t.branch===p.branch).map(t=>t.kind);}
@@ -457,6 +463,7 @@ demo();
       <datalist id="zp-timezones"><option v-for="z in zones" :key="z" :value="z"/></datalist>
       <details class="zp-settings"><summary>排盘口径与时间范围 <span>换日 · 闰月 · 四化 · 年界</span></summary><div class="zp-settings-grid">
         <label v-if="form.province!=='overseas'">出生地法定时区<input v-model.trim="form.timeZone" list="zp-timezones" placeholder="Asia/Shanghai" required></label>
+        <label>出生秒数（选填）<input type="number" v-model.number="form.birthSecond" min="0" max="59" step="1" placeholder="不确定请留空"></label>
         <label>排盘时间基准<select v-model="form.calculationBasis"><option v-for="(label,value) in BASIS_LABELS" :key="value" :value="value">{{label}}</option></select></label>
         <label>钟表记录口径<select v-model="form.recordBasis"><option value="legal-clock">出生地原始钟表时间</option><option value="standard-beijing">记录已换算为 UTC+8 标准时</option><option value="unknown">尚未确认，先核实</option></select></label>
         <label>安星算法<select v-model="form.algorithm"><option value="zhongzhou">中州安星（iztro）</option><option value="default">通行安星（iztro）</option></select></label>
@@ -465,17 +472,19 @@ demo();
         <label>四化表<select v-model="form.transformationTable"><option value="software">iztro 通行四化表</option><option value="transcription">王氏补注四化表（指定扫描页）</option></select></label>
         <label>本命年干支分界<select v-model="form.yearDivide"><option value="normal">农历正月初一</option><option value="exact">立春当日换年（按排盘采用的日期）</option></select></label>
         <label>运限年、月干支分界<select v-model="form.horoscopeDivide"><option value="normal">农历年、月</option><option value="exact">立春当日换年／节气月（按查询时辰）</option></select></label>
-        <label>虚岁分界<select v-model="form.ageDivide"><option value="normal">农历正月初一加岁</option><option value="birthday">按农历生日分界（库口径）</option></select></label>
+        <label>虚岁分界<select v-model="form.ageDivide"><option value="normal">农历正月初一加岁</option><option value="birthday">农历生日次日加岁</option></select></label>
         <label v-if="form.calendarType==='solar'">出生时间不确定：最晚到（选填）<input v-model="form.rangeEnd" type="datetime-local" min="1950-01-01T00:00" max="2099-12-31T23:59"></label>
-      </div><p class="zp-note">时间范围最多24小时，按分钟检查时辰、日期及夏令时分歧。安星算法与四化表分别选择；两套算法不代表已完成两位作者的全部论命体系。</p></details>
+      </div><p v-if="form.ageDivide==='birthday'" class="zp-note">普通月出生按普通月过生日。闰月出生遇同名闰月时按闰月，否则按普通月。生日次日加岁，每年一次。</p>
+      <p class="zp-note">单次太阳时排盘若只填到分钟，遇到跨时辰或跨日会列出候选。已知整分可填 0 秒。时间范围最多24小时，按分钟检查时辰、日期及夏令时分歧。安星算法与四化表分别选择；两套算法不代表已完成两位作者的全部论命体系。</p></details>
       <div class="zp-form-actions"><button class="zp-primary" type="submit" :disabled="building">{{building?'正在排盘…':'生成命盘'}}</button><button v-if="building" type="button" class="zp-text" @click="cancelBuild()">取消排盘</button><button type="button" class="zp-text" @click="demo">查看示例</button><button type="button" class="zp-text" @click="clear">清空资料</button><span>本页计算，不保存、不上传</span></div>
       <p v-if="building" class="zp-note" role="status">{{buildProgress||'正在准备排盘…'}}；完成后再选择或查看候选盘。</p>
       <p v-if="error" class="zp-error" role="alert">{{error}}</p><p v-if="notice" class="zp-note" role="status">{{notice}}</p>
     </form>
 
     <div v-if="packet?.candidates.length&&packet?.unavailableCandidates?.length" class="zp-message zp-partial" role="status"><p v-for="item in packet.unavailableCandidates" :key="item.firstTime+item.policy">{{fmt(item.firstTime)}} · {{item.reason}} 可用候选盘见下方。</p></div>
+    <p v-if="packet?.splitMinute&&packet.candidates.length===1" class="zp-note" role="status">{{packet.reason}}</p>
     <div v-if="packet?.status==='held'" class="zp-message" role="status"><h3>先核实出生记录</h3><p>{{packet.reason}}</p></div>
-    <div v-if="packet?.candidates.length>1" class="zp-candidates"><h3>保留了 {{packet.candidates.length}} 份候选盘</h3><p>{{packet.reason}}</p><label>选择一份查看<select v-model="selectedId"><option disabled value="">请选择候选盘</option><option v-for="c in packet.candidates" :key="c.id" :value="c.id">{{candidateLabel(c)}}</option></select></label><div class="zp-candidate-summary"><span v-for="c in packet.candidates" :key="c.id">命宫{{metadataValue(c,'life')}}／身宫{{metadataValue(c,'body')}} · {{c.time.hour}} · {{c.time.policyLabel}}</span></div></div>
+    <div v-if="packet?.candidates.length>1" class="zp-candidates"><h3>保留了 {{packet.candidates.length}} 份候选盘</h3><p>{{packet.reason}}</p><label>选择一份查看<select v-model="selectedId"><option disabled value="">请选择候选盘</option><option v-for="c in packet.candidates" :key="c.id" :value="c.id">{{candidateLabel(c)}}</option></select></label><div class="zp-candidate-summary"><span v-for="c in packet.candidates" :key="c.id"><template v-if="packet.splitMinute">原记录 {{c.recordRangeStart.slice(11)}}–{{c.recordRangeEnd.slice(11)}} · </template>命宫{{metadataValue(c,'life')}}／身宫{{metadataValue(c,'body')}} · {{c.time.hour}} · {{c.time.policyLabel}}</span></div></div>
 
 <template v-if="chart">
       <div class="zp-board-label"><span v-if="isDemo">教学示例</span><span>{{scopeLabels[scope]}}盘</span><span>点宫位看三方四正</span></div>

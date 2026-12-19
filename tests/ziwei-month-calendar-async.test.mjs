@@ -21,14 +21,21 @@ test('取消相邻流月计算时不再等到整年算完，且不交付部分�
  }finally{calls.restore();}
 });
 
-test('同步与分批年历保持改动前八组完整结果，三份相邻月段也逐字节一致',async()=>{
- // Captured before refactoring GY-ZW-1.144.0 with synthetic records only.
- const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-month-calendar-1.144.json',import.meta.url),'utf8'));
+test('同步与分批年历的八组完整结果和三份相邻月段逐字节一致',async()=>{
+ // Only the leap birthday and the earlier birth-day slot changed since 1.144.
+ const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-month-calendar-1.217.1.json',import.meta.url),'utf8'));
  const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
  for(const {kind,spec,sha256}of baseline.records){
   const c=buildProfessionalChart({...baseline.syntheticBase,...spec.extra}).candidates[0];
   if(kind==='calendar'){
-   assert.equal(hash(buildZiweiMonthCalendar(c,spec.year,spec.timeIndex)),sha256,JSON.stringify(spec));
+   const calendar=buildZiweiMonthCalendar(c,spec.year,spec.timeIndex);
+   if(spec.extra?.ageDivide==='birthday'){
+    const ages=calendar.segments.map(s=>s.periods.age.nominalAge);
+    assert.deepEqual([...new Set(ages)],[33,34]);
+    assert.ok(ages.every((n,i)=>!i||n>=ages[i-1]));
+   }
+   if(spec.year===1950)assert.equal(calendar.segments[0].start,'1950-01-02');
+   assert.equal(hash(calendar),sha256,JSON.stringify(spec));
    assert.equal(hash(await buildZiweiMonthCalendarAsync(c,spec.year,spec.timeIndex,immediate)),sha256,JSON.stringify(spec));
   }else assert.equal(hash(await buildZiweiMonthNavigation(c,spec.date,spec.timeIndex,immediate)),sha256,JSON.stringify(spec));
  }

@@ -17,11 +17,11 @@ test('本命与六层软件盘分别标识同一地支宫位的当前宫名和�
  assert.equal(JSON.stringify([candidate,periods]),before);
 });
 test('库在虚岁0返回的大小限占位宫序、干支和流曜不获准叠盘，真实童限仍保留身份',()=>{
- const candidate=c({date:'2020-06-01',ageDivide:'birthday'}),p=professionalPeriods(candidate,'2020-06-01',0),before=JSON.stringify(p);
+ const candidate=c({date:'2020-06-01',ageDivide:'birthday'}),p=professionalPeriods(candidate,'2020-06-01',candidate.options.timeIndex),before=JSON.stringify(p);
  assert.ok(p.decadal.stars.flat().length);assert.ok(p.decadal.mutagen.length);assert.equal(p.decadal.index,-1);assert.equal(p.age.index,-1);
  for(const scope of ['decadal','age']){const r=review(scope,p);assert.equal(r.status,'not-started');assert.equal(r.palaceNames,null);assert.match(r.reason,/尚未进入/);assert.equal(describe(candidate.chart.palaces[0],r).displayName,candidate.chart.palaces[0].name);}
  assert.equal(JSON.stringify(p),before);
- const child=professionalPeriods(c({date:'2020-06-01'}),'2020-06-01',0);assert.equal(child.decadal.name,'童限');const r=review('decadal',child);assert.equal(r.status,'ready');assert.equal(r.label,'童限');
+ const child=professionalPeriods(c({date:'2020-06-01'}),'2020-06-01',6);assert.equal(child.decadal.name,'童限');const r=review('decadal',child);assert.equal(r.status,'ready');assert.equal(r.label,'童限');
 });
 test('坏层次、索引、宫序与干支不补猜，交友仆役同义名和正常空主星按实际呈现',()=>{
  const candidate=c(),periods=professionalPeriods(candidate,'2026-12-13',0);
@@ -32,7 +32,7 @@ test('坏层次、索引、宫序与干支不补猜，交友仆役同义名和�
 });
 test('实际主盘切层与切日同步更新身份，大小限未进入时不显示占位四化或流曜',async()=>{
  const f=professionalLifecycle();try{
-  const s=f.state;await setProfessionalInput(s,{date:'2020-06-01',ageDivide:'birthday'});s.periodDate.value='2020-06-01';s.calculatePeriod();
+  const s=f.state;await setProfessionalInput(s,{date:'2020-06-01',ageDivide:'birthday'});s.periodDate.value='2020-06-01';s.periodTime.value=s.candidate.value.options.timeIndex;s.calculatePeriod();
   for(const scope of ['decadal','age']){s.scope.value=scope;assert.equal(s.boardLayer.value.status,'not-started');assert.equal(s.activePeriod.value,null);assert.deepEqual(s.transformations.value,[]);for(const p of s.palaces.value)assert.equal(s.displayedName(p),p.name);}
   s.scope.value='yearly';assert.equal(s.boardLayer.value.status,'ready');const before=s.palaces.value.map(p=>s.palaceIdentity(p).context);
   s.periodDate.value='2021-06-01';s.calculatePeriod();assert.equal(s.scope.value,'yearly');assert.notDeepEqual(s.palaces.value.map(p=>s.palaceIdentity(p).context),before);

@@ -11,7 +11,7 @@ export const ZIWEI_PERIOD_METHOD_COMPARISON_AXES=Object.freeze([...ZIWEI_METHOD_
 const sameTable=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&JSON.stringify(Object.keys(b).map(k=>a[k]))===JSON.stringify(Object.values(b));
 function alternative(options,axis){
  const c=options.config;
- const choices={algorithm:{zhongzhou:'中州安星（iztro）',default:'通行安星（iztro）'},dayDivide:{current:'0点换日',forward:'23点换日'},yearDivide:{normal:'农历正月初一',exact:'立春'},horoscopeDivide:{normal:'农历年月',exact:'立春与节气月'},ageDivide:{normal:'农历正月初一加岁',birthday:'农历生日（固定库口径）'}};
+ const choices={algorithm:{zhongzhou:'中州安星（iztro）',default:'通行安星（iztro）'},dayDivide:{current:'0点换日',forward:'23点换日'},yearDivide:{normal:'农历正月初一',exact:'立春'},horoscopeDivide:{normal:'农历年月',exact:'立春与节气月'},ageDivide:{normal:'农历正月初一加岁',birthday:'农历生日次日加岁'}};
  if(Object.hasOwn(choices,axis)){
   const labels=choices[axis],keys=Object.keys(labels),current=c?.[axis];if(!Object.hasOwn(labels,current))throw new Error('当前'+ZIWEI_PERIOD_METHOD_COMPARISON_AXES.find(a=>a.id===axis).name+'设置待核，不猜采用值。');
   c[axis]=keys.find(k=>k!==current);return {current:labels[current],other:labels[c[axis]]};

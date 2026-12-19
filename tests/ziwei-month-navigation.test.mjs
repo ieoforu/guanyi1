@@ -22,6 +22,7 @@ test('节气月及晚子进日改变实际月界，查询时辰保持独立',asy
 });
 test('出生及2099年末边界不越界；取消与无效查询不交付旧结果',async()=>{
  const c=candidate({date:'2099-01-01',dayBoundary:'zi-start'}),r=await buildZiweiMonthNavigation(c,'2099-01-01',12,immediate),p=locateZiweiMonthNavigation(r,'2099-01-01');assert.equal(p.previous,null);assert.equal(r.rows.at(-1).end,'2099-12-30');assert.equal(locateZiweiMonthNavigation(r,'2099-12-31'),null);
- let cancelled=false;const stop=await buildZiweiMonthNavigation(c,'2099-01-01',0,{shouldCancel:()=>cancelled,yieldControl:async()=>{cancelled=true;}});assert.equal(stop.status,'cancelled');assert.deepEqual(stop.rows,[]);
+ await assert.rejects(buildZiweiMonthNavigation(c,'2099-01-01',0,immediate),/早于出生时段/);
+ let cancelled=false;const stop=await buildZiweiMonthNavigation(c,'2099-01-01',c.options.timeIndex,{shouldCancel:()=>cancelled,yieldControl:async()=>{cancelled=true;}});assert.equal(stop.status,'cancelled');assert.deepEqual(stop.rows,[]);
  await assert.rejects(buildZiweiMonthNavigation(c,'2098-01-01'),/早于出生/);await assert.rejects(buildZiweiMonthNavigation(c,'2099-01-01',13),/时辰/);
 });

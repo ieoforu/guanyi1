@@ -93,7 +93,7 @@ test('实际主盘从亥到晚子再到次日早子，0点与23点换日都只�
 test('目标早于出生或晚子进到2100时，实际主盘保留原查询、运限与层次',async()=>{
  const f=await prepare({dayBoundary:'zi-start'});try{
   const s=f.state;
-  for(const [date,hour,unit,amount,reason]of [['1986-12-31',0,'day',-1,/出生/],['1987-01-30',0,'month',-1,/出生/],['2099-12-31',11,'hour',1,/2100/],['2099-12-31',11,'day',1,/1950—2099/],['2099-12-01',0,'month',1,/1950—2099/]]){
+  for(const [date,hour,unit,amount,reason]of [['1986-12-31',6,'day',-1,/出生/],['1986-12-31',6,'hour',-1,/早于出生时段/],['1987-01-30',0,'month',-1,/出生/],['2099-12-31',11,'hour',1,/2100/],['2099-12-31',11,'day',1,/1950—2099/],['2099-12-01',0,'month',1,/1950—2099/]]){
    s.periodDate.value=date;s.periodTime.value=hour;s.calculatePeriod();s.scope.value='hourly';const periods=s.periods.value;
    s.queryStep.value=unit;s.stepQuery(amount);assert.equal(s.periodDate.value,date);assert.equal(s.periodTime.value,hour);assert.equal(s.periods.value,periods);assert.equal(s.scope.value,'hourly');assert.match(s.periodError.value,reason);assert.equal(s.periodNavigationNote.value,'');
   }

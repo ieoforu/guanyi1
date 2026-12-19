@@ -1,6 +1,7 @@
 import {calculateZiweiNatal} from './ziweiCalculationScope.js';
 import {Solar} from 'lunar-javascript';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
+import {assertZiweiQuery} from './ziweiPeriodBasis.js';
 import {parseZiweiWallTime} from './ziweiTime.js';
 import {reviewFeixingFrame} from './ziweiFeixingFrame.js';
 
@@ -20,10 +21,9 @@ const nameOf=n=>n==='仆役'?'交友':n;
 // the other reprint's ambiguous wording nor needs a monthly/daily horoscope.
 export function reviewWangLectureHour(candidate,date,timeIndex){
  const source=WANG_LECTURE_HOUR_SOURCE,held=reason=>({status:'held',reason,source,rule,position:null,sourceRuleComplete:false});
- try{parseZiweiWallTime(date+'T12:00');parseZiweiWallTime(candidate?.options?.dateStr+'T12:00');}catch(e){return held(e.message);}
  const options=candidate?.options,config=options?.config;
  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12||!['current','forward'].includes(config?.dayDivide))return held('查询时辰或所选换日口径无效。');
- if(date<options.dateStr)return held('查询日期早于当前候选的出生采用日期。');
+ try{assertZiweiQuery(options,date,timeIndex);}catch(e){return held(e.message);}
  const advanced=timeIndex===12&&config.dayDivide==='forward',effectiveDate=Solar.fromYmd(...date.split('-').map(Number)).next(advanced?1:0).toYmd();
  try{parseZiweiWallTime(effectiveDate+'T12:00');}catch(e){return held(e.message);}
  const ps=candidate?.chart?.palaces;

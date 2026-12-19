@@ -1,4 +1,4 @@
-import {parseZiweiWallTime,resolveZiweiCivilTime,shanghaiOffsetAt} from './ziweiTime.js';
+import {ziweiClockSlot,parseZiweiWallTime,resolveZiweiCivilTime,shanghaiOffsetAt} from './ziweiTime.js';
 const MINUTE=60000,DAY=86400000;
 export const SOLAR_SOURCE='https://gml.noaa.gov/grad/solcalc/calcdetails.html';
 export const formatZiweiTime=ms=>new Date(ms).toISOString().slice(0,19);
@@ -45,4 +45,22 @@ export function resolveBirthTime(input){
     return {id:`utc-${instant}`,instant:new Date(instant).toISOString(),recordOffsetMinutes:offset,recordOffset:`${offset>=0?'+':'−'}${String(Math.floor(Math.abs(offset)/60)).padStart(2,'0')}:${String(Math.abs(offset)%60).padStart(2,'0')}`,standardTime:formatZiweiTime(instant+480*MINUTE),localTime:formatZiweiTime(instant+zoneOffset(instant,formatter)*MINUTE),correctionMinutes:480-offset};
   }).sort((a,b)=>a.instant.localeCompare(b.instant));
   return {...base,candidates,status:candidates.length>1?'ambiguous-clock-time':candidates.length?'resolved':'nonexistent-clock-time',reason:candidates.length>1?'夏令时回拨产生两个绝对时刻，分别保留。':candidates.length?null:'这段钟表时间处于夏令时跳时区间，不存在，请核实记录。'};
+}
+
+// Only expand an imprecise solar minute if it actually contains two
+// different dates or birth slots. Solar time is monotone over one minute.
+// Check each UTC offset separately during a repeated civil hour.
+export function crossesSolarMinute(input,start,civil){
+  if(input.rangeEnd||start.precision!=='minute'||!['mean-solar','true-solar'].includes(input.calculationBasis))return false;
+  if(input.longitude===''||input.longitude==null)return false;
+  civil??=resolveBirthTime({...input,wallTime:start.original});
+  const key=instant=>{
+    const times=solarTimes(instant,input.longitude);
+    const wall=input.calculationBasis==='true-solar'?times.trueSolarTime:times.meanSolarTime;
+    return wall.slice(0,10)+'|'+ziweiClockSlot(Number(wall.slice(11,13)));
+  };
+  return civil.candidates.some(({instant})=>{
+    const first=Date.parse(instant);
+    return key(first)!==key(first+59000);
+  });
 }

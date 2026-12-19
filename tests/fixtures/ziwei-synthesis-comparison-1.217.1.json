@@ -1,5 +1,5 @@
 {
-  "version": "GY-ZW-1.217.0",
+  "version": "GY-ZW-1.217.1",
   "syntheticBase": {
     "date": "1990-06-15",
     "time": "23:30",
@@ -37,7 +37,7 @@
         "hour": 0,
         "extra": {}
       },
-      "sha256": "00a4d4e106b2f8a22a6410701471fe84fcef9413a8421a58ab35ab287bb28f7a"
+      "sha256": "876ea2c3042f02a65e9814c983547e57359d469030cfce7ad3e95cbebe44edef"
     }
   ]
 }

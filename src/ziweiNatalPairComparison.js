@@ -1,7 +1,7 @@
 import {ZIWEI_BRANCHES,ZIWEI_PALACE_NAMES} from './ziweiBase.js';
 import {normalizeProfessionalChart,ENGINE_VERSION} from './ziweiProfessionalChart.js';
 import {calculateZiweiNatal} from './ziweiCalculationScope.js';
-import {parseZiweiWallTime} from './ziweiTime.js';
+import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
 import {buildZiweiComparisonContext} from './ziweiComparisonContext.js';
 import {reviewZiweiCandidateFacts} from './ziweiCandidateFactComparison.js';
 import {buildZiweiNatalStarChanges} from './ziweiNatalStarChanges.js';
@@ -28,9 +28,10 @@ const fields=[
  ...[['changsheng12','长生十二神'],['boshi12','博士十二神'],['jiangqian12','将前'],['suiqian12','岁前']].map(([key,name])=>({key,name,read:p=>{if(typeof p[key]!=='string'||!p[key].trim())throw new Error('本项记录缺失');return p[key];},format:v=>v})),
 ];
 const summaryFields=[['life','命宫'],['body','身宫'],['soul','命主'],['bodyStar','身主'],['fiveElementsClass','五行局']];
-export function ziweiNatalCandidateOption(candidate,index){
+export function ziweiNatalCandidateOption(candidate,index,splitMinute=false){
+ const interval=splitMinute?`原记录 ${candidate.recordRangeStart.slice(11)}–${candidate.recordRangeEnd.slice(11)} · `:'';
  const c=buildZiweiComparisonContext({candidates:[candidate]}).candidates[0],label=Number.isInteger(index)&&index>=0?`候选${index+1}`:'候选身份待核';
- return `${label} · ${c.basis} · ${c.offset.replace(/^UTC/,'原记录UTC')} · ${c.calculationTime} · ${c.hour} · ${c.policy}`;
+ return interval+`${label} · ${c.basis} · ${c.offset.replace(/^UTC/,'原记录UTC')} · ${c.calculationTime} · ${c.hour} · ${c.policy}`;
 }
 function settings(o){
  const c=o?.config,t=c?.mutagens;
@@ -49,7 +50,7 @@ function prepare(candidate,index){
  try{
   const o=candidate.options,c=o?.config;
   if(o?.type!=='solar'||o.language!=='zh-CN'||!['男','女'].includes(o.gender)||!Number.isInteger(o.timeIndex)||o.timeIndex<0||o.timeIndex>12||typeof o.fixLeap!=='boolean'||!['zhongzhou','default'].includes(c?.algorithm)||!['current','forward'].includes(c?.dayDivide)||!['normal','exact'].includes(c?.yearDivide)||!['normal','exact'].includes(c?.horoscopeDivide)||!['normal','birthday'].includes(c?.ageDivide)||stems.some(k=>!Array.isArray(c?.mutagens?.[k])||c.mutagens[k].length!==4||new Set(c.mutagens[k]).size!==4||Array.from(c.mutagens[k]).some(s=>typeof s!=='string'||!s)))throw new Error('出生采用设置不完整，不以软件默认值补盘');
-  const clock=parseZiweiWallTime(candidate.time?.calculationTime),hour=clock.hour===23?12:Math.floor((clock.hour+1)/2);
+  const clock=parseZiweiWallTime(candidate.time?.calculationTime),hour=ziweiClockSlot(clock.hour);
   if(clock.normalized.slice(0,10)!==o.dateStr||hour!==o.timeIndex)throw new Error('采用时间与出生日期或时辰设置不对应');
   const expected=normalizeProfessionalChart(calculateZiweiNatal(o));
   if(lunarIdentity(candidate.chart?.rawDates?.lunarDate)!==lunarIdentity(expected.rawDates.lunarDate)||candidate.chart?.lunarDate!==expected.lunarDate)throw new Error('本盘采用的农历日期与出生设置不对应');

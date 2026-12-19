@@ -1,17 +1,15 @@
 import {ZIWEI_BRANCHES,ZIWEI_PALACE_NAMES} from './ziweiBase.js';
 import {LU_WANG_GROUND_SOURCE} from './ziweiLuGround.js';
-import {parseZiweiWallTime} from './ziweiTime.js';
+import {assertZiweiQuery} from './ziweiPeriodBasis.js';
 export const LU_WANG_CHILDHOOD_SOURCE=Object.freeze({...LU_WANG_GROUND_SOURCE,reviewedPages:[1,4,81],printedPages:[145],locator:'PDF第81页，印刷第145页：小儿童限推算法及王氏补注',distinction:'陆氏正文列童限年龄所看的宫；王氏补注明确只看该宫及三方四正，不逆布成另一套十二宫。'});
 export const LU_CHILDHOOD_PALACES=Object.freeze(['命宫','财帛','疾厄','夫妻','福德','官禄']);
 const canonical=d=>String(d||'').split('-').map(Number).join('-');
 export function reviewLuChildhood(candidate,date,timeIndex,periods){
  const source=LU_WANG_CHILDHOOD_SOURCE,held=reason=>({status:'held',reason,source,rows:[],palaces:[]});
- try{parseZiweiWallTime(date+'T12:00');}catch(e){return held(e.message);}
- if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12)return held('请提供有效查询时辰。');
+ try{assertZiweiQuery(candidate?.options,date,timeIndex);}catch(e){return held(e.message);}
  const ps=candidate?.chart?.palaces;
  if(!Array.isArray(ps)||ps.length!==12||new Set(ps.map(p=>p?.name)).size!==12||new Set(ps.map(p=>p?.index)).size!==12||new Set(ps.map(p=>p?.branchIndex)).size!==12||ps.some(p=>!p||!ZIWEI_PALACE_NAMES.includes(p.name)||!Number.isInteger(p.index)||p.index<0||p.index>11||!Number.isInteger(p.branchIndex)||p.branchIndex<0||p.branchIndex>11||p.branch!==ZIWEI_BRANCHES[p.branchIndex]||!Array.isArray(p.majorStars)||!Array.isArray(p.supportStars)||[...p.majorStars,...p.supportStars].some(s=>!s||typeof s.name!=='string')))return held('本命十二宫与星曜资料不足，暂缓童限核对。');
  if(!periods?.age||!periods.decadal||canonical(periods.solarDate)!==canonical(date))return held('运限资料缺失或与查询日期不同，先按当前日期重算。');
- if(!candidate.options?.dateStr||date<candidate.options.dateStr)return held('查询日期不能早于出生日期。');
  const age=periods.age.nominalAge,firstAge=candidate.decades?.[0]?.ageRange?.[0];
  if(!Number.isInteger(age)||age<1)return held('当前软件虚岁不足一岁或年龄资料无效，未套用童限序列。');
  if(!Number.isInteger(firstAge)||firstAge<2||firstAge>6)return held('首次起运年龄资料不足，暂不确定童限使用范围。');

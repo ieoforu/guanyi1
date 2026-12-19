@@ -52,6 +52,6 @@ test('目标消失时改用实际可用目标，待核目标不凭旧年份补�
 });
 
 test('重新开放的入口真正形成部分待核比较，不把另一候选出生前的日期补为完整一致',async()=>{
- const p=props(),t=ziweiQuestionPeriodComparisonTargets(p.packet,p.interpretation,p.topicId,p.date)[0],r=await buildZiweiQuestionPeriodComparison(p.packet,p.interpretation,p.topicId,t.id,1999,0,p.date,{yieldControl:()=>Promise.resolve()});
+ const p=props(),t=ziweiQuestionPeriodComparisonTargets(p.packet,p.interpretation,p.topicId,p.date)[0],r=await buildZiweiQuestionPeriodComparison(p.packet,p.interpretation,p.topicId,t.id,1999,12,p.date,{yieldControl:()=>Promise.resolve()});
  assert.equal(t.status,'ready');assert.equal(r.status,'ready');assert.equal(r.segments.length,1);assert.equal(r.segments[0].status,'held');assert.equal(r.segments[0].start,'1999-12-31');assert.ok(r.segments[0].facets[0].values.some(v=>v.status==='ready'));assert.ok(r.segments[0].facets[0].values.some(v=>v.status==='held'));assert.equal(r.score,undefined);assert.equal(r.probability,undefined);
 });

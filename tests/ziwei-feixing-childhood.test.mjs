@@ -26,7 +26,7 @@ test('软件缺童限或错误宫名、干支、承星只令对照待核，参�
 });
 
 test('生日虚岁口径与晚子年界保留采用前提，软件零岁及日期年龄错配不套入少小限',()=>{
- const born=c({ageDivide:'birthday'});assert.equal(read(born,'1990-06-15').status,'held');const birthday=read(born,'2004-06-15'),normal=read(c(),'2004-06-15');assert.equal(birthday.status,'ready');assert.equal(normal.status,'not-applicable');assert.match(birthday.scope.ageRule,/生日/);
+ const born=c({ageDivide:'birthday'});assert.equal(read(born,'1990-06-15',born.options.timeIndex).status,'held');const birthday=read(born,'2004-06-15'),normal=read(c(),'2004-06-15');assert.equal(birthday.status,'ready');assert.equal(normal.status,'not-applicable');assert.match(birthday.scope.ageRule,/生日/);
  const current=read(c(),'2004-01-21',12),forward=read(c({dayBoundary:'zi-start'}),'2004-01-21',12);assert.equal(current.status,'ready');assert.equal(forward.status,'not-applicable');assert.equal(forward.scope.effectiveDate,'2004-01-22');assert.equal(forward.scope.age,current.scope.age+1);
  const a=c(),date='1991-07-01';for(const mutate of [h=>h.age.nominalAge++,h=>h.solarDate='1991-07-02',h=>delete h.yearly]){const h=professionalPeriods(a,date);mutate(h);assert.equal(reviewFeixingChildhood(a,date,0,h).status,'held');}assert.equal(reviewFeixingChildhood(a,'1989-01-01',0,{}).status,'held');const late=c({dayBoundary:'zi-start'});assert.equal(reviewFeixingChildhood(late,'2099-12-31',12,professionalPeriods(late,'2099-12-31',0)).status,'held');
 });

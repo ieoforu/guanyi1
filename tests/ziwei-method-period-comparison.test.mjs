@@ -15,7 +15,7 @@ test('运限年月界只改变该设置，立春后春节前的年层差异与�
 });
 
 test('虚岁0的大小限占位不参加活跃层比较，童限保留自己的身份且不套作大限四化',()=>{
- const r=compare(candidate({date:'2020-06-01'}),'ageDivide','2020-06-01',0);assert.equal(r.status,'partial');assert.deepEqual(r.summary.find(s=>s.key==='nominalAge').values.map(v=>v.fact.value),[1,0]);
+ const r=compare(candidate({date:'2020-06-01'}),'ageDivide','2020-06-01',6);assert.equal(r.status,'partial');assert.deepEqual(r.summary.find(s=>s.key==='nominalAge').values.map(v=>v.fact.value),[1,0]);
  const frame=facet(r,'decadal','frame'),transform=facet(r,'decadal','mutagens');assert.deepEqual(frame.values.map(v=>v.fact.value.state),['childhood','not-started']);assert.equal(frame.status,'different');assert.equal(transform.values[0].available,false);assert.equal(transform.values[1].available,true);assert.deepEqual(transform.values[1].fact.value,{state:'not-started'});assert.equal(transform.values[1].fact.value.rows,undefined);assert.match(transform.values[0].text,/童限与大限分别/);assert.equal(facet(r,'yearly','frame').status,'same');
 });
 

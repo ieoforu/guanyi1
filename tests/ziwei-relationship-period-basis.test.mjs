@@ -26,7 +26,7 @@ test('同一春节前钟表日的晚子时，两方按各自换日政策显示�
 
 test('出生农历、生日分界与节气口径随各方候选保留，不把甲方虚岁公式套给乙方',()=>{
  const a=candidate(),b=candidate({date:'2023-04-01',ageDivide:'birthday',horoscopeDivide:'exact'}),r=compareZiweiPeople(a,b,'2024-04-01'),[ap,bp]=r.periods;
- assert.equal(ap.status,'ready');assert.equal(bp.status,'ready');assert.notEqual(ap.basis.birthLunar,bp.basis.birthLunar);assert.match(bp.basis.birthLunar,/2023年闰2月/);assert.match(bp.basis.age.rule,/严格晚于生日/);assert.match(bp.basis.age.leapNote,/不区分/);assert.match(bp.basis.yearRule,/立春与节气/);assert.match(ap.basis.age.rule,/农历年差加一/);
+ assert.equal(ap.status,'ready');assert.equal(bp.status,'ready');assert.notEqual(ap.basis.birthLunar,bp.basis.birthLunar);assert.match(bp.basis.birthLunar,/2023年闰2月/);assert.match(bp.basis.age.rule,/生日次日加一/);assert.match(bp.basis.age.leapNote,/闰月出生优先用同名闰月/);assert.equal(bp.basis.age.expected,2);assert.match(bp.basis.yearRule,/立春与节气/);assert.match(ap.basis.age.rule,/农历年差加一/);
  assert.equal(ap.age,ap.basis.age.software);assert.equal(bp.age,bp.basis.age.software);assert.notEqual(ap.basis.age.formula,bp.basis.age.formula);
 });
 

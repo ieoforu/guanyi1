@@ -1,6 +1,6 @@
 import {birthWallTime,chartOptions,BASIS_LABELS} from './ziweiProfessionalChart.js';
 import {parseZiweiWallTime} from './ziweiTime.js';
-import {resolveBirthTime,solarTimes} from './ziweiSolarTime.js';
+import {resolveBirthTime,solarTimes,crossesSolarMinute,formatZiweiTime} from './ziweiSolarTime.js';
 import {reviewZiweiBirthCalendar} from './ziweiBirthCalendar.js';
 import {ZIWEI_QUERY_HOURS} from './ziweiQueryNavigation.js';
 const held=reason=>({status:'held',reason});
@@ -12,8 +12,10 @@ export function reviewZiweiCandidateTime(candidate,input){
  try{
   if(!candidate?.time||!candidate.options||!input)return held('候选或原始输入未齐备。');
   const c=candidate,t=c.time,start=parseZiweiWallTime(c.recordRangeStart),end=parseZiweiWallTime(c.recordRangeEnd),submitted=birthWallTime(input),from=parseZiweiWallTime(submitted),to=parseZiweiWallTime(input.rangeEnd||submitted);
-  if(to.wallEpoch<from.wallEpoch||to.wallEpoch-from.wallEpoch>86400000||start.wallEpoch<from.wallEpoch||end.wallEpoch>to.wallEpoch||end.wallEpoch<start.wallEpoch)return held('候选采样范围与本次提交的钟表范围不对应。');
-  const onGrid=x=>(x-from.wallEpoch)%60000===0||x===to.wallEpoch;
+  const splitMinute=crossesSolarMinute(input,from);
+  const last=to.wallEpoch+(splitMinute?59000:0);
+  if(to.wallEpoch<from.wallEpoch||to.wallEpoch-from.wallEpoch>86400000||start.wallEpoch<from.wallEpoch||end.wallEpoch>last||end.wallEpoch<start.wallEpoch)return held('候选采样范围与本次提交的钟表范围不对应。');
+  const onGrid=x=>(x-from.wallEpoch)%(splitMinute?1000:60000)===0||x===last;
   if(!onGrid(start.wallEpoch)||!onGrid(end.wallEpoch))return held('候选起止不在本次分钟及末端采样点上。');
   const calendar=reviewZiweiBirthCalendar({input:{...input,wallTime:input.wallTime||submitted}});
   if(calendar?.status==='held')return held(calendar.reason);
@@ -42,6 +44,6 @@ export function reviewZiweiCandidateTime(candidate,input){
   if(c.options.dateStr!==option.dateStr||c.options.timeIndex!==option.timeIndex||c.options.config?.dayDivide!==option.config.dayDivide||t.policyLabel!==policy||lastOption.dateStr!==option.dateStr||lastOption.timeIndex!==option.timeIndex)return held('候选日期、时辰或换日设置与采样范围未相互对应。');
   const hour=ZIWEI_QUERY_HOURS[option.timeIndex]+'时';
   if(t.hour!==hour)return held('候选所列时辰名称与本盘时辰索引不对应。');
-  return {status:'ready',candidateId:c.id,recordStart:start.normalized,recordEnd:end.normalized,inputStart:from.normalized,inputEnd:to.normalized,recordTimeZone:civil.timeZone,recordBasis:input.recordBasis==='standard-beijing'?'已还原为 UTC+8 标准时':'原始法定钟表记录',offset:'UTC'+clock.recordOffset,instant:clock.instant,standardTime:clock.standardTime,calculationTime:adopted,basis:BASIS_LABELS[input.calculationBasis],policy,hour,calendar:calendar?{inputLabel:calendar.inputLabel,gregorianRecord:calendar.gregorianRecord}:null,lunar:typeof c.chart?.lunarDate==='string'?c.chart.lunarDate:'软件农历日期待核',solar:solar?{...solar}:null};
+  return {status:'ready',candidateId:c.id,recordStart:start.normalized,recordEnd:end.normalized,inputStart:from.normalized,inputEnd:formatZiweiTime(last),recordTimeZone:civil.timeZone,recordBasis:input.recordBasis==='standard-beijing'?'已还原为 UTC+8 标准时':'原始法定钟表记录',offset:'UTC'+clock.recordOffset,instant:clock.instant,standardTime:clock.standardTime,calculationTime:adopted,basis:BASIS_LABELS[input.calculationBasis],policy,hour,calendar:calendar?{inputLabel:calendar.inputLabel,gregorianRecord:calendar.gregorianRecord}:null,lunar:typeof c.chart?.lunarDate==='string'?c.chart.lunarDate:'软件农历日期待核',solar:solar?{...solar}:null};
  }catch(e){return held(e.message||'候选时间明细待核，请重新排盘。');}
 }

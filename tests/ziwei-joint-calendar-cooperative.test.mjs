@@ -11,13 +11,19 @@ test('共同年历在首位候选的年内就能响应取消，不继续算完�
  try{const r=await buildZiweiJointCalendar(p,'career',2024,12,{yieldControl:()=>Promise.resolve(),shouldCancel:()=>queries>=9});assert.equal(r.status,'cancelled');assert.deepEqual(r.segments,[]);assert.ok(queries<=9,'should stop inside the candidate calendar; actual queries: '+queries);}finally{engine.withOptions=original;}
 });
 
-const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-joint-calendar-1.217.0.json',import.meta.url),'utf8'));
+const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-joint-calendar-1.217.1.json',import.meta.url),'utf8'));
 const packetFor=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,...spec.extra});if(spec.missingDecades)delete p.candidates[1].decades;return p;};
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const immediate={yieldControl:()=>Promise.resolve()};
 
-test('三组改动前完整输出保持一致，含不同换日、闰月及四化配置和单份待核',async()=>{
- for(const {spec,segments,sha256}of baseline.records){const p=packetFor(spec),before=JSON.stringify(p),r=await buildZiweiJointCalendar(p,spec.topicId,spec.year,spec.timeIndex,immediate);assert.equal(r.segments.length,segments);assert.equal(hash(r),sha256);assert.equal(JSON.stringify(p),before);}
+test('三组共同年历完整输出保持一致，含不同换日、闰月及四化配置和单份待核',async()=>{
+ for(const {spec,segments,sha256}of baseline.records){const p=packetFor(spec),before=JSON.stringify(p),r=await buildZiweiJointCalendar(p,spec.topicId,spec.year,spec.timeIndex,immediate);assert.equal(r.segments.length,segments);
+  for(const c of p.candidates){
+   const first=r.segments.find(s=>s.states.some(v=>v.candidateId===c.id&&v.available));
+   const expected=spec.timeIndex<c.options.timeIndex?'2024-12-31':c.options.dateStr;
+   assert.equal(first.start,expected);
+  }
+  assert.equal(hash(r),sha256);assert.equal(JSON.stringify(p),before);}
 });
 
 test('请求开始后整组候选或原位资料改变，不进入这一轮部分日段或部分资料对照',async()=>{

@@ -1,0 +1,138 @@
+{
+  "version": "GY-ZW-1.217.1",
+  "syntheticBase": {
+    "date": "1990-06-15",
+    "time": "12:00",
+    "gender": "男",
+    "recordBasis": "standard-beijing",
+    "dayBoundary": "midnight",
+    "calculationBasis": "standard-beijing"
+  },
+  "records": [
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2023,
+        "timeIndex": 0
+      },
+      "sha256": "c64343d8f794e5c60227c8db9aff7af59bf5bd088a70bd1e5735ba92b603429e"
+    },
+    {
+      "kind": "navigation",
+      "spec": {
+        "year": 2023,
+        "timeIndex": 0,
+        "date": "2023-04-01"
+      },
+      "sha256": "3bd0f69bad71c54c3a9fbd771c4bf456c0a7e0abd510e3333311cf9e5635c4e0"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2023,
+        "timeIndex": 12,
+        "extra": {
+          "dayBoundary": "zi-start"
+        }
+      },
+      "sha256": "5234683658d52e8a87512215689aaecd376ff69465fb4db7abe147b367e51b72"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2024,
+        "timeIndex": 12,
+        "extra": {
+          "dayBoundary": "zi-start",
+          "horoscopeDivide": "exact"
+        }
+      },
+      "sha256": "e1c2f056e8bf9d26812ad8ad17fecd7d11e693db944aa3e5336b455d47722e16"
+    },
+    {
+      "kind": "navigation",
+      "spec": {
+        "year": 2024,
+        "timeIndex": 12,
+        "extra": {
+          "dayBoundary": "zi-start",
+          "horoscopeDivide": "exact"
+        },
+        "date": "2024-02-09"
+      },
+      "sha256": "959dac4bd4a2143ad8e0038aa210ad777e84b0aad1fc931e773b9bb4317822e8"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2023,
+        "timeIndex": 0,
+        "extra": {
+          "ageDivide": "birthday",
+          "date": "1990-03-20"
+        }
+      },
+      "sha256": "1685f7c26e7768a9e13d04b00ba360cc66d6d4d13e269cef0c5b66e5a2e34e81"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2023,
+        "timeIndex": 0,
+        "extra": {
+          "leapRule": "same-month",
+          "transformationTable": "transcription",
+          "algorithm": "default"
+        }
+      },
+      "sha256": "01655f3a0f7de7ad0ef3f1f6106c2bc399082938551989d99c27f76c2a6cb453"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 1950,
+        "timeIndex": 0,
+        "extra": {
+          "date": "1950-01-01"
+        }
+      },
+      "sha256": "f55e6915da00ae2dc76f7b2608384d01f8ef192742c5a1aa0c22ae899ba793bf"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2099,
+        "timeIndex": 12,
+        "extra": {
+          "date": "2099-01-01",
+          "dayBoundary": "zi-start"
+        }
+      },
+      "sha256": "faeb24d4d223fd6ae30a62806aefe43d05ed5b411c3e3fca272d0ddeada33678"
+    },
+    {
+      "kind": "navigation",
+      "spec": {
+        "year": 2099,
+        "timeIndex": 12,
+        "extra": {
+          "date": "2099-01-01",
+          "dayBoundary": "zi-start"
+        },
+        "date": "2099-01-01"
+      },
+      "sha256": "7414bfa2f429baefd0624c9794725d2e12e77e95f39c9db44681c1e00dddf3ce"
+    },
+    {
+      "kind": "calendar",
+      "spec": {
+        "year": 2099,
+        "timeIndex": 12,
+        "extra": {
+          "dayBoundary": "midnight"
+        }
+      },
+      "sha256": "6dfd59b38e2c2f4384f0f0745424b04d29e217d2b8fababdd5763d7593b4f0ec"
+    }
+  ]
+}

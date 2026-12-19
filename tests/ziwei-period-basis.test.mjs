@@ -17,11 +17,11 @@ test('生日分界严格晚于生日才加，准确呈现库的当天和次日�
  const c=candidate({ageDivide:'birthday'}),birth=c.chart.rawDates.lunarDate;
  const same=Lunar.fromYmd(2025,birth.lunarMonth,birth.lunarDay).getSolar(),date=same.toYmd();
  const r=review(c,date),next=review(c,same.next(1).toYmd());assert.equal(r.status,'ready');assert.equal(r.age.expected,5);assert.equal(next.age.expected,6);assert.match(r.age.rule,/生日当天尚不加/);
- const birthDay=review(c,c.options.dateStr);assert.equal(birthDay.age.expected,0);assert.equal(birthDay.status,'ready');
+ const birthDay=review(c,c.options.dateStr,c.options.timeIndex);assert.equal(birthDay.age.expected,0);assert.equal(birthDay.status,'ready');
 });
 
-test('闰月生日说明固定库不区分闰标；节气流年与农历虚岁分开核算',()=>{
- const c=candidate({date:'2023-04-01',ageDivide:'birthday'}),r=review(c,'2024-04-01');assert.equal(r.status,'ready');assert.match(r.age.leapNote,/不区分同名普通月与闰月/);
+test('闰月生日说明同名月份的取用；节气流年与农历虚岁分开核算',()=>{
+ const c=candidate({date:'2023-04-01',ageDivide:'birthday'}),r=review(c,'2024-04-01');assert.equal(r.status,'ready');assert.match(r.age.leapNote,/无同名闰月则用普通月/);
  const exact=review(candidate({horoscopeDivide:'exact'}),'2024-02-05');assert.equal(exact.status,'ready');assert.match(exact.queryLunar,/2023年/);assert.equal(exact.yearGanzhi,'甲辰');assert.equal(exact.age.expected,4);assert.match(exact.yearRule,/独立计算/);
 });
 
@@ -53,7 +53,7 @@ test('日期复核不要求额外月日时层，也不吞掉真实虚岁差异',
 });
 
 test('十三时辰在普通月、闰月十五十六、春节与岁末均按采用日复核',()=>{
- for(const dayBoundary of ['midnight','zi-start']){const c=candidate({date:'1950-01-01',dayBoundary});for(const date of ['1950-01-01','2023-04-05','2023-04-06','2024-02-09','2025-01-01','2034-01-05','2099-12-30'])for(let hour=0;hour<13;hour++){
+ for(const dayBoundary of ['midnight','zi-start']){const c=candidate({date:'1950-01-01',time:'00:00',dayBoundary});for(const date of ['1950-01-01','2023-04-05','2023-04-06','2024-02-09','2025-01-01','2034-01-05','2099-12-30'])for(let hour=0;hour<13;hour++){
   const p=professionalPeriods(c,date,hour),before=JSON.stringify(p),r=reviewZiweiPeriodBasis(c,date,hour,p);assert.equal(r.status,'ready',date+'/'+hour+'/'+dayBoundary);assert.equal(JSON.stringify(p),before);
  }}
 });

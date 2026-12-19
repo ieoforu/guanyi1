@@ -2,7 +2,7 @@ import {Solar} from 'lunar-javascript';
 import {ZIWEI_BRANCHES,ZIWEI_PALACE_NAMES} from './ziweiBase.js';
 import {parseZiweiWallTime} from './ziweiTime.js';
 import {reviewFeixingFrame} from './ziweiFeixingFrame.js';
-import {reviewZiweiPeriodBasis} from './ziweiPeriodBasis.js';
+import {assertZiweiQuery,reviewZiweiPeriodBasis} from './ziweiPeriodBasis.js';
 import {buildFeixingGraph} from './ziweiFeixing.js';
 import {validateFeixingReference} from './ziweiFeixingReference.js';
 const mod=n=>(n%12+12)%12,stems='甲乙丙丁戊己庚辛壬癸',kinds=['禄','权','科','忌'],nameOf=n=>n==='仆役'?'交友':n;
@@ -26,10 +26,9 @@ export function calculateFeixingYearFrame(yearGanzhi){
 // boundary. No horoscope result supplies its index or palace-name ring.
 export function reviewFeixingYearFrame(candidate,date,timeIndex,periods){
  const sources=FEIXING_YEAR_SOURCES,held=reason=>({status:'held',reason,sources,rows:[]});
- try{parseZiweiWallTime(date+'T12:00');parseZiweiWallTime(candidate?.options?.dateStr+'T12:00');}catch(e){return held(e.message);}
  const config=candidate?.options?.config;
  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12||!['current','forward'].includes(config?.dayDivide)||!['normal','exact'].includes(config?.horoscopeDivide))return held('查询时辰、换日或流年年界资料不足。');
- if(date<candidate.options.dateStr)return held('查询日期早于当前候选的出生采用日期。');
+ try{assertZiweiQuery(candidate.options,date,timeIndex);}catch(e){return held(e.message);}
  const advanced=timeIndex===12&&config.dayDivide==='forward',effectiveDate=Solar.fromYmd(...date.split('-').map(Number)).next(advanced?1:0).toYmd();
  try{parseZiweiWallTime(effectiveDate+'T12:00');}catch(e){return held(e.message);}
  const ps=candidate?.chart?.palaces;

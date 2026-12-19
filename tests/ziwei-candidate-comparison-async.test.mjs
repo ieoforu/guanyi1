@@ -1,10 +1,17 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';import {compareZiweiCandidates,compareZiweiCandidatesAsync} from '../src/ziweiDynamics.js';
-const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-candidate-comparison-1.217.0.json',import.meta.url),'utf8'));
+const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-candidate-comparison-1.217.1.json',import.meta.url),'utf8'));
 const make=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,...spec.extra});if(spec.missingDecades)delete p.candidates[1].decades;return p;};
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),immediate={yieldControl:()=>Promise.resolve()};
-test('同步及分批比较与四组改动前完整结果一致，原始功能星对象不必整份克隆',async()=>{
- for(const {spec,sha256}of baseline.records){const p=make(spec),before=JSON.stringify(p),progress=[],r=await compareZiweiCandidatesAsync(p,spec.topic,spec.date,spec.hour,{...immediate,includeShortPeriods:spec.short,onProgress:x=>progress.push(x)});assert.equal(r.status,'ready');assert.equal(hash(r.comparison),sha256);assert.equal(hash(compareZiweiCandidates(p,spec.topic,spec.date,spec.hour,{includeShortPeriods:spec.short})),sha256);assert.deepEqual([...new Set(progress.map(p=>p.phase))],['periods','native-palaces','sources']);assert.equal(JSON.stringify(p),before);}
+test('同步及分批比较与四组完整结果一致，原始功能星对象不必整份克隆',async()=>{
+ for(const {spec,sha256}of baseline.records){const p=make(spec),before=JSON.stringify(p),progress=[],r=await compareZiweiCandidatesAsync(p,spec.topic,spec.date,spec.hour,{...immediate,includeShortPeriods:spec.short,onProgress:x=>progress.push(x)});assert.equal(r.status,'ready');
+  if(spec.date===p.input.date&&spec.hour===0){
+   for(const row of r.comparison.rows)for(const facet of row.facets){
+    const natal=['natal','origin'].includes(facet.key);
+    assert.ok(facet.values.every(v=>v.available===natal&&(natal||v.text.includes('早于出生'))));
+   }
+  }
+  assert.equal(hash(r.comparison),sha256);assert.equal(hash(compareZiweiCandidates(p,spec.topic,spec.date,spec.hour,{includeShortPeriods:spec.short})),sha256);assert.deepEqual([...new Set(progress.map(p=>p.phase))],['periods','native-palaces','sources']);assert.equal(JSON.stringify(p),before);}
 });
 test('第一次让出页面前固定所有候选和规则，后续编辑不能进入部分宫位或来源',async()=>{
  const {spec,sha256}=baseline.records[0],p=make(spec);let edited=false;

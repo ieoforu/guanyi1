@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';import {parse,compileScript} from '@vue/compiler-sfc';import * as Vue from 'vue';
 import * as professional from '../src/ziweiProfessional.js';import * as base from '../src/ziweiBase.js';import * as palace from '../src/ziweiPalaceReading.js';import * as periodFlight from '../src/ziweiPeriodFlightSource.js';import * as routes from '../src/ziweiFlightRoutes.js';import * as question from '../src/ziweiQuestion.js';import * as navigation from '../src/ziweiDecadeYearNavigation.js';
+import * as periodBasis from '../src/ziweiPeriodBasis.js';
 import * as queryNavigation from '../src/ziweiQueryNavigation.js';
 import * as starLookup from '../src/ziweiStarLookup.js';
 import * as birthCalendar from '../src/ziweiBirthCalendar.js';
@@ -23,6 +24,7 @@ export function professionalLifecycle({buildAsync,migrationLoader,layerPalaceLoa
   .replace(/^import\s+locations\s+from ['"][^'"]+\.json['"];?\r?$/gm,'const locations=deps.locations;')
   .replace(/^import\s+\{([^}]+)\}\s+from ['"]\.\.\/([^'"]+)\.js['"];?\r?$/gm,(_,names,name)=>`const {${names}}=deps[${JSON.stringify(name)}];`);
  const deps={ziweiProfessionalChart:buildAsync?{...professional,buildProfessionalChartAsync:buildAsync}:professional,ziweiTopicCatalog:professional,ziweiProfessional:buildAsync?{...professional,buildProfessionalChartAsync:buildAsync}:professional,ziweiBase:base,ziweiPalaceReading:palace,ziweiPeriodFlightSource:periodFlight,ziweiFlightRoutes:routes,ziweiQuestion:question,ziweiDecadeYearNavigation:navigation,ziweiQueryNavigation:queryNavigation,ziweiStarLookup:starLookup,ziweiBirthCalendar:birthCalendar,ziweiBoardLayer:boardLayer,ziweiNatalPairComparison:natalPair,ziweiNatalPairNavigation:natalPairNavigation,locations:JSON.parse(readFileSync(new URL('../src/data/ziweiLocations.json',import.meta.url),'utf8'))};
+ deps.ziweiPeriodBasis=periodBasis;
  deps.ziweiTopicPalaceNavigation={...topicPalaceNavigation,...(migrationLoader?{loadZiweiMigrationNavigation:migrationLoader}:{}),...(layerPalaceLoader?{loadZiweiLayerPalaceNavigation:layerPalaceLoader}:{})};
  deps.ziweiReadingNavigation=readingNavigation;
  deps.ziweiNatalMetadata=natalMetadata;
