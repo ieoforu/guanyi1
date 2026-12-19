@@ -1,3 +1,4 @@
+import {eventReading} from './ziweiEventPath.js';
 import {buildReadingPlan,organizeReadingLayers,positionRole} from './ziweiReadingPlan.js';
 import {transformationQuestions} from './ziweiReadingLens.js';
 import {describeReadingPalace} from './ziweiLifeReading.js';
@@ -21,15 +22,6 @@ const applications={
   health:['哪些日常安排值得持续记录？','连续七天记录睡眠时长、工作节奏和主观恢复感，必要时向专业人员提供记录。','这里不推测疾病、生育或寿命。有不适请及时就医，不按盘面改变治疗。'],
   dispute:['分歧在约定、交付还是验收？','按日期整理合同、交付凭据、确认记录和付款节点，标出双方明确承认的事实。','材料缺失和对方违约需要分开核实。具体权利义务请咨询专业人士。'],
   review:['哪些结论会随输入改变？','一次只改一个条件，依次核对钟表记录、换日、星曜原位和四化表。','两种口径结果相同只说明本例未受影响，不能据此确定出生时间。'],
-};
-
-const eventChecks={
-  offer:['把终面、口头意向、书面录用和入职四个日期分开记录。','用人部门认可后，编制或预算仍可能待批。'],
-  promotion:['核对现职级、拟任职级、审批结果和正式生效日。','临时带组也会增加职责，先看人事系统的正式记录。'],
-  payment:['逐笔对照合同到期日、应收额和实际到账日，单列未收余额。','开票、对方发起付款和本方入账可能跨月。'],
-  onboard:['把录用通知、约定报到日和实际办理入职的日期分开记。','背景核查或入职批次可能改变报到时间。'],
-  raise:['核对变更前后的同口径固定工资和生效日。','一次性奖金或补发工资也会抬高当月收入。'],
-  'salary-payment':['对照工资单和银行流水，标出每笔实收款对应的计薪周期。','跨月补发会让到账时间和工资所属月份不同。'],
 };
 
 function questionBoundary(result,topicId,date,birthDate){
@@ -58,7 +50,7 @@ export function buildTopicGuide({report,analysis,candidate,interpretation,date,t
   const roles=links.filter(l=>palaces.includes(l.name));
   const others=report.facts.slice(1).filter(p=>!roles.some(l=>l.name===p.name)).map(describe);
   const event=!boundary&&interpretation?.needsEventDefinition?interpretation.requestedEvents[0]:null;
-  const checks=eventChecks[event?.id];
+  const checks=event&&eventReading({chart:candidate.chart,topic:report.topic,id:event.id,interpretation});
   const layers=organizeReadingLayers(analysis,structuralOnly);
   const plan=buildReadingPlan({anchor,chart:candidate.chart,topic:report.topic,layers,structuralOnly,count,incomplete});
   const direct=layers.entries.filter(e=>e.palace===anchor.name);
@@ -70,7 +62,7 @@ export function buildTopicGuide({report,analysis,candidate,interpretation,date,t
   const combination=report.structures[0].combination?.interpretation;
   if(combination)focus.anchor=combination;
   if(['health','review'].includes(id))focus.question='';
-  return {title:event?event.label+'，怎样才算发生？':title,action:checks?.[0]||action,counter:checks?.[1]||counter,
+  return {title:event?event.label+'，怎样才算发生？':title,action:checks?'对照'+checks.basis+'，核实'+(checks.stage||checks.name)+'的记录。':action,counter:checks?.counter||counter,
     boundary,event,focus,links,others,prompts,supports,plan,...layers,
     date:structuralOnly?'':(date||'未选择日期')+' · '+(ZIWEI_QUERY_HOURS[timeIndex]||'时辰待核')};
 }

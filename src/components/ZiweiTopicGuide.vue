@@ -1,4 +1,5 @@
 <script setup>
+import ZiweiEventPath from './ZiweiEventPath.vue';
 import ZiweiObservationWindow from './ZiweiObservationWindow.vue';
 defineEmits(['select-date']);
 import ZiweiPatternFrame from './ZiweiPatternFrame.vue';
@@ -34,6 +35,7 @@ const guide=computed(()=>buildTopicGuide(props));
     <p class="note"><b>另一种解释</b>　{{guide.counter}}</p>
    </div>
   </div>
+  <ZiweiEventPath :candidate="candidate" :topic="report.topic" :guide="guide" :interpretation="interpretation" :date="date" :time-index="timeIndex"/>
   <div class="links">
    <p v-for="p in guide.links" :key="p.name">
     <small>{{p.relation}} · {{p.name}}</small><b>{{p.stars}}</b>
