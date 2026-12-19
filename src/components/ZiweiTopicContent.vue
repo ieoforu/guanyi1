@@ -63,7 +63,7 @@ function returnToReadingNavigation(){
 <ZiweiTopicReadingSection :section="readingSection('overview')" :active="readingNavigationReturn?.id==='overview'" @heading="setReadingSectionNode" @return-navigation="returnToReadingNavigation"/>
 <ZiweiQuestionAnswer @set-background-role="$emit('set-background-role',$event)" :interpretation="interpretation" :question="question" :task="task" :criterion="criterion" :real-context="realContext" :topic-name="report.topic.name" :topic-id="topic" :reference-date="referenceDate" :date="date" :birth-date="candidate.options.dateStr" @select-topic="$emit('select-topic',$event)" @select-date="$emit('select-date',$event)"/>
 <ZiweiDecisionComparison v-if="interpretation.taskLabel==='现实选择'" :question="question" :real-context="realContext" @context-ready="$emit('context-ready',$event)"/>
-<ZiweiTopicGuide :candidate="candidate" :report="report" :analysis="analysis" :interpretation="interpretation" :date="date" :time-index="timeIndex" :count="packet.candidates.length"/>
+<ZiweiTopicGuide :candidate="candidate" :report="report" :analysis="analysis" :interpretation="interpretation" :date="date" :time-index="timeIndex" :count="packet.candidates.length" :incomplete="Boolean(packet.invalidSamples||packet.unavailableCandidates?.length)"/>
 <button v-if="['career','money'].includes(topic)" type="button" class="zg-verify" @click="$emit('verify')">查看下月前瞻检验规则 ↗</button>
 <ZiweiRelationship v-if="topic==='relationship'" :primary="candidate" :primary-input="packet.input" :date="date" :time-index="timeIndex"/>
 <div ref="readingNavigationElement">

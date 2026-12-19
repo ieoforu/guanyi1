@@ -1,7 +1,7 @@
 <script setup>
 import {computed} from 'vue';
 import {buildTopicGuide} from '../ziweiTopicGuide.js';
-const props=defineProps({report:Object,analysis:Object,candidate:Object,interpretation:Object,date:String,timeIndex:Number,count:Number});
+const props=defineProps({report:Object,analysis:Object,candidate:Object,interpretation:Object,date:String,timeIndex:Number,count:Number,incomplete:Boolean});
 const guide=computed(()=>buildTopicGuide(props));
 </script>
 
@@ -9,10 +9,15 @@ const guide=computed(()=>buildTopicGuide(props));
  <section class="zguide" aria-label="本题解读与现实核对">
   <header><small>{{report.topic.name}} · {{guide.focus.name}}在{{guide.focus.branch}}</small>
    <h4>{{guide.title}}</h4>
-   <p v-if="count>1" class="note">共有 {{count}} 份候选。以下解读仅对应当前选择，出生时间未定时请逐盘比较。</p>
+   <p v-if="guide.plan.cause" class="caution">{{guide.plan.cause}} 只看已核实的部分，暂不判断应期。</p>
    <p v-if="guide.boundary" class="caution" role="status">{{guide.boundary}} 此处只读本命。</p>
    <p v-if="guide.event"><b>{{guide.event.label}}的核对标准</b>　{{guide.event.required}}{{guide.event.separate}} 盘面联系不足以确认这个结果。</p>
   </header>
+  <div class="order" aria-label="解读顺序">
+   <div><small>一　主宫与身宫</small><p>{{guide.plan.start}}</p></div>
+   <div><small>二　{{guide.plan.mode}}</small><p>{{guide.plan.primary}}</p></div>
+   <div v-if="guide.plan.secondary"><small>三　补充条件</small><p>{{guide.plan.secondary}}</p></div>
+  </div>
   <div class="columns">
    <div>
     <h5>盘面线索</h5>
@@ -36,7 +41,10 @@ const guide=computed(()=>buildTopicGuide(props));
   <p v-if="guide.others.length" class="note">另看{{guide.others.map(p=>p.name+'（'+p.subject+'）').join('、')}}，按问题补充，不列入主宫三方四正。</p>
   <div v-if="guide.prompts.length" class="prompts">
    <h5>四化落在本命{{guide.focus.name}}，可以核对什么</h5>
-   <p v-for="prompt in guide.prompts" :key="prompt.kind"><b>{{prompt.hits.join('、')}}</b>　{{prompt.text}}</p>
+   <div v-for="prompt in guide.prompts" :key="prompt.kind">
+    <p><b>{{prompt.hits.join('、')}}</b>　{{prompt.text}}</p>
+    <p class="note">{{guide.plan.tests.find(t=>t.kind===prompt.kind)?.limit}}</p>
+   </div>
   </div>
   <details class="evidence">
    <summary>{{guide.date?'本命与运限四化 · '+guide.date:'本命四化联系'}}</summary>
@@ -59,6 +67,7 @@ const guide=computed(()=>buildTopicGuide(props));
 .zguide h5{font-size:17px;letter-spacing:.12em;font-weight:500;color:#edd5ab;margin:0 0 10px}
 .zguide p,.group{line-height:1.9;font-size:15px;margin:.55em 0}.zguide b{font-weight:500;color:#edd6b4}
 .zguide small,.zguide .note{color:#c2adcc;font-size:14px}
+.order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 24px;margin:20px 0 10px;padding-block:16px;border-block:1px solid #ad93be40}.order small{color:#efd5a4}.order p{margin:.3em 0;font-size:14px}
 .columns,.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
 .columns>div{padding:18px 21px;background:#2e20334d;border:1px solid #b194bb38;border-radius:9px}
 .columns>div+div{background:#50463529;border-color:#bd955531}

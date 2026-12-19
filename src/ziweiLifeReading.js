@@ -1,3 +1,4 @@
+import {positionRole} from './ziweiReadingPlan.js';
 import {pairedReading,palaceCheck,transformationQuestions} from './ziweiReadingLens.js';
 import {readZiweiPalace} from './ziweiPalaceReading.js';
 
@@ -115,8 +116,7 @@ export function buildZiweiLifeReading(chart) {
       `${details.location}${origin}${hasMain&&angles.length?'，象意可从'+angles.join('及')+'切入':''}。`,
     example,changes:details.changes.map(star=>star.transformationReading),tensions,
     related:related.map(p=>{
-      const delta=(p.branchIndex-palace.branchIndex+12)%12;
-      const role=delta===6?'对宫':[4,8].includes(delta)?'三合':'主题关联';
+      const role=positionRole(palace,p);
       return role+' · '+palaceSummary(p)+' · '+palaceCheck(p.name).subject;
     }),
     limit:name==='财帛'?'盘面可比较收入、积累和压力的象意。实际财富等级还要核收入、资产和负债。':

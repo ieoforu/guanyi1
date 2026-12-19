@@ -1,3 +1,4 @@
+import {buildReadingPlan,organizeReadingLayers,positionRole} from './ziweiReadingPlan.js';
 import {transformationQuestions} from './ziweiReadingLens.js';
 import {describeReadingPalace} from './ziweiLifeReading.js';
 import {reviewZiweiQuestionContext} from './ziweiQuestionContext.js';
@@ -46,46 +47,20 @@ function questionBoundary(result,topicId,date,birthDate){
   return '';
 }
 
-// Group by the physical star. A single star can be transformed again in a
-// different layer. Repetition is not an independent observation.
-function summarizeLayers(analysis,excludeTiming){
-  const groups=new Map(),held=[],conflicts=[];
-  for(const s of analysis.scopes){
-    if(excludeTiming&&s.key!=='origin')continue;
-    if(s.status!=='ready'){
-      held.push(s.name+' · '+(s.reason||'该层暂不采用'));
-      continue;
-    }
-    for(const row of s.focus){
-      const key=row.branch+'-'+row.star;
-      if(!groups.has(key))groups.set(key,{key,star:row.star,palace:row.palace,branch:row.branch,marks:[]});
-      groups.get(key).marks.push({layer:s.name,kind:row.kind,effect:row.effect,layerPalace:row.layerPalace});
-    }
-  }
-  const entries=[...groups.values()];
-  for(const palace of new Set(entries.map(e=>e.palace))){
-    const effects=new Set(entries.filter(e=>e.palace===palace).flatMap(e=>e.marks.map(m=>m.kind)));
-    if(effects.has('忌')&&effects.size>1){
-      const other=[effects.has('禄')?'实际获得的资源':'',effects.has('权')?'增加的责任':'',effects.has('科')?'外界的认可':''].filter(Boolean);
-      conflicts.push(palace+'同时牵涉'+other.join('、')+'和反复成本。逐项查证，两者不相抵。');
-    }
-  }
-  return {entries,held,conflicts};
-}
-
-export function buildTopicGuide({report,analysis,candidate,interpretation,date,timeIndex}){
+export function buildTopicGuide({report,analysis,candidate,interpretation,date,timeIndex,count=1,incomplete=false}){
   const {id,palaces}=report.topic;
   const [title,action,counter]=applications[id];
   const boundary=questionBoundary(interpretation,id,date,candidate.options.dateStr);
   const structuralOnly=Boolean(boundary)||['health','review'].includes(id);
   const anchor=report.facts[0],describe=p=>describeReadingPalace(candidate.chart,p);
   const focus=describe(anchor);
-  const links=report.surrounding.map(p=>({...describe(p),relation:(p.branchIndex+12-anchor.branchIndex)%12===6?'对宫':'三合'}));
+  const links=report.surrounding.map(p=>({...describe(p),relation:positionRole(anchor,p)}));
   const roles=links.filter(l=>palaces.includes(l.name));
   const others=report.facts.slice(1).filter(p=>!roles.some(l=>l.name===p.name)).map(describe);
   const event=!boundary&&interpretation?.needsEventDefinition?interpretation.requestedEvents[0]:null;
   const checks=eventChecks[event?.id];
-  const layers=summarizeLayers(analysis,structuralOnly);
+  const layers=organizeReadingLayers(analysis,structuralOnly);
+  const plan=buildReadingPlan({anchor,chart:candidate.chart,topic:report.topic,layers,structuralOnly,count,incomplete});
   const direct=layers.entries.filter(e=>e.palace===anchor.name);
   const prompts=Object.entries(transformationQuestions(id)).flatMap(([kind,text])=>{
     const hits=direct.flatMap(e=>e.marks.filter(m=>m.kind===kind).map(m=>m.layer+' · '+e.star+'化'+kind));
@@ -96,6 +71,6 @@ export function buildTopicGuide({report,analysis,candidate,interpretation,date,t
   if(combination)focus.anchor=combination;
   if(['health','review'].includes(id))focus.question='';
   return {title:event?event.label+'，怎样才算发生？':title,action:checks?.[0]||action,counter:checks?.[1]||counter,
-    boundary,event,focus,links,others,prompts,supports,...layers,
+    boundary,event,focus,links,others,prompts,supports,plan,...layers,
     date:structuralOnly?'':(date||'未选择日期')+' · '+(ZIWEI_QUERY_HOURS[timeIndex]||'时辰待核')};
 }
