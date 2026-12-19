@@ -12,7 +12,7 @@ export const FORECAST_RULE='GY-ZW-PILOT-1';
 export const MAX_FILE_BYTES=2_000_000;
 // Future releases can still close an old observation. Never pool results
 // across chart or engine versions, even if the experiment has not changed.
-const supportedVersions=new Map([['GY-ZW-1.218.0','iztro@2.6.5'],[PROFESSIONAL_VERSION,ENGINE_VERSION]]);
+const supportedVersions=new Map([['GY-ZW-1.218.0','iztro@2.6.5'],['GY-ZW-1.219.0','iztro@2.6.5'],[PROFESSIONAL_VERSION,ENGINE_VERSION]]);
 export const experiments=Object.freeze([
   {id:'offer',title:'书面录用',palace:'官禄',kind:'科',
     eligible:'本人已完成终面、还没收到结果的最近一个岗位。若同日有多个，取最早投递的一个。',
@@ -33,7 +33,7 @@ const choices={
 };
 const answers=['yes','no'];
 const check=(ok,message='记录格式或内容不符合本版规则。')=>{if(!ok)throw new Error(message);};
-const validDay=d=>typeof d==='string'&&/^(19[5-9]\d|20\d\d)-\d\d-\d\d$/.test(d)&&
+export const validDay=d=>typeof d==='string'&&/^(19[5-9]\d|20\d\d)-\d\d-\d\d$/.test(d)&&
   Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const nextDay=d=>new Date(Date.parse(d)+86400000).toISOString().slice(0,10);
 export function shanghaiDay(instant=new Date()){
@@ -152,7 +152,7 @@ function validateRecord(record,today){
   }
   check(day===nextDay(end),'观察期没有完整覆盖。');
   if(result!==null){
-    fields(result,['answer','reviewed','occurred']);
+    fields(result,['answer','reviewed','occurred',...(result.method==='masked'?['method']:[])]);
     check(['yes','no','unknown'].includes(result.answer)&&validDay(result.reviewed)&&result.reviewed>end&&result.reviewed<=today);
     check(result.answer==='yes'?validDay(result.occurred)&&result.occurred>=start&&result.occurred<=end:result.occurred==='','请填写观察期内的实际发生日期。');
     Object.freeze(result);
@@ -178,7 +178,7 @@ export function importRegister(text,current=[],today=shanghaiDay()){
         old.spans.length===record.spans.length&&old.spans.every((s,i)=>Object.keys(s).every(k=>s[k]===record.spans[i][k]));
       check(same,'同一月份和事件存在不同的初始判断，未导入。');
       if(old.result){
-        check(!record.result||Object.keys(old.result).every(k=>old.result[k]===record.result[k]),'同一记录有不同结果，未导入。');
+        check(!record.result||['answer','reviewed','occurred','method'].every(k=>old.result[k]===record.result[k]),'同一记录有不同结果，未导入。');
         continue;
       }
     }
@@ -194,14 +194,22 @@ export function summarizeRegister(records,today=shanghaiDay()){
   for(const r of records){
     const key=[r.event,...Object.keys(choices).map(k=>r.profile[k])].join('|');
     if(!groups.has(key))groups.set(key,{key,event:r.event,profile:r.profile,total:0,pending:0,overdue:0,unknown:0,abstain:0,
-      scored:0,hits:0,baselineHits:0,onlyForecast:0,onlyBaseline:0,falsePositive:0,missed:0,occurred:0});
+      scored:0,hits:0,baselineHits:0,onlyForecast:0,onlyBaseline:0,falsePositive:0,missed:0,occurred:0,
+      masked:0,maskedScored:0,maskedHits:0,maskedBaseline:0,dueAbstain:0});
     const g=groups.get(key),direction=forecastDirection(r);
     g.total++;
     if(direction==='abstain')g.abstain++;
+    if(direction==='abstain'&&today>r.end)g.dueAbstain++;
     if(!r.result){if(today>r.end)g.overdue++;else g.pending++;continue;}
+    if(r.result.method==='masked')g.masked++;
     if(r.result.answer==='unknown'){g.unknown++;continue;}
     if(direction==='abstain')continue;
     g.scored++;
+    if(r.result.method==='masked'){
+      g.maskedScored++;
+      if(direction===r.result.answer)g.maskedHits++;
+      if(r.baseline===r.result.answer)g.maskedBaseline++;
+    }
     if(r.result.answer==='yes')g.occurred++;
     if(r.baseline===r.result.answer)g.baselineHits++;
     if(direction!==r.baseline){

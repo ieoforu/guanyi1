@@ -4,7 +4,7 @@ import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
 import {resolveBirthTime,solarTimes,formatZiweiTime,crossesSolarMinute} from './ziweiSolarTime.js';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
 import {ZIWEI_REPRODUCTION_TRANSFORMATIONS,ZIWEI_SOFTWARE_TRANSFORMATIONS} from './data/ziweiTransformations.js';
-export const PROFESSIONAL_VERSION='GY-ZW-1.218.0';
+export const PROFESSIONAL_VERSION='GY-ZW-1.219.0';
 export const ENGINE_VERSION='iztro@2.6.5';
 export const MUTAGENS=['禄','权','科','忌'];
 export const BASIS_LABELS={'standard-beijing':'北京时间','local-clock':'当地钟表时','mean-solar':'地方平太阳时','true-solar':'真太阳时'};

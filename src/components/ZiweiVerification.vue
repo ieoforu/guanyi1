@@ -1,4 +1,7 @@
 <script setup>
+import ZiweiBlindReview from './ZiweiBlindReview.vue';
+import audit from '../data/ziweiRankAudit.json';
+import {evaluatePersonalEvidence} from '../ziweiBlindReview.js';
 import {computed,ref,watch,onMounted,onBeforeUnmount} from 'vue';
 import {BASIS_LABELS,PROFESSIONAL_VERSION} from '../ziweiProfessionalChart.js';
 import {experiments,experiment,relationTo,forecastDirection,FORECAST_RULE,MAX_FILE_BYTES,shanghaiDay,nextWindow,
@@ -11,7 +14,13 @@ const initial=experiments.find(e=>e.id===requested)?.id||(props.topic==='money'?
 const day=ref(shanghaiDay()),event=ref(initial),confirmed=ref(false),baseline=ref('');
 const busy=ref(false),error=ref(''),notice=ref(''),answers=ref({});
 const spec=computed(()=>experiment(event.value));
-const groups=computed(()=>summarizeRegister(props.records,day.value));
+const masked=ref(false);
+const groups=computed(()=>summarizeRegister(props.records,day.value).map(g=>({...g,assessment:evaluatePersonalEvidence(g)})));
+function mergeAnswers(records){
+ answers.value={};
+ reset();
+ emit('update-records',records);
+}
 const ordered=computed(()=>[...props.records].sort((a,b)=>b.start.localeCompare(a.start)));
 const windowDates=computed(()=>{try{return nextWindow(day.value);}catch{return null;}});
 const blocked=computed(()=>{
@@ -88,13 +97,21 @@ async function restore(e){
    <h3>盘面能比现实判断多告诉你什么？</h3>
    <p>先按已知事实判断，再登记盘面假设。期满后只用事先约定的材料核对两种判断。这套实验规则尚无独立验证，请勿据此作职业或财务决定。</p>
   </header>
-  <div class="tools">
+  <details v-if="!masked" class="audit">
+   <summary>历史对照 · 为什么没有采用无时辰的排名判断</summary>
+   <p>六期日本相扑榜单共 {{audit.strict.total}} 人，均缺少可靠出生时辰。逐一比较全天可能的出生时段，要求方向一致时，{{audit.strict.abstain}} 人都无法判断。没有可评分案例，不能计算命中率。</p>
+   <p>放宽到超过半天同向，有 {{audit.sensitivity.scored}} 人可判断。盘面全部猜未升，猜中 {{audit.sensitivity.hits}} 人，漏掉 {{audit.sensitivity.missed}} 名升位者。同一批人只按上期胜场判断，猜中 {{audit.sensitivity.baselineHits}} 人。</p>
+   <p>该规则未通过检验。职业排名与职级晋升是不同结果。这批历史资料不计入你的个人记录。</p>
+   <a href="https://github.com/ieoforu/guanyi1/blob/main/docs/ziwei-rank-audit.md" target="_blank" rel="noopener noreferrer">查看资料来源、方法和完整结果</a>
+  </details>
+  <div v-if="!masked" class="tools">
    <button type="button" @click="download" :disabled="!records.length||busy">导出记录（{{records.length}}）</button>
    <label class="upload">导入回访文件<input type="file" accept=".json,application/json" :disabled="busy" @change="restore"></label>
   </div>
   <p class="note">每份文件仅供一人使用，请勿合并不同人的记录。刷新、离开或换人前请导出，换人时请清空资料。文件含观察日期、口径、局部星位和回访结果，不含生辰、问题原文或姓名。请自行保管。</p>
   <p v-if="error" class="error" role="alert">{{error}}</p><p v-if="notice" class="notice" role="status">{{notice}}</p>
-  <form class="register" @submit.prevent="register">
+  <ZiweiBlindReview :records="records" :day="day" :disabled="busy" @mask="masked=$event" @update-records="mergeAnswers"/>
+  <form v-if="!masked" class="register" @submit.prevent="register">
    <div class="rule">
     <h4>一　选定观察对象</h4>
     <p v-if="windowDates" class="gold">{{windowDates.start}} 至 {{windowDates.end}}</p>
@@ -120,7 +137,7 @@ async function restore(e){
     </template>
    </div>
   </form>
-  <section v-if="records.length" aria-label="到期回访">
+  <section v-if="!masked&&records.length" aria-label="到期回访">
    <h4>三　到期回访</h4>
    <article v-for="r in ordered" :key="recordKey(r)" class="entry">
     <header><b>{{experiment(r.event).title}} · {{r.start}} 至 {{r.end}}</b><small>{{r.registered}} 登记</small></header>
@@ -130,7 +147,7 @@ async function restore(e){
      <p class="note">{{label(r.profile)}}</p>
      <p v-for="s in r.spans" :key="s.from">{{s.from}} 至 {{s.to}} · {{s.stem}}{{s.branch}}月 · {{s.star}}化{{experiment(r.event).kind}}在本命{{s.palace}}（{{experiment(r.event).palace}}的{{relationTo(experiment(r.event).palace,s.palace)}}）</p>
     </details>
-    <p v-if="r.result" class="notice">{{r.result.reviewed}} 核对 · {{labels[r.result.answer]}} {{r.result.occurred}}</p>
+    <p v-if="r.result" class="notice">{{r.result.reviewed}} {{r.result.method==='masked'?'盲核回执':'本人核对'}} · {{labels[r.result.answer]}} {{r.result.occurred}}</p>
     <p v-else-if="day<=r.end" class="note">等待完整观察期结束。{{r.end}} 之后可核对。</p>
     <form v-else class="feedback" @submit.prevent="review(r)">
      <p>{{experiment(r.event).outcome}}</p>
@@ -153,6 +170,12 @@ async function restore(e){
     </div>
     <p v-if="g.scored">盘面误报 {{g.falsePositive}} 次，漏报 {{g.missed}} 次。<template v-if="g.onlyForecast+g.onlyBaseline">两种判断不同的 {{g.onlyForecast+g.onlyBaseline}} 次中，盘面判断对了 {{g.onlyForecast}} 次，现实判断对了 {{g.onlyBaseline}} 次。</template><template v-else>两种判断完全相同，无法区分表现。</template></p>
     <p v-else>尚无可同时评分的结果。</p>
+    <p v-if="g.masked" class="note">其中盲核回执 {{g.masked}} 条，{{g.maskedScored}} 条可评分。<template v-if="g.maskedScored">这批记录中盘面命中 {{g.maskedHits}} 次，现实判断命中 {{g.maskedBaseline}} 次。</template></p>
+    <p class="notice"><b>是否值得继续</b>　{{g.assessment.text}}</p>
+    <details><summary>查看个人检验的判断条件</summary>
+     <p>已到期 {{g.assessment.due}} 条，有明确结果 {{g.assessment.known}} 条，给出方向的比例 {{g.assessment.coverage===null?'暂无':g.assessment.coverage+'%'}}。同批可评分记录中判断分歧 {{g.assessment.disagree}} 次。</p>
+     <p>先等 12 条到期。若过半弃判，建议暂停。否则要求至少八成回访有明确结果、12 条可评分、6 次分歧。命中次数没有超过现实判断和两项固定猜测中的最好结果时，建议停用。本页仅作个人筛查，不能证明统计显著性或因果关系。</p>
+    </details>
    </article>
   </section>
  </section>
@@ -163,6 +186,8 @@ async function restore(e){
 .zverify h4{font-size:19px;font-weight:500;color:#ebcda1;margin:24px 0 10px}
 .zverify p{margin:.7em 0;max-width:57em}.zverify small,.note{color:#cbb6d6;font-size:14px}
 .zverify b,.gold,.zverify summary{font-weight:500;color:#e6c080}
+.audit{margin:12px 0 22px;border-left:2px solid #a9865e;padding:0 16px}
+.audit a{color:#edcf96;text-underline-offset:4px}
 .register,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .register,.entry{padding:22px;margin:20px 0;border:1px solid #b495b34f;background:#21182888;border-radius:10px}
 .register h4,.stats p{margin:0 0 10px}.entry header,.tools,.feedback{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
