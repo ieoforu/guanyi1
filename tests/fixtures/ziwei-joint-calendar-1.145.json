@@ -1,0 +1,52 @@
+{
+  "version": "GY-ZW-1.145.0",
+  "syntheticBase": {
+    "date": "2024-12-30",
+    "time": "23:30",
+    "gender": "男",
+    "recordBasis": "standard-beijing",
+    "dayBoundary": "compare",
+    "calculationBasis": "standard-beijing"
+  },
+  "records": [
+    {
+      "spec": {
+        "year": 2024,
+        "timeIndex": 12,
+        "topicId": "career",
+        "extra": {}
+      },
+      "segments": 3,
+      "sha256": "fbb650135b53a2946522bcbdf2d58f04454cf15f3b7d22b9ffe3582b2ba75d7b"
+    },
+    {
+      "spec": {
+        "year": 2023,
+        "timeIndex": 12,
+        "topicId": "study",
+        "extra": {
+          "date": "2023-12-29",
+          "ageDivide": "birthday",
+          "horoscopeDivide": "exact",
+          "yearDivide": "exact",
+          "leapRule": "same-month",
+          "transformationTable": "transcription",
+          "algorithm": "default"
+        }
+      },
+      "segments": 3,
+      "sha256": "5898438c53adb69550182f9d1a39c4ea29bf883cce294ef53be43f8b5298a4f2"
+    },
+    {
+      "spec": {
+        "year": 2024,
+        "timeIndex": 0,
+        "topicId": "money",
+        "extra": {},
+        "missingDecades": true
+      },
+      "segments": 3,
+      "sha256": "51adb1daa0cc7b2e4082f3136fd1da9db4ba78a61325611c87fa0fc31b608df1"
+    }
+  ]
+}

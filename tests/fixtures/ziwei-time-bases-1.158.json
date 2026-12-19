@@ -1,0 +1,87 @@
+[
+  {
+    "name": "full-day",
+    "input": {
+      "date": "2000-01-01",
+      "time": "00:00",
+      "rangeEnd": "2000-01-02T00:00",
+      "gender": "女",
+      "recordBasis": "standard-beijing",
+      "dayBoundary": "compare",
+      "calculationBasis": "true-solar",
+      "longitude": 104.065735
+    },
+    "sha256": "8e9ea2b357d49ebf6e142912b577ae4a2865babab86684a3a38e5b905fd49fc7",
+    "candidates": 60
+  },
+  {
+    "name": "dst-gap",
+    "input": {
+      "date": "1991-04-14",
+      "time": "01:50",
+      "rangeEnd": "1991-04-14T03:10",
+      "gender": "女",
+      "recordBasis": "legal-clock",
+      "dayBoundary": "compare",
+      "calculationBasis": "true-solar",
+      "longitude": 120
+    },
+    "sha256": "09eec0616a1faf405ee7ce08ea9e5bb52464ef96d3ec7ab56b205200ca6c53bd",
+    "candidates": 8
+  },
+  {
+    "name": "dst-fold",
+    "input": {
+      "date": "1991-09-15",
+      "time": "01:30",
+      "rangeEnd": "",
+      "gender": "女",
+      "recordBasis": "legal-clock",
+      "dayBoundary": "compare",
+      "calculationBasis": "true-solar",
+      "longitude": 120
+    },
+    "sha256": "d1f98cd3aece9f8c879acf76e7e561fec1996549ce25d9d5b8a7149635615302",
+    "candidates": 8
+  },
+  {
+    "name": "lunar",
+    "input": {
+      "date": "2000-01-01",
+      "time": "23:40",
+      "rangeEnd": "",
+      "gender": "女",
+      "recordBasis": "standard-beijing",
+      "dayBoundary": "compare",
+      "calculationBasis": "true-solar",
+      "longitude": 104.065735,
+      "calendarType": "lunar",
+      "lunarYear": 2000,
+      "lunarMonth": 1,
+      "lunarDay": 1,
+      "algorithm": "default",
+      "transformationTable": "transcription",
+      "yearDivide": "exact",
+      "horoscopeDivide": "exact",
+      "ageDivide": "birthday",
+      "leapRule": "same-month"
+    },
+    "sha256": "12c248f26e9297ade5547b65902974e90eaf361106256d38b6e0c38c596cc214",
+    "candidates": 6
+  },
+  {
+    "name": "missing-longitude",
+    "input": {
+      "date": "2000-01-01",
+      "time": "12:00",
+      "rangeEnd": "",
+      "gender": "女",
+      "recordBasis": "standard-beijing",
+      "dayBoundary": "compare",
+      "calculationBasis": "true-solar",
+      "longitude": ""
+    },
+    "sha256": "367a55415ec3f8db3d15ab4ed95d0f751f78b36bfd8ef4475248a5aaabac33f1",
+    "candidates": 2
+  }
+]

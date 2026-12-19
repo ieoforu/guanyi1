@@ -1,0 +1,8 @@
+<script setup>
+import QimenReadingComparison from './QimenReadingComparison.vue';
+defineProps({record:Object});
+</script>
+<template><details v-if="record?.readings?.length" class="qm-independent"><summary>已封存的独立解读 · {{record.readings.length}}条</summary><p>以下是解读人提交的判断，原报告未改写。本地摘要不证明真实提交时间、结果未知或人员独立性，不能自行构成命中率。</p><article v-for="r in record.readings" :key="r.id"><h4>{{r.reader}} · {{r.id}}</h4><p>方法：{{r.method}}<br>自报撰写时间：{{r.writtenAt}}<br>本地导入时间：{{r.importedAt}}</p><p>{{r.resultUnknown?'声明撰写时结果未知':'声明已知结果，不作为未知结果验证'}} · {{r.afterFeedback?'导入前已有回访':'导入时尚无回访'}} · {{record.report.caseInfo.purpose}}</p><section v-for="a in r.answers" :key="a.index"><h4>{{a.index}}. {{a.question}}</h4><p v-if="record.report.questions[a.index-1]?.successCriterion">本题成功标准：{{record.report.questions[a.index-1].successCriterion}}</p><p>独立判断：{{a.outcome}}。{{a.reason}}</p><p>依据：{{a.sources.join('、')||'未引用，不作明确判断'}}</p><p>应期：{{a.timing.status}}{{a.timing.status==='给出窗口'?' · '+a.timing.from+'至'+a.timing.to:''}}。{{a.timing.reason}}</p><p>现实信息基线：{{a.baseline.outcome}}。{{a.baseline.reason}}</p><p>行动改变：{{a.actionChange.status}}。{{a.actionChange.note}}</p></section></article><QimenReadingComparison :record="record"/></details></template>
+<style scoped>
+.qm-independent{border:1px solid #9c7c433d;padding:20px;margin:30px 0;min-width:0}.qm-independent>summary{font-size:12px;line-height:2.5;min-height:36px;color:#c1a572;cursor:pointer}.qm-independent p{font-size:12px;line-height:2.2;color:#a99b81;overflow-wrap:anywhere}.qm-independent h4{font:400 17px/2 'SimSun',serif;color:#c7ae80;overflow-wrap:anywhere}.qm-independent article,.qm-independent section{border-top:1px solid #9c7c4326;margin-top:20px;padding-top:12px}@media(max-width:760px){.qm-independent{padding:15px}}
+</style>

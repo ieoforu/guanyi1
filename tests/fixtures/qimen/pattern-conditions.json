@@ -1,0 +1,19 @@
+{
+ "source":"SQ-2011 正文123—126页 / PDF141—144页；手录组成，用于局部条件隔离，不作为真实日期盘或预测例",
+ "nineDun":[
+  {"id":"DUN-TIAN","palace":4,"heaven":"丙","earth":"丁","door":"生","spirit":"六合","requires":["heaven","earth","door"]},
+  {"id":"DUN-DI","palace":9,"heaven":"乙","earth":"己","door":"开","spirit":"九天","requires":["heaven","earth","door"]},
+  {"id":"DUN-REN","palace":7,"heaven":"丁","earth":"戊","door":"休","spirit":"太阴","requires":["heaven","door","spirit"]},
+  {"id":"DUN-FENG","palace":4,"heaven":"乙","earth":"戊","door":"生","spirit":"玄武","requires":["heaven","door","palace"]},
+  {"id":"DUN-YUN","palace":6,"heaven":"乙","earth":"辛","door":"休","spirit":"九地","requires":["heaven","earth","door"]},
+  {"id":"DUN-LONG","palace":1,"heaven":"乙","earth":"庚","door":"休","spirit":"玄武","requires":["heaven","door","palace"]},
+  {"id":"DUN-LONG","palace":9,"heaven":"乙","earth":"癸","door":"开","spirit":"玄武","requires":["heaven","door","earth"]},
+  {"id":"DUN-HU","palace":8,"heaven":"乙","earth":"辛","door":"休","spirit":"玄武","requires":["heaven","door","earth","palace"]},
+  {"id":"DUN-HU","palace":7,"heaven":"庚","earth":"壬","door":"开","spirit":"玄武","requires":["heaven","door","palace"]},
+  {"id":"DUN-SHEN","palace":2,"heaven":"丙","earth":"戊","door":"生","spirit":"九天","requires":["heaven","door","spirit"]},
+  {"id":"DUN-GUI","palace":3,"heaven":"丁","earth":"戊","door":"杜","spirit":"九地","requires":["heaven","door","spirit"]},
+  {"id":"DUN-GUI","palace":3,"heaven":"丁","earth":"戊","door":"开","spirit":"九地","requires":["heaven","door","spirit"]}
+ ],
+ "nameSamples":[["戊丙","青龙返首",110],["戊壬","青龙入天牢",111],["乙丁","奇仪相佐",111],["丙丙","月奇悖师",112],["丁乙","人遁吉格",112],["丁丁","星奇入太阴",113],["己乙","墓神不明",113],["己庚","刑格返名",113],["庚丁","亭亭之格",114],["庚戊","天乙伏宫",114],["辛乙","白虎猖狂",114],["辛辛","伏吟天庭",115],["壬己","反吟蛇刑",115],["壬辛","腾蛇相缠",116],["癸癸","天网四张",116]],
+ "yunuHours":{"甲子":"庚午","甲戌":"己卯","甲申":"戊子","甲午":"丁酉","甲辰":"丙午","甲寅":"乙卯"}
+}

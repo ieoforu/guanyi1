@@ -1,0 +1,5671 @@
+{
+  "kind": "iztro-birth-transformation-reference",
+  "version": "2.6.5",
+  "generatedAt": "2026-11-27T11:08:42.531Z",
+  "sourceHashes": {
+    "heavenlyStems": "4eb6ee5e3a09db4ede931053de526ab258d0d76908922a1f980d7f996f226191",
+    "utils": "f795bc5af9fc073e2916dea246d6123012665505c2f96163f99c113d6f5f46fb",
+    "config": "edeb1ad5ae1a1f9745340e09d772d75f4182abd2f84d7cea81755cef81b3f5ab"
+  },
+  "configurations": {
+    "default": {
+      "config": {
+        "mutagens": {},
+        "brightness": {},
+        "yearDivide": "normal",
+        "horoscopeDivide": "normal",
+        "ageDivide": "normal",
+        "dayDivide": "forward",
+        "algorithm": "default",
+        "language": "zh-CN"
+      },
+      "tables": {
+        "甲": [
+          "廉贞",
+          "破军",
+          "武曲",
+          "太阳"
+        ],
+        "乙": [
+          "天机",
+          "天梁",
+          "紫微",
+          "太阴"
+        ],
+        "丙": [
+          "天同",
+          "天机",
+          "文昌",
+          "廉贞"
+        ],
+        "丁": [
+          "太阴",
+          "天同",
+          "天机",
+          "巨门"
+        ],
+        "戊": [
+          "贪狼",
+          "太阴",
+          "右弼",
+          "天机"
+        ],
+        "己": [
+          "武曲",
+          "贪狼",
+          "天梁",
+          "文曲"
+        ],
+        "庚": [
+          "太阳",
+          "武曲",
+          "太阴",
+          "天同"
+        ],
+        "辛": [
+          "巨门",
+          "太阳",
+          "文曲",
+          "文昌"
+        ],
+        "壬": [
+          "天梁",
+          "紫微",
+          "左辅",
+          "武曲"
+        ],
+        "癸": [
+          "破军",
+          "巨门",
+          "太阴",
+          "贪狼"
+        ]
+      }
+    },
+    "zhongzhou": {
+      "config": {
+        "mutagens": {},
+        "brightness": {},
+        "yearDivide": "normal",
+        "horoscopeDivide": "normal",
+        "ageDivide": "normal",
+        "dayDivide": "forward",
+        "algorithm": "zhongzhou",
+        "language": "zh-CN"
+      },
+      "tables": {
+        "甲": [
+          "廉贞",
+          "破军",
+          "武曲",
+          "太阳"
+        ],
+        "乙": [
+          "天机",
+          "天梁",
+          "紫微",
+          "太阴"
+        ],
+        "丙": [
+          "天同",
+          "天机",
+          "文昌",
+          "廉贞"
+        ],
+        "丁": [
+          "太阴",
+          "天同",
+          "天机",
+          "巨门"
+        ],
+        "戊": [
+          "贪狼",
+          "太阴",
+          "右弼",
+          "天机"
+        ],
+        "己": [
+          "武曲",
+          "贪狼",
+          "天梁",
+          "文曲"
+        ],
+        "庚": [
+          "太阳",
+          "武曲",
+          "太阴",
+          "天同"
+        ],
+        "辛": [
+          "巨门",
+          "太阳",
+          "文曲",
+          "文昌"
+        ],
+        "壬": [
+          "天梁",
+          "紫微",
+          "左辅",
+          "武曲"
+        ],
+        "癸": [
+          "破军",
+          "巨门",
+          "太阴",
+          "贪狼"
+        ]
+      }
+    }
+  },
+  "integrated": [
+    {
+      "solarDate": "2024-02-10",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-02-10",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-03-10",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-04-09",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-05-08",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-07-06",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-08-04",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-09-03",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-10-03",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-11-01",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-01",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 1,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "戌"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 3,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 5,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "申"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 7,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "申"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 9,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "申"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "戌"
+        },
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-12-31",
+      "hour": 11,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1984-02-02",
+      "hour": 0,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1985-03-21",
+      "hour": 1,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "1986-04-09",
+      "hour": 2,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "申"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "1987-04-28",
+      "hour": 3,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "1988-06-14",
+      "hour": 4,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "1989-07-03",
+      "hour": 5,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "酉"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "1990-08-20",
+      "hour": 6,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1991-09-08",
+      "hour": 7,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1992-09-26",
+      "hour": 8,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        },
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "1993-11-14",
+      "hour": 9,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1994-12-03",
+      "hour": 10,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "1996-01-20",
+      "hour": 11,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "1996-02-19",
+      "hour": 0,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "戌"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "1997-03-09",
+      "hour": 1,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "1998-03-28",
+      "hour": 2,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "1999-05-15",
+      "hour": 3,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2000-06-02",
+      "hour": 4,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2001-07-21",
+      "hour": 5,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2002-08-09",
+      "hour": 6,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2003-08-28",
+      "hour": 7,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2004-10-14",
+      "hour": 8,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2005-11-02",
+      "hour": 9,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2006-12-20",
+      "hour": 10,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        },
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2008-01-08",
+      "hour": 11,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2008-02-07",
+      "hour": 0,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "戌"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2009-02-25",
+      "hour": 1,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2010-04-14",
+      "hour": 2,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2011-05-03",
+      "hour": 3,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "未"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2012-06-19",
+      "hour": 4,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "申"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2013-07-08",
+      "hour": 5,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2014-07-27",
+      "hour": 6,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2015-09-13",
+      "hour": 7,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2016-10-01",
+      "hour": 8,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2017-11-18",
+      "hour": 9,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2018-12-07",
+      "hour": 10,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        },
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2019-12-26",
+      "hour": 11,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "卯"
+        },
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2020-01-25",
+      "hour": 0,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2021-03-13",
+      "hour": 1,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "酉"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2022-04-01",
+      "hour": 2,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2023-05-19",
+      "hour": 3,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2024-06-06",
+      "hour": 4,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2025-06-25",
+      "hour": 5,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2026-08-13",
+      "hour": 6,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2027-09-01",
+      "hour": 7,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2028-10-18",
+      "hour": 8,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2029-11-06",
+      "hour": 9,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        },
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2030-11-25",
+      "hour": 10,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2032-01-13",
+      "hour": 11,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "亥"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2032-02-11",
+      "hour": 0,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2033-03-01",
+      "hour": 1,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2034-04-19",
+      "hour": 2,
+      "yearStem": "甲",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "科",
+          "branch": "巳"
+        },
+        {
+          "name": "破军",
+          "kind": "权",
+          "branch": "巳"
+        },
+        {
+          "name": "太阳",
+          "kind": "忌",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2035-05-08",
+      "hour": 3,
+      "yearStem": "乙",
+      "stars": [
+        {
+          "name": "天梁",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "天机",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "紫微",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "忌",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2036-05-26",
+      "hour": 4,
+      "yearStem": "丙",
+      "stars": [
+        {
+          "name": "天机",
+          "kind": "权",
+          "branch": "卯"
+        },
+        {
+          "name": "文昌",
+          "kind": "科",
+          "branch": "午"
+        },
+        {
+          "name": "廉贞",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天同",
+          "kind": "禄",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2037-07-13",
+      "hour": 5,
+      "yearStem": "丁",
+      "stars": [
+        {
+          "name": "天同",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "太阴",
+          "kind": "禄",
+          "branch": "午"
+        },
+        {
+          "name": "巨门",
+          "kind": "忌",
+          "branch": "申"
+        },
+        {
+          "name": "天机",
+          "kind": "科",
+          "branch": "戌"
+        }
+      ]
+    },
+    {
+      "solarDate": "2038-08-01",
+      "hour": 6,
+      "yearStem": "戊",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "权",
+          "branch": "辰"
+        },
+        {
+          "name": "右弼",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "天机",
+          "kind": "忌",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2039-09-18",
+      "hour": 7,
+      "yearStem": "己",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "禄",
+          "branch": "巳"
+        },
+        {
+          "name": "贪狼",
+          "kind": "权",
+          "branch": "酉"
+        },
+        {
+          "name": "文曲",
+          "kind": "忌",
+          "branch": "亥"
+        },
+        {
+          "name": "天梁",
+          "kind": "科",
+          "branch": "子"
+        }
+      ]
+    },
+    {
+      "solarDate": "2040-10-06",
+      "hour": 8,
+      "yearStem": "庚",
+      "stars": [
+        {
+          "name": "武曲",
+          "kind": "权",
+          "branch": "寅"
+        },
+        {
+          "name": "太阳",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "亥"
+        },
+        {
+          "name": "天同",
+          "kind": "忌",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2041-10-25",
+      "hour": 9,
+      "yearStem": "辛",
+      "stars": [
+        {
+          "name": "巨门",
+          "kind": "禄",
+          "branch": "卯"
+        },
+        {
+          "name": "太阳",
+          "kind": "权",
+          "branch": "丑"
+        },
+        {
+          "name": "文昌",
+          "kind": "忌",
+          "branch": "丑"
+        },
+        {
+          "name": "文曲",
+          "kind": "科",
+          "branch": "丑"
+        }
+      ]
+    },
+    {
+      "solarDate": "2042-12-12",
+      "hour": 10,
+      "yearStem": "壬",
+      "stars": [
+        {
+          "name": "左辅",
+          "kind": "科",
+          "branch": "寅"
+        },
+        {
+          "name": "武曲",
+          "kind": "忌",
+          "branch": "未"
+        },
+        {
+          "name": "天梁",
+          "kind": "禄",
+          "branch": "戌"
+        },
+        {
+          "name": "紫微",
+          "kind": "权",
+          "branch": "亥"
+        }
+      ]
+    },
+    {
+      "solarDate": "2043-12-31",
+      "hour": 11,
+      "yearStem": "癸",
+      "stars": [
+        {
+          "name": "太阴",
+          "kind": "科",
+          "branch": "辰"
+        },
+        {
+          "name": "贪狼",
+          "kind": "忌",
+          "branch": "巳"
+        },
+        {
+          "name": "巨门",
+          "kind": "权",
+          "branch": "午"
+        },
+        {
+          "name": "破军",
+          "kind": "禄",
+          "branch": "丑"
+        }
+      ]
+    }
+  ],
+  "scope": "Only tables and default natal star positions returned by pinned software configuration. Does not establish a traditional lineage, edition or predictive correctness."
+}

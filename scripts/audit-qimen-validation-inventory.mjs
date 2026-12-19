@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {buildValidationInventory} from '../src/qimenValidationInventory.js';
+const file=process.argv[2];
+if(!file)throw new Error('用法：node scripts/audit-qimen-validation-inventory.mjs <页面导出的完整档案.json>');
+const before=fs.readFileSync(file),archive=JSON.parse(before.toString('utf8').replace(/^\uFEFF/,''));
+assert(Array.isArray(archive.records),'必须提供完整档案records数组');
+const result=await buildValidationInventory(archive.records);
+result.sourceFileSha256=createHash('sha256').update(before).digest('hex');
+assert(fs.readFileSync(file).equals(before));result.sourceFileUnchanged=true;
+process.stdout.write(JSON.stringify(result,null,2)+'\n');

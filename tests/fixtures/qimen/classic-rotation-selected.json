@@ -1,0 +1,26 @@
+{
+ "version":"GY-QM-CLASSIC-ROTATION-SELECTED-1",
+ "sourceId":"SK-SSID-1",
+ "sourceSha256":"20ed59ff6734e5e623eff6055a13c904f76a187d91296bf8e66fde202f2d2c51",
+ "manualPages":[18,19,20,29,30,31],
+ "boundary":"手录所列书影选例；不是全书逐格验证或预测效果证据。",
+ "initialCases":[
+  {"dun":"阳","ju":1,"hourGz":"甲子","origin":1,"star":"天蓬","door":"休"},
+  {"dun":"阳","ju":1,"hourGz":"甲戌","origin":2,"star":"天芮","door":"死"},
+  {"dun":"阳","ju":1,"hourGz":"甲申","origin":3,"star":"天冲","door":"伤"},
+  {"dun":"阳","ju":1,"hourGz":"甲午","origin":4,"star":"天辅","door":"杜"},
+  {"dun":"阳","ju":1,"hourGz":"甲辰","origin":5,"star":"天禽","door":"死","host":2},
+  {"dun":"阳","ju":1,"hourGz":"甲寅","origin":6,"star":"天心","door":"开"},
+  {"dun":"阴","ju":9,"hourGz":"甲子","origin":9,"star":"天英","door":"景"},
+  {"dun":"阴","ju":9,"hourGz":"甲戌","origin":8,"star":"天任","door":"生"},
+  {"dun":"阴","ju":9,"hourGz":"甲申","origin":7,"star":"天柱","door":"惊"},
+  {"dun":"阴","ju":9,"hourGz":"甲午","origin":6,"star":"天心","door":"开"},
+  {"dun":"阴","ju":9,"hourGz":"甲辰","origin":5,"star":"天禽","door":"死","host":2},
+  {"dun":"阴","ju":9,"hourGz":"甲寅","origin":4,"star":"天辅","door":"杜"}
+ ],
+ "movementCases":[
+  {"dun":"阳","ju":1,"hourGz":"甲子","starTarget":1,"doorTarget":1,"qi":{"乙":9,"丙":8,"丁":7}},
+  {"dun":"阳","ju":1,"hourGz":"乙丑","starTarget":9,"doorTarget":2,"qi":{"乙":1,"丙":2,"丁":3}},
+  {"dun":"阳","ju":1,"hourGz":"丙寅","starTarget":8,"doorTarget":3,"qi":{"乙":2,"丙":3,"丁":6}}
+ ]
+}

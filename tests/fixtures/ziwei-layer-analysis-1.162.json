@@ -1,0 +1,157 @@
+[
+  {
+    "name": "software",
+    "input": {
+      "date": "1990-06-15",
+      "time": "12:00",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "midnight"
+    },
+    "query": {
+      "date": "2028-06-15",
+      "timeIndex": 0
+    },
+    "topics": {
+      "self": "1f1049fc1013ed151f9ae1bff166726ab16b74251d7a106e7e5ff58dada0c56d",
+      "career": "1df820f1989bdbe29e4383ad75372f7993cfcfc95de6311b34c624c5732d7fc5",
+      "business": "d962ed77c9bb938bba2a6bc884f3d29b17acc0135ee381719d06a05756c6ef10",
+      "money": "b0282d3e29973828acb4d27b597c423c88f4bd7e2ef7139f011e88c18d768799",
+      "romance": "42c2c9731e7943a6c85374f8757d991d6bca3de5ebbd67f1d47a3232d5d98c30",
+      "marriage": "43a52aa70d4c00b945f5bbf8ecbd81d99581f102ae7f1a343dd7339ab975f038",
+      "relationship": "737d55048d9d59d431f6c2a807a4ed98641d14a92e47490254c5d10af817de8d",
+      "study": "7bf8a760f71ddcc9858d61ef8979c99d82dd5d105415a3b96ddc28484811be85",
+      "move": "d46014e5976b3296c7a63428c889d9ac554e77a7a1ed419c7254a6060fb2fb75",
+      "home": "7e16448ebb4689fa1563029e56858458ee7ff0f340684180d2903ac0346faafd",
+      "family": "ab0d70a75858693f6eda326cb06d7b4e7d54435d4b23a877aa5bceef5fccbce8",
+      "health": "dd2700a10ca687cf0a685912ab09bd2c243d3f453ffbc786d2c61783060a9019",
+      "dispute": "ae839c2903045cdfb677baa4b6e44c56eb4f59dabbf3e22630c0afc390e107fe",
+      "review": "1a943af5f22202f3c1bd70586a20b7dbd50d1528b5c4cdf50a9db1a755914f50"
+    }
+  },
+  {
+    "name": "annotation",
+    "input": {
+      "date": "1990-06-15",
+      "time": "12:00",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "midnight",
+      "transformationTable": "transcription"
+    },
+    "query": {
+      "date": "2028-06-15",
+      "timeIndex": 0
+    },
+    "topics": {
+      "self": "af45856bcabcd4914382d184118e8e29246e1b33679b1a15b2a198c6576250a1",
+      "career": "de72ee08b26201acd294061200719c081df4e5f745cd97311da958b50aa1dcb4",
+      "business": "2306a726a1300c5c90de6bfb55b1e4c1a34cbd014df76ca96fe3f45792ee0a2a",
+      "money": "13e702a1a93a2d09e84b78fb8da768bc7338d3439c2090c3be6aacb12a55191c",
+      "romance": "be056d79edc6f2262a0f343b0f3195133841b97042485810bb8a1c0bcc07f092",
+      "marriage": "c085193e6489bdb648d072cbd88cfbe71545a8de7f9986eafd14a54de8c9ff0a",
+      "relationship": "7d0d2d70ac148fa6a33bfccd427514f632cace9c06b068698771e7057b4739e4",
+      "study": "828d0713152e5b509e5561a6ba6e9ea8f4343a32e3f9646f459f14b1fde024b1",
+      "move": "1d205f796200d04cf011242f7cf2ebc2080ccb937b5d1a37d62f4e84e5433216",
+      "home": "fe46816e743d6d6c083bdc17590438c8afc0ff6bd66d81af152a202bb74164b5",
+      "family": "b31f7270322f210fee83f69ef09d53a59f56e2802ca7ccdc781ef8efad22d59a",
+      "health": "23f2445b61e29478daab8fc14737a08dda143b7889d970460b545cb4176a67b0",
+      "dispute": "419e8777c7014a48068f1133a26fba3932c0746f9f179118b93eed1750ece35f",
+      "review": "ac193be94248d77757f17eb4cf8bb237c5bb82e3c0ae9631f3884471c1f12179"
+    }
+  },
+  {
+    "name": "childhood",
+    "input": {
+      "date": "2024-06-15",
+      "time": "12:00",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "midnight"
+    },
+    "query": {
+      "date": "2024-07-01",
+      "timeIndex": 0
+    },
+    "topics": {
+      "self": "2789f32afbd66c4db8b1b25bcf7377ee1a88eb63d6a93289bbfba4c27d12048b",
+      "career": "433a248788f084591e12f7bdb70fc25bf0d6bd401c1f6e0d680ded63767f8563",
+      "business": "2e62ad218a4be14bb229a2632ba8d06ae41059590c10aa7bc4d1c17c93cd8ede",
+      "money": "587cc6e39ec6730b9ef1f294015ab03c39e7f0493373f2133c25c10b03e3a155",
+      "romance": "482a158936ea356ab5ddbc87ccb5b2c683fee1582dd5919a4ccf8da77783a0f5",
+      "marriage": "0fd6ce50a500d7932718b1af9a9f101419bf30fda5d22b158c5153ff60eefd30",
+      "relationship": "99615c2f18c46d0f62678fa2ea591ee42f51f43f1d16cc11d56e62c9808663c0",
+      "study": "0bc9ccff36157e52e667d6055379098c71104d434be14bf4abc6cbff83dbe712",
+      "move": "61b99501db0986a07310fb3fbe2dfe4d2bde3ec6a6ee3440f37228a7ee5c4ac1",
+      "home": "26f46d1d6a9394ca2a25a99533ec8c5700c69a7d78626ef950ab1647e7be2989",
+      "family": "22441f29baa3ebdb7fdbdc84342a50795010ad52b741a12a0021584dedb5e995",
+      "health": "d49b5f8a91a25274ad1be3c14698de275514b2a5e6023a81eb3667ecb3c9dac9",
+      "dispute": "ace7ea6560cbf0ff19b2c7fd7246ac619ab7f178f7d446bad0c0560f09f39fd0",
+      "review": "5640f6dadaf349b5fbedd6a6a56a95862607b1a48248f5569fd79e798bd7eba3"
+    }
+  },
+  {
+    "name": "late-forward",
+    "input": {
+      "date": "1990-06-15",
+      "time": "12:00",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "zi-start",
+      "algorithm": "default",
+      "ageDivide": "birthday"
+    },
+    "query": {
+      "date": "2024-02-09",
+      "timeIndex": 12
+    },
+    "topics": {
+      "self": "bafecb91ff7bca8cf8e8f47854a80e8f372dbe5a13b28846ba5b330a623701d8",
+      "career": "c532a50336e867705608e2a8721ed229a8f03da0799fe5ce1ff46a44461c5334",
+      "business": "3fd717238b5bfe7f8961759121c1aec17016eec51eedeca7f6643b2c8f7a6c3e",
+      "money": "538113c871ecf8a4d5068e53e4f99a4860ed8f42a188675c447d9bc2795df28f",
+      "romance": "4d93cd6101aef272f5dc857e2af51604f4cfe50201923a80a3e11b3e5742dc4d",
+      "marriage": "af043cf46bf2d880cff337b6595a0c8a8d2caa693776b7adfaaa8a07cff83604",
+      "relationship": "34ee7e2200f4514829c803972801eef85edf6a64d4e5e77d3d5de95abb358fca",
+      "study": "67dbd831e22ff3ff5ee49f3c3bd65ff85ea6780351743e8d4bf5319dda35859c",
+      "move": "39e9390c53fb66a3394dee3274bbdb5b705edcdda5695236f961d4bebb46b41c",
+      "home": "1a91452f16c62f0727d3c7e726463dd41813bcf29d5f793585f2a4bf68d0043e",
+      "family": "7f03c9db4540a0b3a58378b0e17732237bf875d0d3d536707361413677aff01e",
+      "health": "87427526d134408e43a487f80b253e71b38f8e77fc875ce158190ac1d5221a52",
+      "dispute": "6881719fb79935f0474096da6bf21adfd09ddf96c6548735cdfbf7f6fc7845e7",
+      "review": "a12c327b1ea5b141cb708790faf1c09ef46bbe039113343d0441a1e542e107d2"
+    }
+  },
+  {
+    "name": "no-query",
+    "input": {
+      "date": "1990-06-15",
+      "time": "12:00",
+      "gender": "男",
+      "recordBasis": "standard-beijing",
+      "calculationBasis": "standard-beijing",
+      "dayBoundary": "midnight"
+    },
+    "query": null,
+    "topics": {
+      "self": "7657b932a786898cfb033e1cad1fe6b0178f2dc05fef2c4ba07bd8fb77d80ef1",
+      "career": "523c133ee69380daf3fab0195df5545ffcc8f431034de7dbb3d66477c4f0b7f0",
+      "business": "7e3b1b6b7d89ab353c1422c5ad8f2426e4c7fce683172b00b79ebf69b36619ee",
+      "money": "746f02b7803669ca552e737da3375bc023acbb53e25fd5a1f0eea9185a20a096",
+      "romance": "4003a29d7439303fe935345e19345ea03a20ed6c2073efaa2dfe4051f61155ab",
+      "marriage": "40d79b84399f9cb7e5736aed814f1df1eae546b86f64abcb27d6bd4335b01ee8",
+      "relationship": "eb58e507a790e29cf4ad35f120a54affad93af9003097be0ea975214664cd15a",
+      "study": "adae8e9448edc960ef24241a22656cd545378f3e600ed3f0fdb0f78c237b7e25",
+      "move": "21c82dd1268d8b02c586aad618955f549633ef118f73787a3623d22acab124af",
+      "home": "abd090f86d6e2b919e07d4b7331df289b6a7a2a0bbb58936988553df4d561b1d",
+      "family": "dca9438a6d800208bdfdfe11b6fac883ef6cff7435c8187b9fa1c6c90ffebfb0",
+      "health": "a782ffbb1e6bb10d1a287f1441b1576f78d34042f4fadcc6421538621a3ed8d0",
+      "dispute": "24919a076124057921e539b34679b60098eaccb59e4ed06ed3b028f7dab0d0c5",
+      "review": "463f86d877c9fcb498fa2dda621a306f17405598fda27e1eb0654a42917ccae2"
+    }
+  }
+]

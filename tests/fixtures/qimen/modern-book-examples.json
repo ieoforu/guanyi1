@@ -1,0 +1,11 @@
+{
+ "sourceId":"SQ-2011",
+ "edition":"2011-05 first edition, first printing; ISBN 9787504472533",
+ "sourceSha256":"4c8609c73079cf72680409bc66e70efd629bc6d323ff837fcb3eb4715b8dd7f2",
+ "boundary":"Manually transcribed positions from the cited scanned pages. Published examples are not independent predictive trials.",
+ "examples":[
+  {"id":"SQ2011-DEBT-13","date":"1995-09-12T07:30","printedPages":[225,226],"pdfPages":[243,244],"dun":"阴","ju":6,"hourGz":"壬辰","chiefStar":"天辅","chiefTarget":2,"door":"杜","doorTarget":2,"roles":{"creditor":2,"debtor":6,"collector":9},"debtorStar":"天芮","calendarMatch":true},
+  {"id":"SQ2011-DEBT-14","date":"1994-07-23T06:00","printedPages":[226,227],"pdfPages":[244,245],"dun":"阴","ju":7,"hourGz":"己卯","chiefStar":"天心","chiefTarget":6,"door":"开","doorTarget":1,"roles":{"creditor":6,"debtor":6,"collector":4},"debtorStar":"天心","calendarMatch":false,"currentJu":8,"nextTerm":"大暑","nextTermAt":"1994-07-23 09:41:00"},
+  {"id":"SQ2011-JOB-01","date":"1996-02-09T18:00","printedPages":[191,192],"pdfPages":[209,210],"dun":"阳","ju":2,"hourGz":"丁酉","chiefStar":"天禽","chiefTarget":8,"door":"死","doorTarget":8,"roles":{"self":1,"work":4},"calendarMatch":true}
+ ]
+}

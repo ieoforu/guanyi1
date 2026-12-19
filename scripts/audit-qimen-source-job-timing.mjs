@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {auditSourceJobTiming} from './research/qimen-source-job-timing.mjs';
+const file=process.argv[2];
+if(!file)throw new Error('请提供SQ-2011私存PDF路径；该文件不包含在公开源码内。');
+const result=auditSourceJobTiming();
+assert.equal(createHash('sha256').update(await readFile(file)).digest('hex'),result.source.sha256,'原件摘要不符，不能沿用本例目视记录。');
+assert.deepEqual(result.question.pillars,['丙子','庚寅','丙子','丁酉']);
+assert.deepEqual(result.observations.map(o=>[o.solar,o.dayGz]),[['1996-02-25','壬辰'],['1996-02-26','癸巳'],['1996-02-27','甲午']]);
+assert.equal(result.rawAgreementDateComparison.dayBranchMatches,false);
+assert.equal(result.rawAgreementDateComparison.unitSubstitutionPermitted,false);
+result.source.localDigestVerified=true;
+process.stdout.write(JSON.stringify(result,null,2)+'\n');

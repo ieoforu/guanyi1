@@ -1,0 +1,68 @@
+{
+  "schema": "GY-QM-FAQIAO-LINEAGE-1",
+  "checkedOn": "2026-11-22",
+  "status": "upstream-original-unverified",
+  "activeWitness": {
+    "sourceId": "SQ-2011",
+    "printedPages": [147, 148],
+    "pdfPages": [165, 166],
+    "sha256": "4c8609c73079cf72680409bc66e70efd629bc6d323ff837fcb3eb4715b8dd7f2",
+    "kind": "modern-author-paraphrase",
+    "upstreamOriginalVerified": false
+  },
+  "leads": [
+    {
+      "id": "FAQIAO-CATALOG-1870",
+      "url": "https://books.google.com/books/about/奇門法竅.html?id=Jw5DswEACAAJ",
+      "kind": "bibliographic-provider-record",
+      "observed": "书目列锡孟樨、棠荫山房、1870。只用于版本检索线索。",
+      "fullPageRead": true,
+      "originalPagesRead": false,
+      "adoptedAsRule": false
+    },
+    {
+      "id": "FAQIAO-PUBLISHER-1995",
+      "url": "https://www.swfc.com.tw/products_detail/1814.htm",
+      "kind": "publisher-bibliography",
+      "observed": "出版方列《遁甲演义/奇门法窍》，1995-06-01，ISBN978-957-17-3067-7，珍本术数68—69，两册；作者列程道生/锡孟樨。",
+      "fullPageRead": true,
+      "originalPagesRead": false,
+      "adoptedAsRule": false
+    },
+    {
+      "id": "FAQIAO-CTEXT-CANDIDATE",
+      "url": "https://ctext.org/wiki.pl?if=gb&res=562001",
+      "chapterUrl": "https://ctext.org/wiki.pl?chapter=60011&if=gb",
+      "kind": "electronic-transcription-candidate",
+      "observed": "检索索引列作者和卷次，底本栏暂缺；全文请求返回403，未取得可固定的正文或底本影像。",
+      "fullPageRead": false,
+      "originalPagesRead": false,
+      "adoptedAsRule": false
+    },
+    {
+      "id": "FAQIAO-TRANSCRIPTION-PDF-CANDIDATE",
+      "url": "https://nhqhblog.tech/wp-content/uploads/2025/03/奇门法窍-锡孟父子.pdf",
+      "kind": "unverified-transcription-search-excerpt",
+      "observed": "检索片段含论应期；网页工具未取到PDF，直接下载也未成功，不能认定整份文件、底本或字句已核。",
+      "fullPageRead": false,
+      "originalPagesRead": false,
+      "adoptedAsRule": false
+    }
+  ],
+  "variantLead": {
+    "topic": "甲子旬值符乾六宫旬空例的取重表述",
+    "modernWitnessPhrase": "以戌亥为重",
+    "unverifiedIndexedPhrase": "以戌为重",
+    "upstreamReadingEstablished": false,
+    "decision": "这是待校线索，不判定孰误，不用搜索片段选定单支优先级；现有程序仍只登记主本条件候选。"
+  },
+  "requiredBeforeAdoption": [
+    "取得可固定的底本影像，核题名、卷次、版本及相关完整页面。",
+    "核对应期上下文、同宫双支及阴阳比类的适用对象，不以一句口号建立通用选支算法。",
+    "核定该段方法体系与当前时家转盘拆补的移用条件，不能因现代教材转述就视为原书全体系一致。",
+    "区分本段、同书他卷及其他教材的先后顺序；没有唯一优先级时保留分支。",
+    "底本核对只解决文献采用，不构成真实预测效果验证。"
+  ],
+  "promotedToProduction": false,
+  "accuracy": null
+}

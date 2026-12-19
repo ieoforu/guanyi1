@@ -1,0 +1,9 @@
+{
+ "sourceId":"SQ-JIA-EXAMPLES",
+ "sourceSha256":"4c8609c73079cf72680409bc66e70efd629bc6d323ff837fcb3eb4715b8dd7f2",
+ "boundary":"Positions and explicitly attributed states manually checked against the printed example. Outcome-known example; no new prediction category or accuracy claim.",
+ "examples":[
+  {"date":"1996-07-06T08:25","printedPages":[244,245],"pdfPages":[262,263],"yearGz":"丙子","monthGz":"甲午","dayGz":"甲辰","hourGz":"戊辰","dun":"阴","ju":6,"dayInstrument":"壬","hourInstrument":"戊","dayPalace":2,"hourPalace":6,"chiefStar":"天心","chiefTarget":6,"door":"开","doorNumeric":2,"doorTarget":2},
+  {"date":"1996-06-06T10:00","printedPages":[245,246],"pdfPages":[263,264],"yearGz":"丙子","monthGz":"甲午","dayGz":"甲戌","hourGz":"己巳","dun":"阳","ju":9,"dayInstrument":"己","hourInstrument":"戊","dayPalace":9,"hourPalace":9,"chiefStar":"天英","chiefTarget":1,"door":"景","doorNumeric":5,"doorTarget":2,"instrumentLife":{"stem":"己","branch":"午","state":"临官"},"ordinaryStarState":{"star":"天蓬","month":"午","state":"囚"}}
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "source": {
+    "title": "香港天文台 · 2023年公历与农历对照表开放数据",
+    "url": "https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_2023.csv",
+    "catalog": "https://data.gov.hk/tc-data/dataset/hk-hko-rss-gregorian-lunar-calendar-conversion-table/resource/02164e58-bd24-4ef7-b870-a2a196f9c8ef",
+    "retrieved": "2026-12-11",
+    "scope": "仅核以下日期对照样例；不核定太阳时、时区处理、安星或作者流派规则。"
+  },
+  "cases": [
+    {"year":2023,"month":2,"day":1,"leap":false,"solar":"2023-02-20","locator":"Gregorian Date=20-Feb-23"},
+    {"year":2023,"month":2,"day":30,"leap":false,"solar":"2023-03-21","locator":"Gregorian Date=21-Mar-23"},
+    {"year":2023,"month":2,"day":1,"leap":true,"solar":"2023-03-22","locator":"Gregorian Date=22-Mar-23"},
+    {"year":2023,"month":2,"day":15,"leap":true,"solar":"2023-04-05","locator":"Gregorian Date=5-Apr-23"},
+    {"year":2023,"month":2,"day":16,"leap":true,"solar":"2023-04-06","locator":"Gregorian Date=6-Apr-23"},
+    {"year":2023,"month":2,"day":29,"leap":true,"solar":"2023-04-19","locator":"Gregorian Date=19-Apr-23"},
+    {"year":2023,"month":3,"day":1,"leap":false,"solar":"2023-04-20","locator":"Gregorian Date=20-Apr-23"}
+  ]
+}

@@ -1,0 +1,16 @@
+export const PROFESSIONAL_TOPICS=[
+  {id:'self',name:'自我与发展',palaces:['命宫','福德','迁移'],prompt:'我适合怎样的工作和生活环境？',alternatives:'行为习惯、环境要求与当前处境需要分别看。'},
+  {id:'career',name:'求职与事业',palaces:['官禄','命宫','财帛','迁移'],prompt:'指定年度能否正式晋升？',alternatives:'晋升、加薪、代理职责、平调、离职是不同结果。'},
+  {id:'business',name:'创业与合伙',palaces:['官禄','财帛','交友','迁移'],prompt:'独立经营还是合伙？',alternatives:'开业、营业收入、净利润、现金到账需要分别定义。'},
+  {id:'money',name:'收入与财务',palaces:['财帛','官禄','田宅','福德'],prompt:'收入来源与资源安排有哪些特点？',alternatives:'收入、储蓄、负债和资产不能相互替代。'},
+  {id:'romance',name:'桃花与恋爱',palaces:['夫妻','命宫','福德','迁移'],prompt:'指定年度能否确认恋爱关系？',alternatives:'认识新人、单方好感、约会与双方确认关系不同。'},
+  {id:'marriage',name:'婚姻与变化',palaces:['夫妻','福德','田宅','官禄'],prompt:'关系中的承诺和生活安排如何协调？',alternatives:'恢复联系、复合、订婚、登记、共同生活分别核实。'},
+  {id:'relationship',name:'双人关系',palaces:['夫妻','交友','命宫','福德'],prompt:'双方相处与合作的问题在哪里？',alternatives:'单人盘不能代表另一人的意愿，应结合实际沟通。'},
+  {id:'study',name:'学业与考试',palaces:['官禄','命宫','父母','福德'],prompt:'学习与应试有哪些可观察的条件？',alternatives:'初试、复试、资格审核与正式录用分开。'},
+  {id:'move',name:'迁移与海外',palaces:['迁移','命宫','田宅','官禄'],prompt:'换环境需要关注什么？',alternatives:'短途旅行、交换、外派、搬迁、长期定居不同。'},
+  {id:'home',name:'房产与居住',palaces:['田宅','财帛','福德','父母'],prompt:'居住安排和长期负担如何协调？',alternatives:'签约、贷款、登记、交付、入住分开核实。'},
+  {id:'family',name:'家庭与亲子',palaces:['子女','父母','田宅','福德'],prompt:'家庭中的支持与边界如何安排？',alternatives:'亲子相处与生育医学问题分开处理。'},
+  {id:'health',name:'身心与照护',palaces:['疾厄','福德','命宫'],prompt:'怎样整理压力与作息方面的问题？',alternatives:'这里只解释传统宫位分类，不据星曜判断疾病。'},
+  {id:'dispute',name:'纠纷与合作',palaces:['交友','官禄','财帛','迁移'],prompt:'合作的职责和履约事实是否清楚？',alternatives:'合同、证据、履约及执行事实需要实际资料。'},
+  {id:'review',name:'年月与排盘复查',palaces:['命宫','官禄','夫妻','迁移'],prompt:'哪些输入或口径改变了盘面？',alternatives:'先比较出生时段、换日、闰月、四化表和年界。'},
+];

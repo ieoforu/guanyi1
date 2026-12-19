@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "checkedAt": "2026-11-13T14:49:47.211Z",
+  "external": {
+    "name": "@spensercai/qimen-rs",
+    "version": "0.2.1",
+    "source": "https://github.com/SpenserCai/qimen-rs",
+    "license": "MIT",
+    "integrity": "sha512-Clb00OnOFuA6nZeH5gcJKbNcSS1fmsjMUBTJ8j7QMmNMJ08LpTT4J26S1ckG4C0iyqPMRognQ5DMoBeVwuNaCQ=="
+  },
+  "conventions": {
+    "method": "shi_jia_chai_bu_zhuan_pan",
+    "utc_offset_minutes": 480,
+    "day_boundary": "zi_start",
+    "center": "always_kun",
+    "tian_qin": "follows_tian_rui"
+  },
+  "total": 8968,
+  "passed": 8968,
+  "failed": 0,
+  "combinations": 1080,
+  "differences": {},
+  "annotations": {
+    "samples": 1080,
+    "failed": 0,
+    "scope": "天盘六仪刑支、古典三奇入墓与门迫；保留随禽寄干身份",
+    "referenceVersion": "0.2.1"
+  }
+}

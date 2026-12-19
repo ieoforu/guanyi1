@@ -1,0 +1,8 @@
+<script setup>
+import {computed} from 'vue';
+import {reviewZiweiPeriodBasis} from '../ziweiPeriodBasis.js';
+const props=defineProps({candidate:Object,date:String,timeIndex:Number,periods:Object,reading:Object,label:String});
+const r=computed(()=>props.reading??reviewZiweiPeriodBasis(props.candidate,props.date,props.timeIndex,props.periods));
+</script>
+<template><details class="zpb" :aria-label="(label||'')+'运限日期与虚岁明细'"><summary>核对{{label||''}}查询采用日与虚岁算法</summary><p v-if="r.status==='held'" role="status">{{r.reason}}</p><template v-else><dl><div><dt>钟表查询</dt><dd>{{r.date}} · {{r.hour}}</dd></div><div><dt>运限采用公历日</dt><dd>{{r.effectiveDate}}</dd></div><div><dt>查询农历日</dt><dd>{{r.queryLunar}}</dd></div><div><dt>当前候选出生农历日</dt><dd>{{r.birthLunar}}</dd></div><div><dt>独立核算虚岁</dt><dd>{{r.age.formula}}</dd></div><div><dt>当前软件结果</dt><dd>{{r.age.software}} · {{r.age.agrees?'核算对应':'存在差异，保留待核'}}</dd></div></dl><p>{{r.dayNote}}</p><p>{{r.age.rule}}</p><p v-if="r.age.leapNote">{{r.age.leapNote}}</p><p>{{r.yearGanzhi}}流年 · {{r.monthGanzhi}}流月。{{r.yearRule}}</p><p class="zpb-note">{{r.boundary}}</p></template></details></template>
+<style scoped>.zpb{border-top:1px solid #ae8bbb30;margin:15px 0 25px;padding:8px 0}.zpb summary{font-size:14px;line-height:1.9;color:#cab0d4;cursor:pointer;padding:10px 0;min-height:44px}.zpb dl{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}.zpb dt{font-size:12px;color:#a58bb0;line-height:1.9}.zpb dd{font-size:14px;color:#ddc396;margin:6px 0 0;line-height:1.9}.zpb p{font-size:13px;color:#b39ac0;line-height:2;overflow-wrap:anywhere}.zpb .zpb-note{font-size:12px;color:#a38aaf}@media(max-width:600px){.zpb dl{grid-template-columns:1fr;gap:15px}}</style>

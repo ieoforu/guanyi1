@@ -1,0 +1,43 @@
+{
+  "version": "GY-ZW-1.153.0",
+  "syntheticBase": {
+    "date": "1990-06-15",
+    "time": "23:30",
+    "gender": "男",
+    "recordBasis": "standard-beijing",
+    "calculationBasis": "standard-beijing",
+    "dayBoundary": "compare"
+  },
+  "records": [
+    {
+      "spec": {
+        "topic": "career",
+        "date": "2028-06-15",
+        "hour": 12,
+        "extra": {}
+      },
+      "sha256": "7f7b743c8f3a18de7f86903dd38688750a25c6b540c7067414d6e1f0a5be3572"
+    },
+    {
+      "spec": {
+        "topic": "study",
+        "date": "2023-04-06",
+        "hour": 0,
+        "extra": {
+          "transformationTable": "transcription"
+        },
+        "missingDecades": true
+      },
+      "sha256": "7b0cf17fbb65e0a25e2b22b026d8d6ccb1a8efb9b665b076e1bdd8f5ac6eaa77"
+    },
+    {
+      "spec": {
+        "topic": "money",
+        "date": "1980-01-01",
+        "hour": 0,
+        "extra": {}
+      },
+      "sha256": "85e08d359cde5cb79d5917440ae20736fe18068eed30c3aa97d77d6dbdceb421"
+    }
+  ]
+}
