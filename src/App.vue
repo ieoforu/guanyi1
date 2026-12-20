@@ -23,6 +23,7 @@ import {
 } from "lucide-vue-next";
 import Hexagram from "./components/HexagramCanvas.vue";
 import OriginJourney from "./components/OriginJourney.vue";
+import OriginExplore from "./components/OriginExplore.vue";
 import QimenRouteState from "./components/QimenRouteState.vue";
 import { mergeStudyBackup } from "./studyBackup.js";
 import { QIMEN_CAST_ENABLED } from "./availability.js";
@@ -108,6 +109,7 @@ const navigation = [
     sub: "九宫为盘 · 时空为局",
   },
   { key: "ziwei", label: "紫微斗数", icon: Compass, sub: "星曜为象 · 十二宫观人生" },
+  { key: "explore", label: "探索", icon: Compass, sub: "静观经典 · 五行与八卦" },
 ];
 function transitionView(update) {
   if (
@@ -289,6 +291,7 @@ async function importNotes(e) {
 <template>
   <div
     class="app-shell"
+    :data-lenis-prevent="view === 'home' ? '' : null"
     :class="{ 'is-home': view === 'home' && !selected }"
   >
     <header class="global-nav">
@@ -333,7 +336,7 @@ async function importNotes(e) {
       </nav>
     </header>
     <main>
-      <header v-if="!['home', 'qimen', 'library', 'ziwei'].includes(view) || selected" class="topbar">
+      <header v-if="!['home', 'qimen', 'library', 'ziwei', 'explore'].includes(view) || selected" class="topbar">
         <div class="breadcrumb">
           <span>研习手记</span><i>/</i
           ><span>{{
@@ -355,7 +358,8 @@ async function importNotes(e) {
         </div>
       </header>
 
-      <OriginJourney v-if="view === 'home' && !selected" @explore="go('library')" @qimen="go('qimen')" @ziwei="go('ziwei')" @hex="openHex" />
+      <OriginJourney v-if="view === 'home' && !selected" @explore="go('explore')" @library="go('library')" @hex="openHex" />
+      <OriginExplore v-if="view === 'explore' && !selected" @home="go('home')" @library="go('library')" @qimen="go('qimen')" @ziwei="go('ziwei')" />
       <QimenIntro v-if="view === 'qimen' && !selected" @home="go('home')" @ready="onQimenReady" />
       <ZiweiPage v-if="view === 'ziwei' && !selected" name="紫微斗数" @ready="onQimenReady" />
       <div v-if="view === 'library' && !selected" class="page library-page">
@@ -985,12 +989,12 @@ async function importNotes(e) {
         </div>
       </div>
 
-      <footer class="site-footer">
+      <footer v-if="view !== 'home'" class="site-footer">
         <span class="footer-brand">观易 <i>·</i> 以象观物，以易观心。</span
         ><span class="origin-footer-links"><button @click="go('notebook')">我的研习</button><button @click="go('sources')">典籍与方法</button><span>古经为本 · 学习为用</span></span>
       </footer>
     </main>
-    <nav v-if="view !== 'home'" class="mobile-quick-nav" :style="{gridTemplateColumns:`repeat(${navigation.length},1fr)`}" aria-label="手机快捷导航">
+    <nav class="mobile-quick-nav" :style="{gridTemplateColumns:`repeat(${navigation.length},1fr)`}" aria-label="手机快捷导航">
       <button v-for="n in navigation" :key="n.key" :class="{ active: view === n.key }" @click="go(n.key)"><NavSigil :kind="n.key" /><span>{{ n.label }}</span></button>
     </nav>
     <Transition name="toast"

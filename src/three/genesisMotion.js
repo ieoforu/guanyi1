@@ -27,3 +27,40 @@ export function evolvingPosition(index,count,p,time=0){
   return {position:target.map((v,k)=>mix(parent.position[k],v,u)),rotation:mix(parent.rotation,a,u),scale:smooth(.65,.675,p)*(1-smooth(.78,.812,p))};
 }
 export function hexagramBirth(index,time=0){return evolvingPosition(Math.floor(index/8),8,.785,time);}
+
+// Frame the complete orbit inside the shorter canvas dimension.
+export function journeyRadius(p){
+  return 4.1 - 1.65*smooth(.35,.45,p) + 1.85*smooth(.50,.69,p) + 1.5*smooth(.755,.85,p) - 1.7*smooth(.973,1,p);
+}
+
+export function sparkState(p){
+  const phase=smooth(.115,.22,p);
+  const wave=phase===1?0:Math.sin(phase*Math.PI);
+  return {
+    x:wave*.45*Math.sin(phase*TAU),
+    y:wave*1.25*(1-phase),
+    size:.83+wave*.45,
+    opacity:1-smooth(.212,.232,p)+smooth(.979,.998,p),
+  };
+}
+
+export function hexagramPose(i,p,time){
+  const angle=Math.PI/2-i*TAU/64;
+  const emerge=smooth(.78+(i%8)*.001,.855,p);
+  const fly=smooth(.89+(i%8)*.002,.966,p);
+  const gather=smooth(.965+(i%5)*.001,.999,p);
+  const turn=angle+Math.sin(emerge*Math.PI)*((i%8)-3.5)*.07;
+  const birth=hexagramBirth(i,time);
+  // Fan outward in eight groups, then wind each glyph back into the centre.
+  const orbit=angle+.25*Math.sin(i*2.4)*fly+.82*fly+gather*TAU*.55;
+  const radius=(3.1+1.75*Math.sin(i*1.73))*(1-gather);
+  const x=mix(birth.position[0],Math.cos(turn)*4.6,emerge);
+  const y=mix(birth.position[1],Math.sin(turn)*4.6,emerge);
+  return {
+    x:mix(x,Math.cos(orbit)*radius,fly),y:mix(y,Math.sin(orbit)*radius,fly),
+    depth:fly*(.13+(i%4)*.05)*(1-gather),
+    z:birth.position[2]*(1-emerge),
+    rotation:mix(birth.rotation,orbit-Math.PI/2,emerge),
+    scale:emerge*(1+fly*.46)*(1-gather),fly,
+  };
+}
