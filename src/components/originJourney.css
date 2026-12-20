@@ -2,6 +2,11 @@
 html:has(.is-home){scroll-snap-type:y mandatory;scroll-padding:0}
 body:has(.is-home){padding-bottom:0}
 .is-home>main{min-height:0}
+.journey-more{scroll-snap-align:start;scroll-snap-stop:always;outline:none}
+.is-home .site-footer{scroll-snap-align:end}
+@media(max-width:760px){
+  .is-home .site-footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+}
 .journey{--gold:#ddc190;--nav:76px;--foot:clamp(20px,5vh,58px);background:#030405}
 .journey>section{
   position:relative;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;

@@ -23,7 +23,7 @@ import {
 } from "lucide-vue-next";
 import Hexagram from "./components/HexagramCanvas.vue";
 import OriginJourney from "./components/OriginJourney.vue";
-import OriginExplore from "./components/OriginExplore.vue";
+import HomeSections from "./components/HomeSections.vue";
 import QimenRouteState from "./components/QimenRouteState.vue";
 import { mergeStudyBackup } from "./studyBackup.js";
 import { QIMEN_CAST_ENABLED } from "./availability.js";
@@ -109,7 +109,6 @@ const navigation = [
     sub: "九宫为盘 · 时空为局",
   },
   { key: "ziwei", label: "紫微斗数", icon: Compass, sub: "星曜为象 · 十二宫观人生" },
-  { key: "explore", label: "探索", icon: Compass, sub: "静观经典 · 五行与八卦" },
 ];
 function transitionView(update) {
   if (
@@ -141,6 +140,15 @@ function syncRoute() {
   }
   selected.value = null;
   if(parts[0]==='divination'){parts[0]='qimen';history.replaceState(null,'','#/qimen');}
+  if(parts[0]==='explore'){
+    history.replaceState(null,'','#/home');
+    view.value='home';
+    // WebKit needs the first layout before it can resolve the two dvh panels.
+    nextTick(()=>requestAnimationFrame(()=>{
+      document.querySelector('.journey-more')?.scrollIntoView({block:'start',behavior:'instant'});
+    }));
+    return;
+  }
   const route = [...navigation.map(n => n.key), 'notebook', 'sources'].includes(parts[0])
     ? parts[0]
     : "home";
@@ -169,13 +177,6 @@ async function openHex(h,tab='study') {
   await nextTick();
   glideTo(0, { immediate: true });
 }
-async function explore() {
-  if (view.value !== "library" || selected.value) {
-    await go("library");
-  }
-  mobileMenu.value = false;
-  glideTo("#hex-library");
-}
 function navigate(key) {
   go(key);
 }
@@ -192,7 +193,8 @@ onUnmounted(() => {
 });
 watch([view, selected], async () => {
   await nextTick();
-  if (!['qimen','ziwei'].includes(view.value) || selected.value) animatePage();
+  // Translating the home wrapper also moves its scroll snap positions.
+  if (!['home','qimen','ziwei'].includes(view.value) || selected.value) animatePage();
   refreshMotion();
 });
 async function onQimenReady() {
@@ -336,7 +338,7 @@ async function importNotes(e) {
       </nav>
     </header>
     <main>
-      <header v-if="!['home', 'qimen', 'library', 'ziwei', 'explore'].includes(view) || selected" class="topbar">
+      <header v-if="!['home', 'qimen', 'library', 'ziwei'].includes(view) || selected" class="topbar">
         <div class="breadcrumb">
           <span>研习手记</span><i>/</i
           ><span>{{
@@ -358,8 +360,9 @@ async function importNotes(e) {
         </div>
       </header>
 
-      <OriginJourney v-if="view === 'home' && !selected" />
-      <OriginExplore v-if="view === 'explore' && !selected" @home="go('home')" @library="go('library')" @qimen="go('qimen')" @ziwei="go('ziwei')" />
+      <OriginJourney v-if="view === 'home' && !selected" v-slot="{ replay }">
+        <HomeSections @replay="replay" @library="go('library')" @qimen="go('qimen')" @ziwei="go('ziwei')" />
+      </OriginJourney>
       <QimenIntro v-if="view === 'qimen' && !selected" @home="go('home')" @ready="onQimenReady" />
       <ZiweiPage v-if="view === 'ziwei' && !selected" name="紫微斗数" @ready="onQimenReady" />
       <div v-if="view === 'library' && !selected" class="page library-page">
@@ -989,7 +992,7 @@ async function importNotes(e) {
         </div>
       </div>
 
-      <footer v-if="view !== 'home'" class="site-footer">
+      <footer class="site-footer">
         <span class="footer-brand">观易 <i>·</i> 以象观物，以易观心。</span
         ><span class="origin-footer-links"><button @click="go('notebook')">我的研习</button><button v-if="view !== 'ziwei'" @click="go('sources')">典籍与方法</button><span>古经为本 · 学习为用</span></span>
       </footer>
