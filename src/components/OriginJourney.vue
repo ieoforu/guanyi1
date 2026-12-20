@@ -34,6 +34,23 @@ function wheelPanel(e) {
   if(wheelTarget!==target && Math.abs(target.getBoundingClientRect().top)>1) scrollToPanel(target);
   wheelTarget=target;
 }
+// Slow swipes can end before the native halfway threshold. Keep native panning
+// and pinch zoom, then finish a deliberate vertical swipe on the next frame.
+let touchStart=null;
+function startSwipe(e) {
+  touchStart=e.touches.length===1 && !e.target.closest('select') ? e.touches[0] : null;
+}
+function endSwipe(e) {
+  if(!touchStart || e.touches.length || window.visualViewport?.scale>1) return;
+  const end=e.changedTouches[0];
+  const dy=touchStart.clientY-end.clientY;
+  const dx=touchStart.clientX-end.clientX;
+  touchStart=null;
+  if(Math.abs(dy)<48 || Math.abs(dx)>=Math.abs(dy)) return;
+  requestAnimationFrame(()=>{
+    if(!dead) scrollToPanel(dy>0?stage.value:opening.value);
+  });
+}
 function render(delta=0) {
   const sample=sampleJourney(seconds);
   index.value=sample.index;
@@ -149,7 +166,8 @@ onBeforeUnmount(()=>{
 </script>
 
 <template>
-  <div class="origin-page origin-v2 journey" data-page-shell @wheel="wheelPanel">
+  <div class="origin-page origin-v2 journey" data-page-shell @wheel="wheelPanel"
+    @touchstart.passive="startSwipe" @touchend.passive="endSwipe">
     <section class="journey-opening" ref="opening" tabindex="-1" aria-label="观天">
       <div class="origin-copy origin-prologue">
         <h1><InkText text="观天之道，\n执天之行，尽矣。" :speed="165" :delay="650" @complete="openingComplete=true" /></h1>
