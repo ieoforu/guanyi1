@@ -1,11 +1,13 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue';
 import {ArrowDown} from 'lucide-vue-next';
+import TaijiDial from './TaijiDial.vue';
 import InkText from './InkText.vue';
 import {hexagrams,trigrams} from '../engine';
 import {chapters, cycleSeconds, sampleJourney,verses} from '../three/genesisTimeline.js';
 
 const opening=ref(null), stage=ref(null), canvas=ref(null);
+const dial=ref(null), paused=ref(false), turning=ref(false);
 const openingComplete=ref(false), index=ref(0);
 const chapter=computed(()=>chapters[index.value]);
 const sign=ref(-1);
@@ -54,6 +56,7 @@ function render() {
   const sample=sampleJourney(seconds);
   index.value=sample.index;
   sign.value=sample.sign;
+  dial.value?.showTime(seconds);
   scene?.draw(sample);
 }
 function tick(now) {
@@ -68,16 +71,27 @@ function tick(now) {
 function syncPlayback() {
   cancelAnimationFrame(frame);
   previous=null;
-  if(!dead && visible && scene && !media.matches && !document.hidden) frame=requestAnimationFrame(tick);
+  if(!dead && visible && scene && !paused.value && !turning.value && !document.hidden) frame=requestAnimationFrame(tick);
 }
 function resize() {
   scene?.resize();
   render();
 }
 function motionChange() {
-  seconds=media.matches?chapters[4].seek:0;
-  render();
+  paused.value=media.matches;
   syncPlayback();
+}
+function toggle(){
+  paused.value=!paused.value;
+  syncPlayback();
+}
+function hold(active){
+  turning.value=active;
+  syncPlayback();
+}
+function turn(delta){
+  seconds=(seconds+delta+cycleSeconds)%cycleSeconds;
+  render();
 }
 onMounted(async()=>{
   media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,7 +136,7 @@ onBeforeUnmount(()=>{
     <section ref="stage" class="journey-stage" tabindex="-1" aria-label="太极生万象">
       <div class="journey-story">
         <div class="journey-heading">
-          <Transition name="chapter">
+          <Transition name="chapter" :css="!turning">
             <div :key="index+'-'+sign">
               <p class="origin-eyebrow">0{{index+1}}　/　{{trigram?'先天八卦':chapter.name}}</p>
               <h2>{{trigram?trigram.name+'为'+trigram.image:chapter.title}}</h2>
@@ -134,6 +148,7 @@ onBeforeUnmount(()=>{
           <canvas ref="canvas" aria-hidden="true"></canvas>
         </div>
       </div>
+      <TaijiDial ref="dial" :paused="paused" @toggle="toggle" @hold="hold" @turn="turn" />
     </section>
   </div>
 </template>

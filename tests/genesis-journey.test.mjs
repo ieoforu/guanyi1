@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleJourney,chapters,cycleSeconds,stations,verses} from '../src/three/genesisTimeline.js';
+import {sampleJourney,chapters,cycleSeconds,turnSeconds,stations,verses} from '../src/three/genesisTimeline.js';
 import {trigrams,hexagrams} from '../src/engine.js';
 
 test('八段演化共 68 秒，跳转停在对应画面，末尾回到开场',()=>{
@@ -47,4 +47,17 @@ test('外圈按周易卦序逐卦出现，内圈消散和巡盘时保持完整',
   assert.equal(sampleJourney(61.5).sweep,.5);
   assert.equal(sampleJourney(64).sweep,1);
   assert.equal(sampleJourney(66.25).fold,1);
+});
+
+test('太极转盘顺时针快进、逆时针回退，跨过角度分界时仍按短弧计算',()=>{
+  for(const direction of [1,-1]){
+    let previous=0,seconds=0;
+    for(let step=1;step<=64;step++){
+      const angle=direction*step*Math.PI/32;
+      const next=Math.atan2(Math.sin(angle),Math.cos(angle));
+      seconds+=turnSeconds(previous,next);
+      assert.ok(Math.abs(seconds-direction*cycleSeconds*step/64)<1e-8);
+      previous=next;
+    }
+  }
 });

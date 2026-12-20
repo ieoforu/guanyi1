@@ -37,3 +37,10 @@ export function sampleJourney(seconds){
     fold:ease(64,66.25,t),
   };
 }
+
+// Screen-space y increases downward, so a clockwise turn advances the clock.
+// Take the short arc across the atan2 discontinuity at the leftmost point.
+export function turnSeconds(from,to){
+  const delta=to-from;
+  return Math.atan2(Math.sin(delta),Math.cos(delta))*cycleSeconds/(2*Math.PI);
+}
