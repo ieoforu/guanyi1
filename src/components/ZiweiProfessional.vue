@@ -444,10 +444,25 @@ demo();
     <header class="zp-heading"><div><p class="zp-eyebrow">观易 · 紫微排盘</p><h2 id="zp-title">落笔生辰，星曜归位。</h2></div><p>一份生辰，多种口径。<br>从十二宫，读到自己的问题。</p></header>
     <form class="zp-form" @submit.prevent="create">
       <div class="zp-form-head"><h3>出生资料</h3><div class="zp-segment" role="group" aria-label="输入历法"><button type="button" :aria-pressed="form.calendarType==='solar'" @click="form.calendarType='solar'">公历</button><button type="button" :aria-pressed="form.calendarType==='lunar'" @click="form.calendarType='lunar'">农历</button></div></div>
-      <div class="zp-fields zp-birth-fields">
-        <label v-if="form.calendarType==='solar'">出生日期<input v-model="form.date" type="date" min="1950-01-01" max="2099-12-31" required></label>
-        <div v-else class="zp-lunar"><label>农历年<input v-model.number="form.lunarYear" type="number" min="1950" max="2099" placeholder="年份" required></label><label>月<select v-model.number="form.lunarMonth"><option v-for="m in 12" :key="m" :value="m">{{m}}月</option></select></label><label>日<input v-model.number="form.lunarDay" type="number" min="1" max="30" required></label><label class="zp-check"><input v-model="form.isLeapMonth" type="checkbox">闰月</label></div>
-        <label>出生钟表时间<input v-model="form.time" type="time" required></label>
+      <div class="zp-fields zp-birth-fields" :class="{'is-lunar':form.calendarType==='lunar'}">
+        <label v-if="form.calendarType==='solar'">出生日期
+          <span class="zp-picker zp-date">
+            <input v-model="form.date" type="date" min="1950-01-01" max="2099-12-31" required>
+            <span aria-hidden="true" class="zp-value" :class="{empty:!form.date}">{{form.date || '选择日期'}}</span>
+          </span>
+        </label>
+        <div v-else class="zp-lunar">
+          <label>农历年<input v-model.number="form.lunarYear" type="number" inputmode="numeric" min="1950" max="2099" placeholder="年份" required></label>
+          <label>月<select v-model.number="form.lunarMonth"><option v-for="m in 12" :key="m" :value="m">{{m}}月</option></select></label>
+          <label>日<input v-model.number="form.lunarDay" type="number" inputmode="numeric" min="1" max="30" required></label>
+          <label class="zp-check"><input v-model="form.isLeapMonth" type="checkbox">闰月</label>
+        </div>
+        <label>出生钟表时间
+          <span class="zp-picker zp-time">
+            <input v-model="form.time" type="time" required>
+            <span aria-hidden="true" class="zp-value" :class="{empty:!form.time}">{{form.time || '选择时间'}}</span>
+          </span>
+        </label>
         <fieldset class="zp-gender"><legend>排盘性别</legend>
           <label v-for="gender in ['男','女']" :key="gender"><input v-model="form.gender" type="radio" name="zp-gender" :value="gender" required><span>{{gender}}</span></label>
         </fieldset>
@@ -456,7 +471,7 @@ demo();
         <legend>出生地区</legend>
         <div class="zp-location-selects">
           <label><span class="zp-sr">省／直辖市／地区</span><select v-model="form.province" @change="chooseProvince">
-            <option value="">省／直辖市／地区</option>
+            <option value="">省市／地区</option>
             <option v-for="p in locations.provinces" :key="p.code" :value="p.code">{{p.name}}</option>
             <option value="overseas">海外或其他地区</option>
           </select></label>
@@ -480,7 +495,12 @@ demo();
         <label>本命年干支分界<select v-model="form.yearDivide"><option value="normal">农历正月初一</option><option value="exact">立春当日换年（按排盘采用的日期）</option></select></label>
         <label>运限年、月干支分界<select v-model="form.horoscopeDivide"><option value="normal">农历年、月</option><option value="exact">立春当日换年／节气月（按查询时辰）</option></select></label>
         <label>虚岁分界<select v-model="form.ageDivide"><option value="normal">农历正月初一加岁</option><option value="birthday">农历生日次日加岁</option></select></label>
-        <label v-if="form.calendarType==='solar'">出生时间不确定：最晚到（选填）<input v-model="form.rangeEnd" type="datetime-local" min="1950-01-01T00:00" max="2099-12-31T23:59"></label>
+        <label v-if="form.calendarType==='solar'">出生时间不确定：最晚到（选填）
+          <span class="zp-picker zp-date">
+            <input v-model="form.rangeEnd" type="datetime-local" min="1950-01-01T00:00" max="2099-12-31T23:59">
+            <span aria-hidden="true" class="zp-value" :class="{empty:!form.rangeEnd}">{{form.rangeEnd?.replace('T',' ') || '选择日期和时间'}}</span>
+          </span>
+        </label>
       </div><p v-if="form.ageDivide==='birthday'" class="zp-note">普通月出生按普通月过生日。闰月出生遇同名闰月时按闰月，否则按普通月。生日次日加岁，每年一次。</p>
       <p class="zp-note">单次太阳时排盘若只填到分钟，遇到跨时辰或跨日会列出候选。已知整分可填 0 秒。时间范围最多24小时，按分钟检查时辰、日期及夏令时分歧。安星算法与四化表分别选择；两套算法不代表已完成两位作者的全部论命体系。</p></details>
       <div class="zp-form-actions"><button class="zp-primary" type="submit" :disabled="building">{{building?'正在排盘…':'生成命盘'}}</button><button v-if="building" type="button" class="zp-text" @click="cancelBuild()">取消排盘</button><button type="button" class="zp-text" @click="demo">查看示例</button><button type="button" class="zp-text" @click="clear">清空资料</button><span>本页计算，不保存、不上传</span></div>
@@ -494,7 +514,7 @@ demo();
     <div v-if="packet?.candidates.length>1" class="zp-candidates"><h3>保留了 {{packet.candidates.length}} 份候选盘</h3><p>{{packet.reason}}</p><label>选择一份查看<select v-model="selectedId"><option disabled value="">请选择候选盘</option><option v-for="c in packet.candidates" :key="c.id" :value="c.id">{{candidateLabel(c)}}</option></select></label><div class="zp-candidate-summary"><span v-for="c in packet.candidates" :key="c.id"><template v-if="packet.splitMinute">原记录 {{c.recordRangeStart.slice(11)}}–{{c.recordRangeEnd.slice(11)}} · </template>命宫{{metadataValue(c,'life')}}／身宫{{metadataValue(c,'body')}} · {{c.time.hour}} · {{c.time.policyLabel}}</span></div></div>
 
 <template v-if="chart">
-      <div class="zp-board-label"><span v-if="isDemo">教学示例</span><span>{{scopeLabels[scope]}}盘</span><span>点宫位看三方四正</span></div>
+      <div class="zp-board-label" :class="{'with-reader':selected&&view!=='all'}"><span v-if="isDemo">教学示例</span><span>{{scopeLabels[scope]}}盘</span><span>点宫位看三方四正</span></div>
       <div class="zp-board-wrap"><div ref="chartElement" class="zp-board" :class="{'zp-all':view==='all'}" role="group" aria-label="紫微十二宫命盘">
         <div v-for="p in palaces" :key="p.branchIndex" class="zp-palace-slot" :class="{'has-reader':selectedBranch===p.branchIndex}" :style="{gridRow:ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],gridColumn:ZIWEI_BRANCH_POSITIONS[p.branchIndex][1]}"><button type="button" class="zp-palace" :data-branch-index="p.branchIndex" :class="{'is-selected':selectedBranch===p.branchIndex,'is-related':related.includes(p.branchIndex),'is-period':activePeriod?.index===p.index}" :aria-label="palaceIdentity(p).accessibleName" :aria-describedby="scope!=='origin'?'zp-board-layer':undefined" :aria-pressed="selectedBranch===p.branchIndex" @click="selectPalace(p)">
           <span class="zp-palace-top"><span>{{p.ganzhi}}</span><i v-if="natalMetadata?.fields.bodyFlags.status==='ready'&&p.isBody">身</i><i v-if="natalMetadata?.fields.originalFlags.status==='ready'&&p.isOriginalPalace" class="zp-origin">来因</i></span>
@@ -503,14 +523,29 @@ demo();
           <span v-if="view==='all'" class="zp-adjectives">{{p.adjectiveStars.map(s=>s.name).join(' · ')}}<br>{{p.changsheng12}} · {{p.boshi12}} · {{p.jiangqian12}} · {{p.suiqian12}}</span>
           <span v-if="activePeriod?.stars?.[p.index]?.length" class="zp-flow-stars">{{activePeriod.stars[p.index].map(s=>s.name).join(' ')}}</span>
           <span class="zp-palace-bottom"><strong>{{displayedName(p)}}</strong><span v-if="boardLayer.status==='ready'">本{{p.name}}</span><small>{{p.decadal.range[0]}}—{{p.decadal.range[1]}}</small></span>
-        </button><button v-if="selectedBranch===p.branchIndex" type="button" class="zp-palace-read" :disabled="!boardNavigation.rows.some(r=>r.branchIndex===p.branchIndex&&r.status==='ready')" :aria-label="'在盘面打开'+palaceIdentity(p).context+'的细读'" @click="readBoardPalace(p,$event)">细读</button></div>
+        </button><button v-if="selectedBranch===p.branchIndex" type="button" class="zp-palace-read" :data-palace="displayedName(p)" :disabled="!boardNavigation.rows.some(r=>r.branchIndex===p.branchIndex&&r.status==='ready')" :aria-label="'在盘面打开'+palaceIdentity(p).context+'的细读'" @click="readBoardPalace(p,$event)">细读</button></div>
         <ZiweiTrineLines v-if="selected" :branch-index="selectedBranch" :related="related" :label="selectedTrineLabel"/>
         <ZiweiFlightLines v-if="showFlightLines&&(flightSource==='palace'||periodFlight.status==='ready')" :period-model="flightSource==='period'?periodFlight:null" :flights="flights" :branch-index="selectedBranch" :kinds="flightKinds"/><div class="zp-center"><span class="zp-center-symbol" aria-hidden="true">✦</span><p class="zp-center-brand">观 易</p><h3>紫微斗数</h3><p>{{metadataGender(candidate)}} · {{metadataBureau(candidate)}}</p><p>{{fmt(candidate.time.calculationTime).slice(0,16)}}<br>{{metadataValue(candidate,'lunarDate')}} · {{metadataValue(candidate,'time')}}</p><p class="zp-fourpillars">{{metadataValue(candidate,'chineseDate')}}</p><dl><div><dt>命宫</dt><dd>{{metadataValue(candidate,'life')}}</dd><dt>身宫</dt><dd>{{metadataValue(candidate,'body')}}</dd></div><div><dt>命主</dt><dd>{{metadataValue(candidate,'soul')}}</dd><dt>身主</dt><dd>{{metadataValue(candidate,'bodyStar')}}</dd></div></dl><p v-if="periods" class="zp-center-period">{{periodDate}}<br>{{scopeLabels[scope]}} · 虚岁{{periods.age.nominalAge}}</p><span class="zp-center-tip">选一宫 · 观其三方四正</span></div>
       </div></div>
       <div class="zp-board-legend"><span><i class="legend-selected"/>所选宫</span><span><i class="legend-related"/>三合 · 对宫</span><span v-if="activePeriod"><i class="legend-period"/>当前运限命宫</span><p>庙旺为所选表中的星曜状态；禄权科忌分层显示，不作吉凶分数。</p></div>
       <div v-if="transformations.length" class="zp-transforms"><span>{{scopeLabels[scope]}}四化</span><p v-for="t in transformations" :key="t.kind"><b :class="'mut-'+t.kind">{{t.kind}}</b>{{t.star}}<small>{{t.palace}} · {{t.branch}}</small></p></div>
 
-      <div class="zp-period-panel"><div class="zp-period-header"><h3>大限与流年</h3><div class="zp-query"><label class="zp-query-step">步进<select v-model="queryStep" aria-label="运限步进单位"><option value="year">公历年</option><option value="month">公历月</option><option value="day">公历日</option><option value="hour">时辰时段</option></select></label><button type="button" :aria-label="'前'+queryStepLabel" @click="stepQuery(-1)">−</button><label class="zp-sr" for="zp-period-date">运限公历日期</label><input ref="periodDateElement" id="zp-period-date" v-model="periodDate" type="date" min="1950-01-01" max="2099-12-31" @input="calculatePeriod(true)"><button type="button" :aria-label="'后'+queryStepLabel" @click="stepQuery(1)">+</button><label>时辰<select v-model.number="periodTime" @change="calculatePeriod(true)"><option v-for="(h,i) in ZIWEI_QUERY_HOURS" :key="i" :value="i">{{h}}时</option></select></label></div></div><p v-if="queryStep==='month'" class="zp-note">此处按公历月份移动查询日期；月底不足同日时取目标月末。流月仍按当前运限年月界计算，不把公历月初当作流月起点。</p><p v-if="queryStep==='hour'" class="zp-note">按早子（00:00—01:00）、丑至亥、晚子（23:00—24:00）的钟表顺序逐段移动。晚子之后是次日早子，不按十三个等长时辰计算。</p><button v-if="periodReturnElement" type="button" class="zp-period-return" @click="returnToPeriodReading">返回期限阅读</button><p v-if="periodError" class="zp-error" role="alert">{{periodError}}</p><p v-if="periodNavigationNote" class="zp-note" role="status">{{periodNavigationNote}}</p><div class="zp-rail-heading">大限 <small>按虚岁</small></div><div class="zp-decades" role="group" aria-label="大限选择"><button v-for="d in candidate.decades" :key="d.index" type="button" :disabled="d.yearRange[0]>2099" :aria-pressed="periods?.decadal.name==='大限'&&periods?.decadal.index===d.index" @click="chooseDecade(d)"><strong>{{d.ageRange[0]}}—{{d.ageRange[1]}}岁</strong><span>{{d.heavenlyStem}}{{d.earthlyBranch}} · {{d.palaceName.replace('仆役','交友')}}</span></button></div><div v-if="periodYears.length" class="zp-rail-heading">流年 <small>按公历年打开查询</small></div><div v-if="periodYears.length" class="zp-years" role="group" aria-label="流年选择"><button v-for="year in periodYears" :key="year" type="button" :aria-pressed="scope==='yearly'&&periodDate.startsWith(String(year))" @click="choosePeriodYear(year)">{{year}}<small>年</small></button></div><div class="zp-scope" role="group" aria-label="命盘层次"><button v-for="(label,key) in scopeLabels" :key="key" type="button" :disabled="key!=='origin'&&!periods" :aria-pressed="scope===key" @click="chooseBoardScope(key)">{{label}}</button></div><p v-if="periods" class="zp-note">{{periods.lunarDate}} · 虚岁 {{periods.age.nominalAge}} · 当前{{scopeLabels[scope]}}{{activePeriod?'：'+activePeriod.heavenlyStem+activePeriod.earthlyBranch:''}}。运限查询采用所选公历日期及钟表时辰，未追加出生地太阳时校正。</p></div>
+      <div class="zp-period-panel">
+        <div class="zp-period-header">
+          <h3>大限与流年</h3>
+          <div class="zp-query">
+            <label class="zp-query-step">步进<select v-model="queryStep" aria-label="运限步进单位"><option value="year">公历年</option><option value="month">公历月</option><option value="day">公历日</option><option value="hour">时辰时段</option></select></label>
+            <button type="button" :aria-label="'前'+queryStepLabel" @click="stepQuery(-1)">−</button>
+            <label class="zp-sr" for="zp-period-date">运限公历日期</label>
+            <span class="zp-picker zp-date">
+              <input ref="periodDateElement" id="zp-period-date" v-model="periodDate" type="date" min="1950-01-01" max="2099-12-31" @input="calculatePeriod(true)">
+              <span aria-hidden="true" class="zp-value" :class="{empty:!periodDate}">{{periodDate || '选择日期'}}</span>
+            </span>
+            <button type="button" :aria-label="'后'+queryStepLabel" @click="stepQuery(1)">+</button>
+            <label class="zp-query-hour">时辰<select v-model.number="periodTime" @change="calculatePeriod(true)"><option v-for="(h,i) in ZIWEI_QUERY_HOURS" :key="i" :value="i">{{h}}时</option></select></label>
+          </div>
+        </div>
+        <p v-if="queryStep==='month'" class="zp-note">此处按公历月份移动查询日期；月底不足同日时取目标月末。流月仍按当前运限年月界计算，不把公历月初当作流月起点。</p><p v-if="queryStep==='hour'" class="zp-note">按早子（00:00—01:00）、丑至亥、晚子（23:00—24:00）的钟表顺序逐段移动。晚子之后是次日早子，不按十三个等长时辰计算。</p><button v-if="periodReturnElement" type="button" class="zp-period-return" @click="returnToPeriodReading">返回期限阅读</button><p v-if="periodError" class="zp-error" role="alert">{{periodError}}</p><p v-if="periodNavigationNote" class="zp-note" role="status">{{periodNavigationNote}}</p><div class="zp-rail-heading">大限 <small>按虚岁</small></div><div class="zp-decades" role="group" aria-label="大限选择"><button v-for="d in candidate.decades" :key="d.index" type="button" :disabled="d.yearRange[0]>2099" :aria-pressed="periods?.decadal.name==='大限'&&periods?.decadal.index===d.index" @click="chooseDecade(d)"><strong>{{d.ageRange[0]}}—{{d.ageRange[1]}}岁</strong><span>{{d.heavenlyStem}}{{d.earthlyBranch}} · {{d.palaceName.replace('仆役','交友')}}</span></button></div><div v-if="periodYears.length" class="zp-rail-heading">流年 <small>按公历年打开查询</small></div><div v-if="periodYears.length" class="zp-years" role="group" aria-label="流年选择"><button v-for="year in periodYears" :key="year" type="button" :aria-pressed="scope==='yearly'&&periodDate.startsWith(String(year))" @click="choosePeriodYear(year)">{{year}}<small>年</small></button></div><div class="zp-scope" role="group" aria-label="命盘层次"><button v-for="(label,key) in scopeLabels" :key="key" type="button" :disabled="key!=='origin'&&!periods" :aria-pressed="scope===key" @click="chooseBoardScope(key)">{{label}}</button></div><p v-if="periods" class="zp-note">{{periods.lunarDate}} · 虚岁 {{periods.age.nominalAge}} · 当前{{scopeLabels[scope]}}{{activePeriod?'：'+activePeriod.heavenlyStem+activePeriod.earthlyBranch:''}}。运限查询采用所选公历日期及钟表时辰，未追加出生地太阳时校正。</p></div>
 
       <ZiweiMonthStepper v-if="scope==='monthly'&&periods" label="主盘相邻流月切换" :candidate="candidate" :date="periodDate" :time-index="Number(periodTime)" @select-date="selectTiming"/>
       <ZiweiPeriodBasis v-if="periods" :candidate="candidate" :date="periodDate" :time-index="Number(periodTime)" :periods="periods"/>
@@ -607,3 +642,4 @@ demo();
 .zp-reading-example{border-left:2px solid #ad8c67;padding-left:12px}.zp-detail .zp-reading-change{color:#e6cd9d}.zp-partial{margin:14px 0}
 @media(max-width:700px){.zp-birth-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.zp-birth-fields>.zp-lunar,.zp-gender{grid-column:1/-1}.zp-related-focus,.zp-reading-four{padding:12px}.zp-query label,.zp-query input{max-width:100%}.zp-birth-fields :is(input[type=date],input[type=time]){min-width:0;font-size:14px;padding-inline:7px}}
 </style>
+<style scoped src="./ziweiMobile.css"></style>

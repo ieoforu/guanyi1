@@ -15,6 +15,8 @@ test('主盘实际模板提供年、月、日、时段选择和随单位变化�
   assert.deepEqual(query.find('[aria-label="运限步进单位"] option').map((_,e)=>$(e).attr('value')).get(),['year','month','day','hour']);
   assert.equal(query.find('button[aria-label="前'+label+'"]').length,1);assert.equal(query.find('button[aria-label="后'+label+'"]').length,1);
   assert.equal(query.find('#zp-period-date').attr('value'),'2027-02-05');
+  assert.equal(query.find('.zp-date .zp-value').text(),query.find('#zp-period-date').attr('value'));
+  assert.equal(query.find('label[for=zp-period-date]').text(),'运限公历日期');
   const hours=query.find('label').last().find('option');assert.equal(hours.length,13);assert.equal(hours.first().text(),'早子时');assert.equal(hours.last().text(),'晚子时');
   if(unit==='hour')assert.match($('.zp-period-panel').text(),/晚子之后是次日早子，不按十三个等长时辰计算/);
   if(unit==='month')assert.match($('.zp-period-panel').text(),/流月仍按当前运限年月界计算，不把公历月初当作流月起点/);
