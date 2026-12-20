@@ -1,10 +1,10 @@
 <script setup>
 import {ref,shallowRef,computed,watch,markRaw,onBeforeUnmount,nextTick} from 'vue';
-import {buildProfessionalChart,buildProfessionalChartAsync,professionalFormInput,professionalPeriods,palaceFlights,periodTransformations,BASIS_LABELS} from '../ziweiProfessionalChart.js';
+import {buildProfessionalChart,buildProfessionalChartAsync,professionalFormInput,professionalPeriods,palaceFlights,periodTransformations} from '../ziweiProfessionalChart.js';
 import {PROFESSIONAL_TOPICS} from '../ziweiTopicCatalog.js';
 import {ZIWEI_BRANCH_POSITIONS} from '../ziweiBase.js';
 import {readZiweiPalace} from '../ziweiPalaceReading.js';
-import locations from '../data/ziweiLocations.json';
+import ZiweiBirthFields from './ZiweiBirthFields.vue';
 import {reviewZiweiPeriodFlightSource} from '../ziweiPeriodFlightSource.js';
 import ZiweiFlightLines from './ZiweiFlightLines.vue';
 import ZiweiTrineLines from './ZiweiTrineLines.vue';
@@ -77,9 +77,6 @@ const periodReturnElement=ref(null);
 const natalPairReturn=shallowRef(null),palaceReadingElement=ref(null);let natalPairToken=0;
 const topicPalaceReturn=shallowRef(null),topicReturnPending=ref(false),topicContentElement=ref(null),palaceReadingContentElement=ref(null);let topicPalaceToken=0;
 const queryStep=ref('year'),queryStepLabel=computed(()=>({year:'一年',month:'一个月',day:'一日',hour:'一时段'}[queryStep.value]));
-const cities=computed(()=>locations.provinces.find(p=>p.code===Number(form.value.province))?.cities||[]);
-const zones=['Asia/Shanghai','Asia/Hong_Kong','Asia/Macau','Asia/Taipei','Asia/Singapore','Asia/Kuala_Lumpur','Asia/Tokyo','Asia/Seoul','Europe/London','Europe/Paris','America/New_York','America/Los_Angeles','Australia/Sydney','Pacific/Auckland','UTC'];
-const hasSolarLocation=computed(()=>form.value.longitude!=='');
 const candidate=computed(()=>packet.value?.candidates.find(c=>c.id===selectedId.value));
 const chart=computed(()=>candidate.value?.chart);
 const metadataByCandidate=computed(()=>new Map((packet.value?.candidates||[]).map(c=>[c,withZiweiCalculationScope(()=>reviewZiweiNatalMetadata(c))])));
@@ -353,17 +350,6 @@ function returnToPeriodReading(){
  element.open=true;
  target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'auto'});
 }
-function chooseProvince(){
- form.value.city='';
- form.value.longitude='';
- const zone={710000:'Asia/Taipei',810000:'Asia/Hong_Kong',820000:'Asia/Macau'}[form.value.province];
- if(form.value.province==='overseas'){form.value.timeZone='';form.value.calculationBasis='local-clock';}
- else form.value.timeZone=zone||'Asia/Shanghai';
-}
-function chooseCity(){
- const city=cities.value.find(c=>c.code===Number(form.value.city));
- form.value.longitude=city?.longitude??'';
-}
 async function create(){
  cancelBuild('');const token=buildToken;building.value=true;let paint=true;
  error.value='';notice.value='';isDemo.value=false;packet.value=null;selectedId.value='';
@@ -443,66 +429,9 @@ demo();
   <section id="zw-chart" class="zp" aria-labelledby="zp-title">
     <header class="zp-heading"><div><p class="zp-eyebrow">观易 · 紫微排盘</p><h2 id="zp-title">落笔生辰，星曜归位。</h2></div><p>一份生辰，多种口径。<br>从十二宫，读到自己的问题。</p></header>
     <form class="zp-form" @submit.prevent="create">
-      <div class="zp-form-head"><h3>出生资料</h3><div class="zp-segment" role="group" aria-label="输入历法"><button type="button" :aria-pressed="form.calendarType==='solar'" @click="form.calendarType='solar'">公历</button><button type="button" :aria-pressed="form.calendarType==='lunar'" @click="form.calendarType='lunar'">农历</button></div></div>
-      <div class="zp-fields zp-birth-fields" :class="{'is-lunar':form.calendarType==='lunar'}">
-        <label v-if="form.calendarType==='solar'">出生日期
-          <span class="zp-picker zp-date">
-            <input v-model="form.date" type="date" min="1950-01-01" max="2099-12-31" required>
-            <span aria-hidden="true" class="zp-value" :class="{empty:!form.date}">{{form.date || '选择日期'}}</span>
-          </span>
-        </label>
-        <div v-else class="zp-lunar">
-          <label>农历年<input v-model.number="form.lunarYear" type="number" inputmode="numeric" min="1950" max="2099" placeholder="年份" required></label>
-          <label>月<select v-model.number="form.lunarMonth"><option v-for="m in 12" :key="m" :value="m">{{m}}月</option></select></label>
-          <label>日<input v-model.number="form.lunarDay" type="number" inputmode="numeric" min="1" max="30" required></label>
-          <label class="zp-check"><input v-model="form.isLeapMonth" type="checkbox">闰月</label>
-        </div>
-        <label>出生钟表时间
-          <span class="zp-picker zp-time">
-            <input v-model="form.time" type="time" required>
-            <span aria-hidden="true" class="zp-value" :class="{empty:!form.time}">{{form.time || '选择时间'}}</span>
-          </span>
-        </label>
-        <fieldset class="zp-gender"><legend>排盘性别</legend>
-          <label v-for="gender in ['男','女']" :key="gender"><input v-model="form.gender" type="radio" name="zp-gender" :value="gender" required><span>{{gender}}</span></label>
-        </fieldset>
-      </div>
-      <fieldset class="zp-location-choice">
-        <legend>出生地区</legend>
-        <div class="zp-location-selects">
-          <label><span class="zp-sr">省／直辖市／地区</span><select v-model="form.province" @change="chooseProvince">
-            <option value="">省市／地区</option>
-            <option v-for="p in locations.provinces" :key="p.code" :value="p.code">{{p.name}}</option>
-            <option value="overseas">海外或其他地区</option>
-          </select></label>
-          <label v-if="form.province!=='overseas'"><span class="zp-sr">城市／区县</span><select v-model="form.city" :disabled="!form.province" @change="chooseCity">
-            <option value="">城市／区县</option><option v-for="c in cities" :key="c.code" :value="c.code">{{c.name}}</option>
-          </select></label>
-          <label v-else><span class="zp-sr">出生地法定时区</span><input v-model.trim="form.timeZone" list="zp-timezones" placeholder="例如 Asia/Tokyo" required></label>
-        </div>
-        <p class="zp-note">{{form.province==='overseas'?'按所选时区换算当地钟表时间。':hasSolarLocation?'已选出生地区，太阳时采用该地区的代表坐标。':'选择城市或区县后可按当地真太阳时排盘。'}}</p>
-      </fieldset>
-      <datalist id="zp-timezones"><option v-for="z in zones" :key="z" :value="z"/></datalist>
-      <details class="zp-settings"><summary>排盘口径与时间范围 <span>换日 · 闰月 · 四化 · 年界</span></summary><div class="zp-settings-grid">
-        <label v-if="form.province!=='overseas'">出生地法定时区<input v-model.trim="form.timeZone" list="zp-timezones" placeholder="Asia/Shanghai" required></label>
-        <label>出生秒数（选填）<input type="number" v-model.number="form.birthSecond" min="0" max="59" step="1" placeholder="不确定请留空"></label>
-        <label>排盘时间基准<select v-model="form.calculationBasis"><option v-for="(label,value) in BASIS_LABELS" :key="value" :value="value">{{label}}</option></select></label>
-        <label>钟表记录口径<select v-model="form.recordBasis"><option value="legal-clock">出生地原始钟表时间</option><option value="standard-beijing">记录已换算为 UTC+8 标准时</option><option value="unknown">尚未确认，先核实</option></select></label>
-        <label>安星算法<select v-model="form.algorithm"><option value="zhongzhou">中州安星（iztro）</option><option value="default">通行安星（iztro）</option></select></label>
-        <label>子时换日<select v-model="form.dayBoundary"><option value="compare">23点时保留两种候选</option><option value="midnight">0点换日</option><option value="zi-start">23点换日</option></select></label>
-        <label>闰月安星<select v-model="form.leapRule"><option value="split">初一至十五作本月，十六起作下月</option><option value="same-month">整月作同名月份</option></select></label>
-        <label>四化表<select v-model="form.transformationTable"><option value="software">iztro 通行四化表</option><option value="transcription">王氏补注四化表（指定扫描页）</option></select></label>
-        <label>本命年干支分界<select v-model="form.yearDivide"><option value="normal">农历正月初一</option><option value="exact">立春当日换年（按排盘采用的日期）</option></select></label>
-        <label>运限年、月干支分界<select v-model="form.horoscopeDivide"><option value="normal">农历年、月</option><option value="exact">立春当日换年／节气月（按查询时辰）</option></select></label>
-        <label>虚岁分界<select v-model="form.ageDivide"><option value="normal">农历正月初一加岁</option><option value="birthday">农历生日次日加岁</option></select></label>
-        <label v-if="form.calendarType==='solar'">出生时间不确定：最晚到（选填）
-          <span class="zp-picker zp-date">
-            <input v-model="form.rangeEnd" type="datetime-local" min="1950-01-01T00:00" max="2099-12-31T23:59">
-            <span aria-hidden="true" class="zp-value" :class="{empty:!form.rangeEnd}">{{form.rangeEnd?.replace('T',' ') || '选择日期和时间'}}</span>
-          </span>
-        </label>
-      </div><p v-if="form.ageDivide==='birthday'" class="zp-note">普通月出生按普通月过生日。闰月出生遇同名闰月时按闰月，否则按普通月。生日次日加岁，每年一次。</p>
-      <p class="zp-note">单次太阳时排盘若只填到分钟，遇到跨时辰或跨日会列出候选。已知整分可填 0 秒。时间范围最多24小时，按分钟检查时辰、日期及夏令时分歧。安星算法与四化表分别选择；两套算法不代表已完成两位作者的全部论命体系。</p></details>
+      <ZiweiBirthFields v-model="form">
+      <p v-if="form.ageDivide==='birthday'" class="zp-note">普通月出生按普通月过生日。闰月出生遇同名闰月时按闰月，否则按普通月。生日次日加岁，每年一次。</p>
+      <p class="zp-note">单次太阳时排盘若只填到分钟，遇到跨时辰或跨日会列出候选。已知整分可填 0 秒。时间范围最多24小时，按分钟检查时辰、日期及夏令时分歧。安星算法与四化表分别选择；两套算法不代表已完成两位作者的全部论命体系。</p></ZiweiBirthFields>
       <div class="zp-form-actions"><button class="zp-primary" type="submit" :disabled="building">{{building?'正在排盘…':'生成命盘'}}</button><button v-if="building" type="button" class="zp-text" @click="cancelBuild()">取消排盘</button><button type="button" class="zp-text" @click="demo">查看示例</button><button type="button" class="zp-text" @click="clear">清空资料</button><span>本页计算，不保存、不上传</span></div>
       <p v-if="building" class="zp-note" role="status">{{buildProgress||'正在准备排盘…'}}；完成后再选择或查看候选盘。</p>
       <p v-if="error" class="zp-error" role="alert">{{error}}</p><p v-if="notice" class="zp-note" role="status">{{notice}}</p>
@@ -579,67 +508,5 @@ demo();
   </section>
 </template>
 
-<style scoped>
-.zp .zp-tabs button{scroll-margin-top:100px}
-.zp{max-width:1260px;margin:auto;padding:95px 42px 90px;color:#d9cfe1;font-size:16px;line-height:1.9;scroll-margin-top:85px}.zp *{box-sizing:border-box}.zp button,.zp input,.zp select,.zp textarea{font:inherit}.zp button{cursor:pointer}.zp button:disabled{cursor:default;opacity:.4}.zp-heading{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:34px}.zp-eyebrow{font-size:13px;letter-spacing:.16em;color:#c3a3ce;margin:0 0 13px}.zp h2{font:400 clamp(28px,3vw,40px)/1.65 var(--serif);color:#f0e5e7;margin:0}.zp-heading>p{font-size:14px;color:#a99ab4;margin:0}.zp h3{font:400 25px/1.6 var(--serif);color:#e6d3e8;margin:0}.zp h4{font-size:16px;font-weight:500;color:#e0cce6;margin:0}.zp-form{padding:28px 30px;border:1px solid #c5a0d332;border-radius:12px;background:linear-gradient(130deg,#211828aa,#0f0d16)}.zp-form-head,.zp-subheading,.zp-period-header,.zp-result-head,.zp-chart-tools{display:flex;justify-content:space-between;align-items:center;gap:20px}.zp-form-head{margin-bottom:24px}.zp-form-head h3{font-size:22px}.zp-segment{display:flex;gap:4px;flex-wrap:wrap}.zp-segment button{background:transparent;border:1px solid transparent;color:#baa4c7;padding:6px 15px;min-height:42px;font-size:14px;border-radius:5px}.zp-segment button[aria-pressed=true]{background:#b49bc322;border-color:#bda5cd55;color:#f1d8e9}.zp-fields{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;margin-bottom:22px}.zp label{display:grid;gap:8px;font-size:14px;color:#c7b4d2;min-width:0}.zp input,.zp select,.zp textarea{width:100%;max-width:100%;min-width:0;color:#ede5f0;background:#0c0b12;border:1px solid #a88db23d;padding:10px 12px;border-radius:5px;min-height:46px;font-size:16px;color-scheme:dark}.zp input:focus,.zp select:focus,.zp textarea:focus{outline:2px solid #d1acd4;outline-offset:2px}.zp textarea{resize:vertical}.zp-subheading{align-items:baseline;margin:0 0 19px}.zp-subheading>span{font-size:13px;color:#ad9bb9}.zp-location{border-block:1px solid #ae8dbb25;padding:22px 0 0;margin:5px 0 10px}.zp-lunar{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px}.zp-check{display:flex!important;align-items:center;gap:5px!important;padding-top:28px;white-space:nowrap}.zp-check input{width:18px;min-height:18px;height:18px;padding:0}.zp-settings{margin-top:7px}.zp summary{cursor:pointer;color:#cdb2d8;min-height:44px;padding:9px 0;font-size:14px}.zp-settings summary span{font-size:13px;color:#a494b0;margin-left:13px}.zp-settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}.zp-note,.zp-privacy{font-size:13px;color:#a596b1;line-height:1.9}.zp-form-actions{display:flex;gap:24px;flex-wrap:wrap;align-items:center;border-top:1px solid #b196c124;margin-top:18px;padding-top:23px}.zp-form-actions>span{margin-left:auto;font-size:13px;color:#a997b6}.zp-primary{border:1px solid #d4b991;background:#dfc7a6;color:#251c2b;min-height:46px;border-radius:5px;padding:9px 25px;font-size:15px!important}.zp-primary:hover{background:#efdbbe}.zp-text{border:0;background:none;color:#cbb0d5;min-height:44px;padding:5px 0;font-size:14px!important}.zp-error{color:#f3bd9f;font-size:15px;overflow-wrap:anywhere}.zp-message,.zp-candidates{padding:24px;border-left:2px solid #d6b386;background:#251b2133;margin-top:24px}.zp-candidates label{max-width:850px}.zp-candidates p{color:#bba8c6}.zp-candidate-summary{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:13px;color:#ad98b9}.zp-result-head{margin:50px 0 26px;align-items:end}.zp-demo{font-size:13px;color:#d0ad79;letter-spacing:.06em}.zp-result-head h3{margin-top:8px;font-size:28px}.zp-result-head>div:last-child{display:grid;text-align:right;font-size:14px;color:#b29ac0}.zp-correction{border-block:1px solid #c0a0d130;padding:5px 0 12px;margin-bottom:30px}.zp-correction summary{display:flex;justify-content:space-between;font-size:15px}.zp-correction summary span{color:#debf8c}.zp-correction dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 35px;margin:20px 0}.zp-correction dl>div{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0}.zp-correction dt{color:#9c8aaa}.zp-correction dd{margin:0;color:#d6c3df;overflow-wrap:anywhere}.zp-correction .zp-adopted dd{color:#e7c69b}.zp-period-panel{padding:24px;background:#16111e;border:1px solid #c4a8cd26;border-radius:8px}.zp-period-header h3{font-size:21px}.zp-query{display:flex;align-items:center;gap:9px}.zp-query input{width:160px;font-size:14px}.zp-query>button{background:#2b2033;color:#dfc9e7;border:1px solid #b29ac139;border-radius:4px;font-size:20px;min-height:44px;min-width:38px}.zp-query label:not(.zp-sr){display:flex;align-items:center;gap:10px}.zp-query select{font-size:14px;width:95px}.zp-decades{display:flex;gap:0;overflow-x:auto;margin:24px -4px 19px;padding:0 4px 10px;scrollbar-color:#6e517c transparent;scrollbar-width:thin}.zp-decades button{flex:0 0 105px;text-align:left;padding:10px 12px;background:transparent;border:0;border-left:1px solid #b69bc533;color:#aa94b8;font-size:13px;min-height:65px}.zp-decades button strong,.zp-decades button span{display:block;font-weight:400;white-space:nowrap}.zp-decades button strong{font-size:15px;color:#cfb9dc}.zp-decades button[aria-pressed=true]{background:#bca1ca18;border-left:2px solid #dcb787}.zp-decades button[aria-pressed=true] strong{color:#e5c595}.zp-scope{display:flex;flex-wrap:wrap;gap:5px 13px}.zp-scope button{border:0;border-bottom:2px solid transparent;background:transparent;color:#ab96b9;min-height:44px;padding:7px 12px;font-size:15px}.zp-scope button[aria-pressed=true]{border-bottom-color:#d6b58a;color:#edcf9e}.zp-chart-tools{margin:28px 0 12px;flex-wrap:wrap}.zp-chart-tools>span{font-size:14px;color:#b9a4c5}.zp-flight-controls{margin:15px 0;min-width:0}.zp-flight-controls>button,.zp-flight-controls>div button{min-height:44px;font-size:14px;border:1px solid #a88db247;border-radius:4px;background:#211627;color:#d7bdde;padding:8px 13px}.zp-flight-controls>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.zp-flight-controls [aria-pressed=true]{background:#3a2b40;border-color:#c9abd3}.zp-flight-controls p,.zp-flight-text{font-size:13px;color:#b9a0c6;line-height:1.9;overflow-wrap:anywhere}.zp-flight-text{padding-left:20px;display:flex;gap:8px 25px;flex-wrap:wrap}.zp-board{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(185px,auto));background:#0d0b12;border:1px solid #aa85b847;gap:1px}.zp-palace{background:#17111e;border:0;box-shadow:inset 0 0 0 1px #ac89be21;padding:12px 14px 10px;display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0;position:relative;color:#d1bfdc;min-height:185px}.zp-palace:hover{background:#251a2e}.zp-palace.is-related{background:#281d303d;box-shadow:inset 0 0 0 1px #c3a1d35c}.zp-palace.is-selected{background:#3222387a;box-shadow:inset 0 0 0 2px #dfbf8e}.zp-palace.is-period:after{content:'';position:absolute;bottom:0;left:25%;right:25%;height:3px;background:#88b8c3}.zp-palace-top{display:flex;align-items:center;gap:7px;font-size:13px;color:#a08aaf}.zp-palace-top>span{margin-right:auto}.zp-palace-top i{font-style:normal;color:#d9b485}.zp-palace-top .zp-origin{font-size:12px;color:#a99bb8}.zp-major{display:flex;flex-wrap:wrap;gap:14px;min-height:52px;margin:2px 0}.zp-star{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:46px}.zp-star strong{font:500 17px/1.8 var(--serif);letter-spacing:.04em;color:#e8c38d;white-space:nowrap}.zp-star small{font-size:12px;color:#a999b0}.zp-star b,.zp-minor b{font-size:12px;line-height:1.5;padding:0 4px;border-radius:2px;font-weight:400;background:#6e4f5d42}.zp-star em,.zp-minor em{font-size:12px;font-style:normal;color:#8dc7cf;line-height:1.5}.mut-禄{color:#9bc4a0!important}.mut-权{color:#e5bb80!important}.mut-科{color:#9bbfdf!important}.mut-忌{color:#e19d9b!important}.zp-empty{font-size:13px;color:#91809e}.zp-minor{display:flex;flex-wrap:wrap;gap:3px 13px;font-size:13px;line-height:1.9;color:#b7a2c5}.zp-minor>span{white-space:nowrap}.zp-minor .soft{color:#a2c0bd}.zp-minor .tough{color:#c8989b}.zp-minor .lucun,.zp-minor .tianma{color:#c5b891}.zp-minor small{font-size:12px;color:#9c8aa8;margin-left:3px}.zp-adjectives{color:#9c89ad;font-size:12px;line-height:1.9;margin-top:3px}.zp-flow-stars{font-size:12px;color:#95c2cc}.zp-palace-bottom{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin-top:auto;padding-top:9px}.zp-palace-bottom>strong{font-size:15px;font-weight:500;color:#d6c0e0}.zp-palace-bottom>span{font-size:12px;color:#aa96b7}.zp-palace-bottom>small{margin-left:auto;font-size:12px;color:#9c87a9}.zp-center{grid-row:2/4;grid-column:2/4;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px 18px;background:radial-gradient(ellipse,#2d1e354f,#0d0b12 75%);min-width:0}.zp-center p{margin:0;font-size:14px;color:#b9a1c7;line-height:1.9}.zp-center-symbol{font-size:28px;color:#c9a779;line-height:1.2}.zp-center .zp-center-brand{font-size:14px;letter-spacing:.5em;color:#d4b488;margin-left:.5em}.zp-center h3{font:400 29px/1.5 var(--serif);letter-spacing:.15em;color:#e5cfdf}.zp-center .zp-fourpillars{font-size:15px;color:#d9bd9a;letter-spacing:.12em}.zp-center dl{font-size:13px;margin:5px 0}.zp-center dl>div{display:flex;justify-content:center;gap:8px;margin:4px 0}.zp-center dt{color:#947da4}.zp-center dd{margin:0 7px 0 0;color:#c5b0d1}.zp-center .zp-center-period{font-size:13px;color:#99bdc8}.zp-center-tip{font-size:12px;color:#947fa1;margin-top:6px}.zp-board-legend{display:flex;flex-wrap:wrap;gap:10px 24px;margin:15px 0 25px;font-size:13px;color:#ac96ba}.zp-board-legend>span{display:flex;align-items:center;gap:7px}.zp-board-legend i{width:9px;height:9px;display:block;border:1px solid}.legend-selected{border-color:#dfbf8e!important}.legend-related{border-color:#c3a1d3!important}.legend-period{background:#88b8c3;border-color:#88b8c3!important}.zp-board-legend p{width:100%;margin:0;font-size:13px}.zp-transforms{display:flex;align-items:center;gap:16px 27px;flex-wrap:wrap;background:#2017277a;padding:18px 22px;border-block:1px solid #b593c52a;font-size:14px}.zp-transforms>span{color:#b398c3}.zp-transforms p{margin:0;display:flex;align-items:center;gap:9px}.zp-transforms p>b{font-weight:400}.zp-transforms small{font-size:13px;color:#a58db3}.zp-application{padding:16px 20px;margin:20px 0;background:#261d2b;border-left:2px solid #c7a36c}.zp-application h4{margin:0;color:#ecd0a0}.zp-tabs{display:flex;flex-wrap:wrap;gap:0 30px;border-bottom:1px solid #a582b53d;margin-top:45px;overflow-x:auto}.zp-tabs button{min-height:50px;white-space:nowrap;border:0;border-bottom:2px solid transparent;background:transparent;padding:10px 0;color:#a991b8;font-size:16px}.zp-tabs button[aria-pressed=true]{border-bottom-color:#dfbd8e;color:#e5cbab}.zp-detail{padding:32px 0;max-width:100%;scroll-margin-top:100px}.zp-detail>header{margin-bottom:20px}.zp-detail>header h3{font-size:30px}.zp-detail p{font-size:15px;line-height:2.05;color:#baa8c6;max-width:1000px;overflow-wrap:anywhere}.zp-detail .zp-lead{font-size:17px;color:#dbc9e4}.zp-related{display:flex;flex-wrap:wrap;gap:10px 22px;margin:25px 0}.zp-related button{border:1px solid #ac8cbe35;background:#20172866;padding:10px 17px;color:#ccb7d7;font-size:14px;min-height:44px}.zp-related small{color:#a98fba;font-size:12px;margin-right:10px}.zp-star-readings{display:grid;grid-template-columns:1fr 1fr;gap:10px 35px;margin:24px 0}.zp-star-readings article{border-top:1px solid #b296c12a;padding:18px 0 5px}.zp-star-readings h4{font:400 23px var(--serif);color:#dfc18f}.zp-star-readings h4 small{font:13px sans-serif;margin-left:15px;color:#aa94b8}.zp-detail details{border-top:1px solid #a689b52b;padding-top:8px;margin-top:22px}.zp-detail summary{font-size:15px}.zp-detail a{color:#d3b3df;text-decoration:underline;text-underline-offset:3px}.zp-flights{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:26px 0}.zp-flights button{display:flex;align-items:center;gap:18px;padding:20px;background:#1a1321;border:1px solid #b798c536;color:#d5bedf;font-size:15px;text-align:left;min-width:0}.zp-flights b{font-weight:400;white-space:nowrap}.zp-flights span:not(.zp-flight-line),.zp-flights strong{display:flex;flex-direction:column;font-weight:400}.zp-flights small{color:#a78ab8;font-size:12px}.zp-flight-line{flex:1;min-width:10px;height:1px;background:#b89dc35c}.zp-topic-picker{display:flex;flex-wrap:wrap;gap:7px 20px;margin:24px 0}.zp-topic-picker button{color:#a68fb6;background:none;border:0;border-bottom:1px solid transparent;min-height:42px;padding:5px 0;font-size:14px}.zp-topic-picker button[aria-pressed=true]{color:#e3c294;border-bottom-color:#d9b586}.zp-question{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin:20px 0 30px}.zp-question>label:nth-child(n+3){grid-column:1/-1}.zp-topic-facts{display:flex;flex-wrap:wrap;gap:12px 30px;margin:27px 0}.zp-topic-facts button{display:grid;text-align:left;gap:5px;padding:14px 18px;background:#24182d66;border:1px solid #b091bf2b;min-width:135px;color:#cebadb;font-size:14px}.zp-topic-facts strong{font-size:18px;font-weight:400}.zp-topic-facts small{color:#a78db6;font-size:12px}.zp-layers{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;border-block:1px solid #b397c32b;margin:25px 0;padding:22px 0}.zp-layers h4{color:#ddbf95}.zp-layers p{font-size:14px;margin-bottom:0}.zp-diff{border-top:1px solid #b296c12a;margin-top:20px;padding-top:18px}.zp-diff p{display:flex;gap:20px}.zp-diff b{white-space:nowrap;font-weight:400;color:#d2b38a}.zp-config>div{display:grid;grid-template-columns:150px 1fr;font-size:14px;margin:12px 0}.zp-config dt{color:#a58cb4}.zp-config dd{margin:0;color:#d1bcdf}.zp-privacy{border-top:1px solid #ac89be29;margin-top:35px;padding-top:18px}.zp-idle{text-align:center;padding:70px 20px;color:#ab95b9}.zp-idle>span{font-size:35px;color:#c4a16e}.zp-idle h3{margin-top:20px}.zp-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.zp button:focus-visible{outline:2px solid #deb98b;outline-offset:3px}
-@media(max-width:900px){.zp{padding-inline:24px}.zp-form{padding:24px}.zp-fields{gap:14px}.zp-subheading{align-items:start;flex-direction:column;gap:5px}.zp-period-header{align-items:start;flex-direction:column;gap:15px}.zp-star-readings{gap:15px}.zp-flights{grid-template-columns:1fr}.zp-major{gap:8px}.zp-palace{padding:10px}.zp-lunar{grid-template-columns:1fr 1fr}.zp-check{padding-top:15px}}
-@media(max-width:600px){.zp{padding:65px 14px 60px}.zp-heading{display:block;padding-inline:6px}.zp-heading>p{margin-top:17px;font-size:14px}.zp h2{font-size:28px}.zp-form{padding:20px 15px}.zp-fields,.zp-settings-grid{grid-template-columns:1fr;gap:17px}.zp-form-head{gap:5px}.zp-form-head h3{font-size:21px}.zp-form-head .zp-segment button{padding-inline:10px}.zp-subheading span{font-size:13px}.zp-settings summary span{display:block;margin-left:0;font-size:13px}.zp-form-actions{gap:16px}.zp-form-actions>span{margin-left:0;flex-basis:100%}.zp-result-head{gap:12px;align-items:start}.zp-result-head h3{font-size:25px}.zp-result-head>div:last-child{font-size:12px;gap:4px}.zp-correction dl{grid-template-columns:1fr;gap:15px}.zp-correction dl>div{font-size:14px}.zp-period-panel{padding:18px 13px}.zp-query{gap:6px;width:100%;flex-wrap:wrap}.zp-query input{width:145px;flex:1}.zp-query>button{min-width:33px}.zp-query label:not(.zp-sr){margin-top:3px;width:100%}.zp-query select{width:100%;flex:1}.zp-scope{gap:2px}.zp-scope button{font-size:14px;padding-inline:9px}.zp-chart-tools{gap:7px}.zp-chart-tools>.zp-segment{width:100%;justify-content:end}.zp-chart-tools>.zp-segment button{font-size:13px;min-height:40px;padding-inline:12px}.zp-board{grid-template-rows:repeat(4,minmax(146px,auto))}.zp-palace{padding:7px 5px;gap:6px;min-height:146px}.zp-palace-top{font-size:12px;gap:3px;flex-wrap:wrap}.zp-palace-top .zp-origin{font-size:11px}.zp-major{gap:5px;min-height:45px;margin:0}.zp-star{max-width:29px}.zp-star strong{font-size:14px;writing-mode:vertical-rl;letter-spacing:.12em;line-height:1.7}.zp-star small{font-size:11px}.zp-star b{font-size:11px;padding:0 3px}.zp-minor{font-size:12px;gap:1px 5px;line-height:1.8}.zp-minor small{display:none}.zp-minor b{font-size:11px;padding:0 2px}.zp-palace-bottom{gap:2px;padding-top:3px}.zp-palace-bottom>strong{font-size:13px}.zp-palace-bottom>small{font-size:11px;flex-basis:100%;margin-left:0}.zp-palace-bottom>span{font-size:11px}.zp-empty{font-size:11px}.zp-center{padding:15px 7px;gap:9px}.zp-center h3{font-size:23px;letter-spacing:.08em}.zp-center p{font-size:12px;line-height:1.8}.zp-center .zp-center-brand{font-size:12px}.zp-center .zp-fourpillars{font-size:12px;letter-spacing:0;max-width:120px}.zp-center dl{font-size:11px}.zp-center dl>div{gap:4px;flex-wrap:wrap}.zp-center dd{margin-right:2px}.zp-center .zp-center-period{font-size:11px}.zp-center-tip{font-size:11px}.zp-center-symbol{font-size:23px}.zp-board-legend{gap:8px 16px;font-size:12px}.zp-board-legend p{font-size:12px}.zp-transforms{padding:15px;gap:10px 20px}.zp-transforms>span{flex-basis:100%}.zp-transforms p{font-size:13px}.zp-transforms small{font-size:12px}.zp-tabs{gap:0 15px;margin-top:28px}.zp-tabs button{font-size:14px}.zp-detail{padding:25px 4px}.zp-detail>header h3{font-size:26px}.zp-star-readings,.zp-layers,.zp-question{grid-template-columns:1fr}.zp-question>label:nth-child(n+3){grid-column:auto}.zp-layers{gap:20px}.zp-flights button{padding:17px 12px;gap:12px;font-size:14px}.zp-topic-facts{gap:10px}.zp-topic-facts button{flex:1;min-width:120px}.zp-candidates{padding:20px 16px}.zp-candidates h3{font-size:22px}.zp-candidates select{font-size:14px}.zp-diff p{display:block;font-size:14px}.zp-diff b{display:block}.zp-config>div{grid-template-columns:1fr;gap:3px}.zp-all{min-width:640px}.zp-board-wrap:has(.zp-all){overflow-x:auto;padding-bottom:10px}.zp-all .zp-palace{padding:10px}.zp-all .zp-star strong{writing-mode:horizontal-tb;font-size:16px}.zp-all .zp-star{max-width:40px}.zp-all .zp-center{padding-inline:15px}.zp-adjectives{font-size:12px}.zp-detail .zp-note{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.zp *{scroll-behavior:auto}}
-.zp-query{min-width:0;flex-wrap:wrap}.zp-query input{min-width:0}.zp-query>button{flex:0 0 auto}.zp-query-step select{max-width:100%}
-.zp-cycle-entry.is-located{border-left:2px solid #dfbd8b;padding-left:12px;color:#dfcae7}.zp-cycle-entry:focus-visible{outline:2px solid #dfbd8b;outline-offset:3px}
-.zp-palace,.zp-cycle-entry{scroll-margin-block:90px}
-.zp-period-return{min-height:44px;max-width:100%;padding:8px 15px;margin:14px 0 0;border:1px solid #ae8fbe49;border-radius:4px;color:#dfc6e7;background:#2c2034;font-size:14px!important}.zp-period-return:focus-visible{outline:2px solid #dfbd8b;outline-offset:3px}
-.zp-star-readings article[data-reading-star]{scroll-margin-top:90px}.zp-star-readings .zp-origin-star{border:1px solid #c6a46d80;padding:16px;border-radius:5px;background:#30233733}.zp-star-readings article[data-reading-star]:focus{outline:2px solid #dfbd8b;outline-offset:3px}.zp-origin-marker{display:block;font-size:12px;color:#dfc18e;line-height:1.9;margin-bottom:10px}
-</style>
-<style scoped>
-.zp-reading-target{scroll-margin-top:90px}.zp-reading-target:focus-visible{outline:2px solid #dfbd8b;outline-offset:5px}
-.zp-star-readings article[data-reading-star]{scroll-margin-top:90px}.zp-star-readings .zp-origin-star{border:1px solid #c6a46d80;padding:16px;border-radius:5px;background:#30233733}.zp-star-readings article[data-reading-star]:focus{outline:2px solid #dfbd8b;outline-offset:3px}.zp-origin-marker{display:block;font-size:12px;color:#dfc18e;line-height:1.9;margin-bottom:10px}
-</style>
-
-
-
-
-
-
-<style scoped>
-.zp-adjective-list{list-style:none;padding:0;margin:12px 0}.zp-adjective-list li{padding:10px 0;border-top:1px solid #ad8bbd25;font-size:13px;line-height:2;color:#bca5c9;overflow-wrap:anywhere;scroll-margin-top:90px}.zp .zp-lookup-star{border:1px solid #c6a46d80;padding:14px;border-radius:5px;background:#30233733}.zp-lookup-star:focus{outline:2px solid #dfbd8b;outline-offset:3px}.zp-adjective-list button,.zp-cycle-entry button{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere}.zp-star-readings .zp-lookup-star button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-</style>
-
-<style scoped>
-.zp-palace-slot{min-width:0;position:relative;display:flex}.zp-palace-slot>.zp-palace{width:100%;height:100%}.zp-palace-slot.has-reader>.zp-palace{padding-bottom:60px}.zp-palace-read{position:absolute;inset-inline-end:7px;bottom:7px;min-height:44px;min-width:44px;max-width:calc(100% - 14px);padding:4px 10px;border:1px solid #d0af7e80;border-radius:4px;background:#302137;color:#e3c38f;font:inherit;font-size:13px;line-height:1.7;z-index:1}.zp-palace-read:focus-visible{outline:2px solid #dfbd8b;outline-offset:2px}@media(max-width:650px){.zp-palace-read{font-size:12px;padding:4px 7px}}
-</style>
-<style scoped>
-.zp-birth-fields{align-items:start;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr)}
-.zp-birth-fields :is(input[type=date],input[type=time],input[type=number],select),.zp-location-selects :is(input,select){
- min-height:52px;padding:10px 12px;border-radius:9px;border:1px solid #b698c260;background:#120e19;color:#eee0ef;color-scheme:dark
-}
-.zp-birth-fields :is(input[type=date],input[type=time]):focus,.zp-location-selects :is(input,select):focus{
- outline:2px solid #e4ba806e;outline-offset:2px;border-color:#dcb27e
-}
-.zp-gender,.zp-location-choice{min-width:0;margin:0;padding:0;border:0}.zp-gender legend,.zp-location-choice legend{padding:0;margin-bottom:8px;font-size:14px;color:#c7b4d2}
-.zp-gender{display:grid;grid-template-columns:1fr 1fr;gap:5px}.zp-gender label{position:relative;display:block}
-.zp-gender input{position:absolute;width:1px;height:1px;opacity:0;padding:0;margin:0}
-.zp-gender span{display:grid;place-items:center;min-height:52px;background:#17121e;border:1px solid #b698c260;border-radius:9px;color:#dbcadd;cursor:pointer}
-.zp-gender input:checked+span{color:#fae4bd;background:#3d2b32;border-color:#dfb47e}
-.zp-gender input:focus-visible+span{outline:2px solid #edc894;outline-offset:2px}
-.zp-location-choice{margin:0 0 21px}.zp-location-selects{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;border-radius:13px;background:#b494c80c;border:1px solid #b494c834}
-.zp-location-choice>.zp-note{margin:6px 2px 0}
-.zp-board-label{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:22px 0 10px;font-size:13px;color:#d4bddb}
-.zp-board-label span:first-child{color:#ebc890}.zp-board-label span:last-child{margin-left:auto;color:#bea7c7}
-.zp-board{scroll-margin-top:75px;border-radius:10px}
-.zp-center>:is(h3,p,dl,span){z-index:3;position:relative}.zp-center>p,.zp-center>dl{background:#130e19d9;border-radius:4px;padding-inline:6px}
-.zp-palace-slot.has-reader>.zp-palace-read{z-index:3}.zp-palace.is-related{box-shadow:inset 0 0 0 1px #d7b57670}.zp-palace.is-selected{box-shadow:inset 0 0 0 2px #e1bd88}
-.zp-period-panel{margin:20px 0 14px;border-radius:14px;background:linear-gradient(137deg,#2b1d30,#14111c 70%);border-color:#b492ab59}
-.zp-period-panel h3{color:#ead1a5}.zp-rail-heading{margin:15px 0 4px;color:#e6c895;font-size:15px}.zp-rail-heading small{color:#c4accd;font-size:12px;margin-left:5px}
-.zp-decades,.zp-years{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#9c7597 transparent;margin:0 0 10px;padding:3px 2px 9px}
-.zp-decades button,.zp-years button{flex:0 0 auto;min-height:49px;border:1px solid #8a6d8a80;border-radius:8px;background:#211827;color:#ead7e8;padding:7px 12px}
-.zp-decades button[aria-pressed=true],.zp-years button[aria-pressed=true],.zp-scope button[aria-pressed=true]{color:#fae4bd;background:#463139;border-color:#dfb47e}
-.zp-years small{font-size:11px;color:#cbb0cb;margin-left:2px}.zp-scope{gap:7px}.zp-scope button{min-height:44px;border-radius:8px}
-.zp-chart-advanced{margin-block:24px;color:#d1b8d8}.zp-chart-advanced>summary,.zp-reading-sources>summary{min-height:44px;padding:9px 0;cursor:pointer}
-.zp-related-focus,.zp-reading-four{min-width:0;margin:16px 0;padding:14px 17px;border:1px solid #b491745b;border-radius:10px;background:#2c1d2f}
-.zp-related-focus h4,.zp-reading-four h4{color:#edce9c;font-size:17px;margin:0}.zp-related-focus p{margin:4px 0 10px}
-.zp-related-focus .zp-related{margin:8px 0 0}.zp-related-focus button{min-height:44px}
-.zp-reading-example{border-left:2px solid #ad8c67;padding-left:12px}.zp-detail .zp-reading-change{color:#e6cd9d}.zp-partial{margin:14px 0}
-@media(max-width:700px){.zp-birth-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.zp-birth-fields>.zp-lunar,.zp-gender{grid-column:1/-1}.zp-related-focus,.zp-reading-four{padding:12px}.zp-query label,.zp-query input{max-width:100%}.zp-birth-fields :is(input[type=date],input[type=time]){min-width:0;font-size:14px;padding-inline:7px}}
-</style>
-<style scoped src="./ziweiMobile.css"></style>
+<style src="./ziweiChartShell.css"></style>
+<style src="./ziweiMobile.css"></style>

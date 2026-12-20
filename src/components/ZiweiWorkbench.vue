@@ -2,7 +2,7 @@
 import {onMounted} from 'vue';
 import InkText from './InkText.vue';
 import ZiweiOrbit from './ZiweiOrbit.vue';
-import ZiweiChart from './ZiweiProfessional.vue';
+import ZiweiChart from './ZiweiReader.vue';
 import {scrollTo} from '../motion';
 const emit=defineEmits(['ready']);
 onMounted(()=>emit('ready'));

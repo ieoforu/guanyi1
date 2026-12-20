@@ -991,7 +991,7 @@ async function importNotes(e) {
 
       <footer v-if="view !== 'home'" class="site-footer">
         <span class="footer-brand">观易 <i>·</i> 以象观物，以易观心。</span
-        ><span class="origin-footer-links"><button @click="go('notebook')">我的研习</button><button @click="go('sources')">典籍与方法</button><span>古经为本 · 学习为用</span></span>
+        ><span class="origin-footer-links"><button @click="go('notebook')">我的研习</button><button v-if="view !== 'ziwei'" @click="go('sources')">典籍与方法</button><span>古经为本 · 学习为用</span></span>
       </footer>
     </main>
     <nav class="mobile-quick-nav" :style="{gridTemplateColumns:`repeat(${navigation.length},1fr)`}" aria-label="手机快捷导航">
