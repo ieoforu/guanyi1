@@ -358,7 +358,7 @@ async function importNotes(e) {
         </div>
       </header>
 
-      <OriginJourney v-if="view === 'home' && !selected" @explore="go('explore')" @library="go('library')" @hex="openHex" />
+      <OriginJourney v-if="view === 'home' && !selected" />
       <OriginExplore v-if="view === 'explore' && !selected" @home="go('home')" @library="go('library')" @qimen="go('qimen')" @ziwei="go('ziwei')" />
       <QimenIntro v-if="view === 'qimen' && !selected" @home="go('home')" @ready="onQimenReady" />
       <ZiweiPage v-if="view === 'ziwei' && !selected" name="紫微斗数" @ready="onQimenReady" />

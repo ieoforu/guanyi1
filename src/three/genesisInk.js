@@ -206,7 +206,7 @@ function scatter(c,motes,u){
   c.restore();
 }
 
-function outer(c,s,hexagrams,selected){
+function outer(c,s,hexagrams){
   const {count,t,sweep,fold}=s;
   const scale=1-fold*.52,angle=TAU*sweep;
   c.save();c.scale(scale,scale*(1-fold));
@@ -219,9 +219,9 @@ function outer(c,s,hexagrams,selected){
   const head=sweep*64,patrol=t>=59&&t<64;
   for(let j=0;j<count;j++){
     const lit=patrol?wrap((head-j)/64)*64:999;
-    const hot=lit<5||j===selected;
+    const hot=lit<5;
     c.save();c.rotate(j*TAU/64);c.translate(0,-440);
-    if(hot)aura(c,0,0,64,gold,j===selected?.72:.66*(1-lit/5));
+    if(hot)aura(c,0,0,64,gold,.66*(1-lit/5));
     c.globalAlpha*=ease(47+j/8.5,47.17+j/8.5,t);
     glyph(c,hexagrams[j].bits,hot?34:29,8.3,hot?4.8:4,hot?'#fff9d9':'#ecc17c');
     c.restore();
@@ -241,7 +241,7 @@ export function createInkScene(canvas,hexagrams,trigrams){
   const c=canvas.getContext('2d'),noise=turbulence(),rand=randomSource(861);
   const disc=medallion(noise),nature=createNature(noise),motes=disintegration(disc,trigrams);
   const dust=Array.from({length:1100},()=>[rand(),rand(),rand()]);
-  let width,height,scale,selected=-1,last;
+  let width,height,scale;
   function resize(){
     width=canvas.clientWidth;height=canvas.clientHeight;
     const dpr=Math.min(devicePixelRatio,2,1800/Math.max(1,width,height));
@@ -252,7 +252,6 @@ export function createInkScene(canvas,hexagrams,trigrams){
   function draw(s){
     const {t,sign,phase,arrived,disperse}=s;
     if(!scale)return;
-    last=s;
     c.clearRect(-width/scale,-height/scale,width*2/scale,height*2/scale);
     c.save();
     const show=ease(0,3.3,t)*(1-ease(65,68,t));
@@ -274,15 +273,8 @@ export function createInkScene(canvas,hexagrams,trigrams){
       if(sign>=0)manifest(c,s,trigrams,nature);
       if(disperse>0)scatter(c,motes,disperse);
     }
-    if(t>46.4&&t<66.25)outer(c,s,hexagrams,selected);
-  }
-  function pick(x,y){
-    if(!last||last.count===0||last.fold>0)return -1;
-    const box=canvas.getBoundingClientRect(),dx=x-box.left-width/2,dy=y-box.top-height/2;
-    if(Math.abs(Math.hypot(dx,dy)/scale-440)>42)return -1;
-    const index=Math.round(wrap(Math.atan2(dx,-dy)/TAU)*64)%64;
-    return index<last.count?index:-1;
+    if(t>46.4&&t<66.25)outer(c,s,hexagrams);
   }
   resize();
-  return {resize,draw,pick,select(i){selected=i;}};
+  return {resize,draw};
 }
