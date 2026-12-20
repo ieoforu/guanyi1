@@ -12,7 +12,7 @@ import {firstZiweiQueryDate} from '../ziweiPeriodBasis.js';
 const ZiweiPlainReading=defineAsyncComponent(()=>import('./ZiweiPlainReading.vue'));
 const form=ref(birthDefaults()),label=ref(''),remember=ref(true),history=ref([]),historyPanel=ref(null);
 const packet=shallowRef(null),slot=ref(''),isDemo=ref(true),error=ref(''),notice=ref(''),storageNote=ref('');
-const building=ref(false),board=ref(null),reader=ref(null),tab=ref('natal'),branch=ref(null);
+const building=ref(false),board=ref(null),reader=ref(null),tab=ref('palace'),branch=ref(null);
 const candidate=computed(()=>packet.value?.candidates.find(c=>c.id===slot.value));
 const chart=computed(()=>candidate.value?.chart);
 const selected=computed(()=>chart.value?.palaces.find(p=>p.branchIndex===branch.value));
@@ -35,7 +35,7 @@ let token=0;
 function cancel(){token++;building.value=false;}
 onBeforeUnmount(cancel);
 function reset(){
-  cancel();packet.value=null;slot.value='';branch.value=null;tab.value='natal';
+  cancel();packet.value=null;slot.value='';branch.value=null;tab.value='palace';
   notice.value='';error.value='';isDemo.value=false;
 }
 watch(form,reset,{deep:true,flush:'sync'});
@@ -62,7 +62,7 @@ function activate(id,save=false){
   slot.value=id;
   if(!candidate.value)return;
   date.value=today()<first.value?first.value:today();
-  tab.value='natal';
+  tab.value='palace';
   branch.value=chart.value.palaces.find(p=>p.name==='命宫').branchIndex;
   if(save&&remember.value&&!isDemo.value){
     try{
@@ -101,8 +101,8 @@ function openPalace(p){
   tab.value='palace';branch.value=p.branchIndex;reveal(reader);
 }
 function changeTab(key){
-  tab.value=key;
-  if(key==='natal')branch.value=chart.value.palaces.find(p=>p.name==='命宫').branchIndex;
+  if(key==='natal'||(key==='palace'&&tab.value!=='palace'))branch.value=chart.value.palaces.find(p=>p.name==='命宫').branchIndex;
+  tab.value=key;reveal(reader);
 }
 watch([active,scope],()=>{
   if(scope.value!=='origin')branch.value=chart.value?.palaces.find(p=>p.index===active.value?.index)?.branchIndex??null;
@@ -179,7 +179,7 @@ demo();
         </div>
       </div></div>
       <div ref="reader" class="zr-anchor">
-        <nav class="zr-tabs" aria-label="解盘"><button v-for="(text,key) in {natal:'本命',palace:'十二宫',decadal:'大限',yearly:'流年'}"
+        <nav class="zr-tabs" aria-label="解盘"><button v-for="(text,key) in {palace:'十二宫',natal:'本命格局',decadal:'大限',yearly:'流年'}"
           :key="key" type="button" :aria-pressed="tab===key" @click="changeTab(key)">{{text}}</button></nav>
         <ZiweiPlainReading :candidate="candidate" :tab="tab" :selected="selected" :query="query" :date="date" :first="first" :hour="hour"
           @select="openPalace" @date="date=$event" @board="reveal(board)" @tab="changeTab"/>

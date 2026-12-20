@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
 import {ArrowUp,ChevronLeft,ChevronRight} from 'lucide-vue-next';
-import {natalReading,palaceReading,palaceTitle,decadeChoices,periodReading} from '../ziweiPlainReading.js';
+import {natalReading,palaceReading,palaceTitle,decadeChoices,periodReading,decadeTimeline} from '../ziweiPlainReading.js';
 import {resolveZiweiDecadeTarget} from '../ziweiDecadeYearNavigation.js';
 import {shiftZiweiQuery} from '../ziweiQueryNavigation.js';
 import {ZIWEI_PALACE_NAMES} from '../ziweiBase.js';
@@ -9,6 +9,11 @@ import {ZIWEI_PALACE_NAMES} from '../ziweiBase.js';
 const props=defineProps({candidate:Object,selected:Object,tab:String,query:Object,date:String,first:String,hour:Number});
 const emit=defineEmits(['select','board','date','tab']);
 const chart=computed(()=>props.candidate.chart);
+const inventory=computed(()=>ZIWEI_PALACE_NAMES.map(name=>{
+  const p=chart.value.palaces.find(item=>item.name===name);
+  const label=s=>s.name+(s.brightness?'（'+s.brightness+'）':'')+(s.mutagen?'化'+s.mutagen:'');
+  return {name,branch:p.branch,main:p.majorStars.map(label).join('、')||'无主星',other:p.supportStars.map(label).join('、')};
+}));
 const natal=computed(()=>natalReading(chart.value));
 const detail=computed(()=>props.selected&&palaceReading(chart.value,props.selected));
 const periods=computed(()=>periodReading(props.candidate,props.query.periods,props.tab));
@@ -16,7 +21,22 @@ const decades=computed(()=>decadeChoices(props.candidate));
 const year=computed(()=>props.tab==='yearly');
 const labels={禄:'可能的机会',权:'主动安排',科:'进展与认可',忌:'容易费心'};
 const issue=ref('');
-watch(()=>[props.candidate,props.tab,props.date],()=>{issue.value='';});
+const timeline=ref(null);
+const waiting=ref(false);
+let version=0;
+function expandYears(){
+  const current=version;
+  waiting.value=true;
+  setTimeout(()=>{
+    if(version!==current)return;
+    try{timeline.value=decadeTimeline(props.candidate,props.date,props.hour,props.query.periods);}
+    catch{timeline.value=[];}
+    finally{waiting.value=false;}
+  },40);
+}
+function visit(row){emit('date',row.date);emit('tab','yearly');}
+
+watch(()=>[props.candidate,props.tab,props.date],()=>{version++;timeline.value=null;waiting.value=false;issue.value='';});
 function read(name){emit('select',chart.value.palaces.find(p=>p.name===name));}
 function adjacent(n){read(ZIWEI_PALACE_NAMES[(ZIWEI_PALACE_NAMES.indexOf(props.selected.name)+n+12)%12]);}
 function choose(e){
@@ -56,12 +76,28 @@ function setDate(e){
       <article><h4>工作与收入</h4><p>{{natal.path}}</p></article>
       <article><h4>感情与日常</h4><p>{{natal.life}}</p></article>
     </div>
-    <h4 class="zr-sub">本命三方四正</h4>
+    <p>{{natal.body}}</p>
+    <h4 class="zr-sub">本命三方四正 · 命财官迁</h4>
     <p>{{natal.together}}</p>
     <button v-for="link in natal.links" :key="link.name" type="button" class="zr-link" @click="read(link.name)">
       <span><b>{{palaceTitle(link.name)}}</b><small>{{link.source}}</small></span>
       <span>{{link.line}}</span><ChevronRight :size="16"/>
     </button>
+    <article v-if="natal.resources||natal.friction">
+      <h4>哪些事有人帮，哪些事要多费力</h4>
+      <p v-if="natal.resources">{{natal.resources}}</p><p v-if="natal.friction">{{natal.friction}}</p>
+    </article>
+    <h4 class="zr-sub">先天组合</h4>
+    <p v-if="!natal.patterns.length">命宫这一组没有凑齐目前收录的具名组合。上面四宫各自的长处和限制仍然成立。</p>
+    <article v-for="item in natal.patterns" :key="item.title">
+      <h4>{{item.title}}</h4><small>{{item.facts}}</small><p>{{item.story}}</p>
+      <p v-if="item.limits.length">同一位置还见{{item.limits.join('、')}}，上面提到的阻力也会影响这组本事怎么发挥。</p>
+    </article>
+    <h4 class="zr-sub">生年四化</h4>
+    <div class="zr-pair">
+      <article v-for="s in natal.shifts" :key="s.kind"><h4>{{s.star}}化{{s.kind}} · {{palaceTitle(s.name)}}</h4><p>{{s.line}}</p></article>
+    </div>
+    <button type="button" class="zr-period-link" @click="emit('tab','decadal')">接着看十年大限 <ChevronRight :size="16"/></button>
   </template>
 
   <template v-else-if="tab==='palace'&&detail">
@@ -73,22 +109,38 @@ function setDate(e){
       <button type="button" aria-label="下一宫" @click="adjacent(1)"><ChevronRight :size="18"/></button>
     </div>
     <header><small>{{palaceTitle(selected.name)}} · {{selected.branch}}</small>
-      <h3>{{detail.headline}}</h3><p>{{detail.lead}}</p>
+      <h3>{{detail.headline}}</h3><p>{{detail.meaning}}</p><p>{{detail.lead}}</p>
     </header>
+    <details v-if="selected.name==='命宫'">
+      <summary>十二宫星曜总览</summary>
+      <button v-for="p in inventory" :key="p.name" type="button" class="zr-link" @click="read(p.name)">
+        <b>{{palaceTitle(p.name)}} · {{p.branch}}</b>
+        <span>{{p.main}}<small v-if="p.other">{{p.other}}</small></span><ChevronRight :size="16"/>
+      </button>
+    </details>
     <div class="zr-stars">
       <article v-for="star in detail.stars" :key="star.name">
-        <h4>{{star.name}}<i v-if="star.level">{{star.level}}</i><i v-if="star.mutagen">化{{star.mutagen}}</i><span>{{star.trait}}</span></h4>
+        <small>{{star.category}}</small><h4>{{star.name}}<i v-if="star.level">{{star.level}}</i><i v-if="star.mutagen">化{{star.mutagen}}</i><span>{{star.trait}}</span></h4>
         <p>{{star.everyday}}</p>
         <p v-if="star.light" class="zr-light">{{star.light}}</p>
         <p v-if="star.change">{{star.change}}</p>
         <p v-if="star.tip">{{star.tip}}</p>
       </article>
     </div>
-    <h4 class="zr-sub">一起看这三宫</h4>
+    <section v-if="detail.borrowed">
+      <h4 class="zr-sub">借看对宫主星</h4><p v-for="s in detail.reference" :key="s">{{s}}</p>
+    </section>
+    <h4 class="zr-sub">{{detail.borrowed?'本宫和对宫合看':'同宫合看'}}</h4>
+    <p v-for="line in detail.blend" :key="line">{{line}}</p>
+    <h4 class="zr-sub">{{palaceTitle(selected.name)}}的三方四正</h4>
+    <p>{{detail.axis}}</p>
+    <p v-for="item in detail.patterns" :key="item.title"><b>{{item.title}}</b> · {{item.facts}}。{{item.story}}</p>
     <button v-for="link in detail.related" :key="link.branch" type="button" class="zr-link" @click="read(link.name)">
       <span><b>{{palaceTitle(link.name)}}</b><small>{{link.role}}</small></span>
-      <span>{{link.line}}。</span><ChevronRight :size="16"/>
+      <span><small>{{link.source}}</small>{{link.line}}</span><ChevronRight :size="16"/>
     </button>
+    <button v-if="selected.name!=='父母'" type="button" class="zr-period-link" @click="adjacent(1)">继续看下一宫 <ChevronRight :size="16"/></button>
+    <button type="button" class="zr-period-link" @click="emit('tab','natal')">合看本命格局 <ChevronRight :size="16"/></button>
   </template>
 
   <template v-else-if="tab==='decadal'||year">
@@ -101,7 +153,7 @@ function setDate(e){
       <select aria-label="选择大限" :value="periods?.decade?.index??''" @change="choose">
         <option value="" disabled>选择十年</option>
         <option v-for="d in decades" :key="d.index" :value="d.index" :disabled="d.start>2099">
-          {{d.ages}} · {{d.theme}}
+          {{d.years}} · {{d.ages}} · {{palaceTitle(d.palace)}}
         </option>
       </select>
     </label>
@@ -111,18 +163,59 @@ function setDate(e){
         <small v-if="year">{{periods.name}}年 · 虚岁 {{periods.age}} 岁</small>
         <small v-else>{{periods.decade?.ages}} · 约 {{periods.decade?.years}} 年</small>
         <h3>{{periods.headline}}</h3>
-        <p v-if="year&&periods.decade">{{periods.decade.ages}}这十年的重心是{{periods.decade.theme}}。{{periods.decade.theme===periods.headline?'这一年可以把这件事再往前推一步。':'这一年尤其值得留意'+periods.headline+'。'}}</p>
-        <p>{{periods.example}}{{periods.tip}}</p>
         <small>{{year?'流年':'大限'}}命宫落在本命{{periods.source}}</small>
+        <p v-if="year&&periods.decade">约 {{periods.decade.years}} 年，大限命宫在本命{{palaceTitle(periods.decade.palace)}}，十年重心是{{periods.decade.theme}}。这一年尤其值得留意{{periods.headline}}。</p>
+        <p>{{periods.example}}{{periods.tip}}</p>
+        <p v-if="periods.pivot">{{periods.pivot}}</p>
+        <p v-if="periods.turning">{{periods.turning}}</p>
+        <p v-if="!year&&periods.early">这一天还不到虚岁十八，先讲成长和学习。逐年查看时按当年虚岁解读。</p>
       </header>
-      <h4 class="zr-sub">{{year?'这一年可能遇到的事':'这十年值得留意的变化'}}</h4>
+      <h4 class="zr-sub">{{year?'流年':'大限'}}三方四正</h4>
+      <p v-if="periods.axis">{{periods.axis}}</p>
       <div class="zr-pair">
-        <article v-for="event in periods.events" :key="event.kind">
-          <small>{{labels[event.kind]}} · {{event.field}}</small>
-          <h4>{{event.line}}</h4><p>{{event.tip}}。</p>
-          <small>{{event.star}}化{{event.kind}} · 本命{{palaceTitle(event.palace)}}</small>
+        <article v-for="row in periods.rows.slice(0,4)" :key="row.name">
+          <small>{{row.placement}}</small><h4>{{row.source}}</h4>
+          <small v-if="row.overlay">{{row.overlay}}</small><p>{{row.line}}</p>
+          <p v-if="row.pair">{{row.pair}}</p><p v-if="row.bridge">{{row.bridge}}</p>
         </article>
       </div>
+      <article v-for="item in periods.patterns" :key="item.id">
+        <h4>{{year?'流年':'大限'}} · {{item.title}}</h4>
+        <small>{{item.facts}}</small><p>{{item.story}}</p>
+        <p v-if="item.limits.length">这些位置还见{{item.limits.join('、')}}，也要把同宫的压力一起考虑。</p>
+      </article>
+      <details :key="tab+date">
+        <summary>感情、家庭等其余八宫</summary>
+        <article v-for="row in periods.rows.slice(4)" :key="row.name">
+          <small>{{row.placement}}</small><h4>{{row.source}}</h4><small v-if="row.overlay">{{row.overlay}}</small>
+          <p>{{row.line}}</p><p v-if="row.pair">{{row.pair}}</p><p v-if="row.bridge">{{row.bridge}}</p>
+        </article>
+      </details>
+      <h4 class="zr-sub">{{year?'流年':'大限'}}四化 · {{year?'这一年可能遇到的事':'这十年值得留意的变化'}}</h4>
+      <div class="zr-pair">
+        <article v-for="event in periods.events" :key="event.kind">
+          <small>{{event.placement}}</small>
+          <h4>{{event.star}}化{{event.kind}} · {{labels[event.kind]}}</h4>
+          <p>{{event.reason}}</p><p>{{event.scene}}</p><p>{{event.tip}}。</p>
+        </article>
+      </div>
+      <section v-if="periods.stories.length">
+        <h4 class="zr-sub">放到生活里会是什么样</h4>
+        <small>这些是传统象意的不同读法，不能据此确定事情会发生。</small>
+        <article v-for="story in periods.stories" :key="story.title">
+          <h4>{{story.title}}</h4><small>{{story.signals}}</small><p>{{story.story}}</p>
+        </article>
+      </section>
+      <section v-if="!year">
+        <h4 class="zr-sub">这一步大限，逐年看</h4>
+        <small>按所列日期查看，年初交界时可能仍在上一流年。</small>
+        <button v-if="!timeline" class="zr-period-link" type="button" :disabled="waiting" @click="expandYears">{{waiting?'正在核对流年…':'展开逐年解读'}} <ChevronRight :size="16"/></button>
+        <p v-else-if="!timeline.length">暂时无法核对这一限的完整年份，可以切到流年，按日期查看。</p>
+        <button v-for="row in timeline" :key="row.date" type="button" class="zr-link" @click="visit(row)">
+          <span><b>{{row.name}}年 · {{row.age}} 岁</b><small>{{row.date}}</small></span>
+          <span><b>{{row.headline}}</b><br>{{row.line}}。</span><ChevronRight :size="16"/>
+        </button>
+      </section>
       <button type="button" class="zr-period-link" @click="emit('tab',year?'decadal':'yearly')">{{year?'看这一年的大限':'看这十年里的流年'}} <ChevronRight :size="16"/></button>
     </template>
     <p v-else-if="!query.error">{{year?'当前日期没有可用的流年。':'当前日期还没有对应的大限，请从上方选择十年。'}}</p>
@@ -154,7 +247,11 @@ function setDate(e){
 .zr-step :is(select,input),.zr-decade select{background:#18121f;color:#f1d3a3;font-size:16px;border-radius:9px;color-scheme:dark;text-align:center}
 .zr-step select,.zr-decade select{appearance:none;padding-inline:29px;background-image:linear-gradient(45deg,transparent 50%,#e2be82 50%),linear-gradient(135deg,#e2be82 50%,transparent 50%);background-position:calc(100% - 17px) center,calc(100% - 12px) center;background-size:5px 5px;background-repeat:no-repeat}
 .zr-decade{margin:0 auto 18px;max-width:460px}
-.zr-decade select{margin-top:6px}
+.zr-decade select{margin-top:6px;width:100%;max-width:100%;text-overflow:ellipsis}
+.zr-reading summary{cursor:pointer;color:#e6c388;padding:16px 0}
+.zr-reading details{border-bottom:1px solid #c5a6d126}
+.zr-reading article p+p,.zr-reading header p+p{margin-top:12px}
+.zr-reading b{color:#e6c388;font-weight:500}
 @media(max-width:700px){
   .zr-reading header{padding:19px}
   .zr-pair,.zr-stars{grid-template-columns:minmax(0,1fr)}

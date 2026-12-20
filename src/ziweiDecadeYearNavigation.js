@@ -9,8 +9,8 @@ const frame=p=>p&&JSON.stringify([p.name,p.index,p.heavenlyStem,p.earthlyBranch,
 const lunarIdentity=d=>JSON.stringify([d?.lunarYear,d?.lunarMonth,d?.lunarDay,d?.isLeap]);
 const boundary='各入口只打开所列公历日，并沿用当前查询时辰；临界公历年可能只有部分日期属于本大限。按当前软件的虚岁与换日口径核对，不表示整年已核、传统作者规则相同或事件发生。';
 
-export function buildZiweiDecadeYearNavigation(candidate,date,timeIndex,periods){
- return decadeNavigation(candidate,date,timeIndex,periods);
+export function buildZiweiDecadeYearNavigation(candidate,date,timeIndex,periods,{includePeriods=false}={}){
+ return decadeNavigation(candidate,date,timeIndex,periods,{includePeriods});
 }
 
 // Explicitly selecting a natal decade must work even when the current query
@@ -22,7 +22,7 @@ export function resolveZiweiDecadeTarget(candidate,index,timeIndex=0){
  return r.status==='ready'?{status:'ready',entry:r.entries[0],decade:r.decade,boundary:r.boundary}:{status:'held',entry:null,reason:r.reason,boundary:r.boundary};
 }
 
-function decadeNavigation(candidate,date,timeIndex,periods,{targetIndex=null,firstOnly=false}={}){
+function decadeNavigation(candidate,date,timeIndex,periods,{targetIndex=null,firstOnly=false,includePeriods=false}={}){
  const held=reason=>({status:'held',reason,entries:[],boundary});
  try{
   const options=candidate?.options,config=options?.config;
@@ -61,7 +61,7 @@ function decadeNavigation(candidate,date,timeIndex,periods,{targetIndex=null,fir
     if(age<minAge||age>maxAge)continue;
     const actual=target===date?current:engine.periods(target,timeIndex);
     if(frame(actual.decadal)!==expectedFrame||actual.age.nominalAge!==age)return held('某个年份入口与实际大限定位不对应，先复核当前日期及口径。');
-    entries.push({year,date:target,effectiveDate:effective.toYmd(),age,index:actual.decadal.index,usedJuly:target===july});if(firstOnly)return ready();break;
+    entries.push({year,date:target,effectiveDate:effective.toYmd(),age,index:actual.decadal.index,usedJuly:target===july,...(includePeriods?{periods:actual}:{})});if(firstOnly)return ready();break;
    }
   }
   return entries.length?ready():held('当前范围内没有已核对的大限日期入口。');
