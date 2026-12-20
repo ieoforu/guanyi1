@@ -1,51 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {sampleJourney,chapters,cycleSeconds} from '../src/three/genesisTimeline.js';
-import {hexagramPose,journeyRadius,sparkState} from '../src/three/genesisMotion.js';
+import {sampleJourney,chapters,cycleSeconds,stations,verses} from '../src/three/genesisTimeline.js';
+import {trigrams,hexagrams} from '../src/engine.js';
 
-test('开场独立，第二屏每四十秒完成七段演化，章节按钮落在本段内',()=>{
-  assert.equal(cycleSeconds,40);
-  assert.deepEqual(chapters.map(c=>c.name),['灵光','两仪','太极','四象','八卦','六十四卦','万象']);
+test('八段演化共 68 秒，跳转停在对应画面，末尾回到开场',()=>{
+  assert.equal(cycleSeconds,68);
+  assert.deepEqual(chapters.map(c=>c.at),[0,4,10,15,47,55,59,64]);
   for(const [i,c] of chapters.entries()){
-    assert.deepEqual(sampleJourney(c.at),{index:i,progress:c.p});
+    assert.equal(sampleJourney(c.at).index,i);
     assert.equal(sampleJourney(c.seek).index,i);
     assert.deepEqual(sampleJourney(c.at+cycleSeconds*3),sampleJourney(c.at));
-    assert.equal(sampleJourney(c.at+.001).index,i);
   }
-  assert.equal(sampleJourney(39.999).index,6);
-  assert.deepEqual(sampleJourney(40),sampleJourney(0));
+  assert.equal(sampleJourney(67.999).index,7);
+  assert.deepEqual(sampleJourney(68),sampleJourney(0));
 });
 
-test('时间轴单调连续，收束前全部卦象缩回中心，首尾光点一致',()=>{
-  let last=0;
-  for(let i=0;i<4000;i++){
-    const {progress:p}=sampleJourney(i/100);
-    if(i)assert.ok(p>=last && p-last<.001);
-    assert.ok(journeyRadius(p)>2);
-    last=p;
+test('八卦每四秒出现一卦，依次归入先天方位',()=>{
+  assert.equal(trigrams.map(g=>g.name).join(''),'乾兑离震巽坎艮坤');
+  assert.equal(verses.length,8);
+  const wheel=[];
+  for(const [i,slot] of stations.entries()){
+    wheel[slot]=trigrams[i].name;
+    const start=15+4*i;
+    assert.equal(sampleJourney(start).sign,i);
+    assert.equal(sampleJourney(start).phase,0);
+    assert.equal(sampleJourney(chapters[3].seek+4*i).arrived,i);
+    assert.equal(sampleJourney(start+3.7).arrived,i+1);
   }
-  const end=sparkState(1), start=sparkState(sampleJourney(0).progress);
-  assert.ok(Math.abs(journeyRadius(1)-journeyRadius(sampleJourney(0).progress))<1e-10);
-  for(const key of Object.keys(start))assert.ok(Math.abs(end[key]-start[key])<1e-10);
-  for(let i=0;i<64;i++){
-    const {x,y,z,scale,depth}=hexagramPose(i,1,40);
-    assert.ok(Math.hypot(x,y,z,scale,depth)<1e-10);
-  }
+  assert.equal(wheel.join(''),'乾巽坎艮坤震离兑');
+  assert.equal(sampleJourney(47).sign,-1);
+  assert.equal(sampleJourney(47).arrived,8);
 });
 
-test('六十四卦在可选择时段完整排成不重叠的圆环，之后才散开',()=>{
-  for(const t of [29,30,32,32.99]){
-    const {index,progress}=sampleJourney(t);
-    assert.equal(index,5);
-    const points=new Set();
-    for(let i=0;i<64;i++){
-      const pose=hexagramPose(i,progress,t);
-      assert.ok(Math.abs(Math.hypot(pose.x,pose.y)-4.6)<1e-6);
-      assert.equal(pose.scale,1);
-      assert.equal(pose.fly,0);
-      points.add([pose.x.toFixed(3),pose.y.toFixed(3)].join());
-    }
-    assert.equal(points.size,64);
+test('外圈按周易卦序逐卦出现，内圈消散和巡盘时保持完整',()=>{
+  const seen=new Set();
+  for(let tick=4699;tick<=6400;tick++){
+    const s=sampleJourney(tick/100);
+    if(s.count)seen.add(hexagrams[s.count-1].number);
+    if(s.t>=54.8)assert.equal(s.count,64);
+    if(s.t<=55)assert.equal(s.disperse,0);
+    if(s.t>=59)assert.equal(s.disperse,1);
+    if(s.t<=59)assert.equal(s.sweep,0);
+    assert.equal(s.fold,0);
   }
-  assert.ok(hexagramPose(0,sampleJourney(35).progress,35).fly>0);
+  assert.deepEqual([...seen],Array.from({length:64},(_,i)=>i+1));
+  assert.equal(sampleJourney(61.5).sweep,.5);
+  assert.equal(sampleJourney(64).sweep,1);
+  assert.equal(sampleJourney(66.25).fold,1);
 });

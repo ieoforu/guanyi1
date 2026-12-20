@@ -1,25 +1,39 @@
-// Wall time drives the whole scene. The geometry uses the same progress
-// landmarks as the individual emergence and split functions in genesisMotion.
-export const cycleSeconds = 40;
-export const chapters = [
-  {name:'灵光', at:0,  p:.115, seek:2, title:'一阳复始。', line:'寂然之中，一点初生。'},
-  {name:'两仪', at:4,  p:.225, seek:7, title:'一阴，一阳。', line:'相逐而行，相生而动。'},
-  {name:'太极', at:11, p:.432, seek:13, title:'合而为一。', line:'阴阳相抱，是为太极。'},
-  {name:'四象', at:16, p:.520, seek:18, title:'两仪生四象。', line:'散而复聚，随心而游。'},
-  {name:'八卦', at:21, p:.658, seek:24, title:'四象生八卦。', line:'天地雷风，水火山泽。'},
-  {name:'六十四卦', at:26, p:.775, seek:30, title:'八卦相重。', line:'六十四种变化，由此展开。'},
-  {name:'万象', at:33, p:.890, seek:35, title:'万象归一。', line:'由近及远，复归于初。'},
+export const cycleSeconds=68;
+export const chapters=[
+  {at:0, seek:2.9, name:'一阳', title:'一阳复始', line:'寂然之中，一点初生。'},
+  {at:4, seek:7.2, name:'两仪', title:'太极生两仪', line:'一阴一阳，相逐而行。'},
+  {at:10, seek:13.5, name:'四象', title:'两仪生四象', line:'阴阳各分，四象始立。'},
+  {at:15, seek:16.9, name:'八卦', title:'四象生八卦', line:'天地定位，山泽通气。'},
+  {at:47, seek:54.8, name:'六十四卦', title:'八卦相重', line:'六十四卦，次第而生。'},
+  {at:55, seek:57.1, name:'消散', title:'散而为气', line:'内象渐隐，余光成环。'},
+  {at:59, seek:61.5, name:'巡盘', title:'周行不殆', line:'一线流光，遍照诸卦。'},
+  {at:64, seek:66.1, name:'归一', title:'万象归一', line:'往复循环，生生不息。'},
 ];
 
-// Leave the assembled ring on screen long enough to choose a hexagram.
-// The last three seconds gather the scattered strokes into the first spark.
-const keys = [...chapters, {at:29,p:.855}, {at:37,p:.965}, {at:cycleSeconds,p:1}]
-  .sort((a,b)=>a.at-b.at);
-
-export function sampleJourney(seconds) {
-  const t=seconds % cycleSeconds;
+// Early Heaven arrangement. Start at the zenith and count clockwise.
+// The order of manifestation is the order in the Book of Changes data.
+export const stations=[0,7,6,5,1,2,3,4];
+export const verses=[
+  '天行健，君子以自强不息。','丽泽，兑。君子以朋友讲习。',
+  '明两作，离。','洊雷，震。','随风，巽。','水洊至，习坎。',
+  '兼山，艮。','地势坤，君子以厚德载物。',
+];
+export const ease=(a,b,x)=>{
+  const u=Math.min(1,Math.max(0,(x-a)/(b-a)));
+  return u*u*(3-2*u);
+};
+export function sampleJourney(seconds){
+  const t=seconds%cycleSeconds;
   const index=chapters.findLastIndex(c=>c.at<=t);
-  const hi=keys.findIndex(c=>c.at>t);
-  const a=keys[hi-1], b=keys[hi];
-  return {index, progress:a.p+(b.p-a.p)*(t-a.at)/(b.at-a.at)};
+  const sign=index===3?Math.floor((t-15)/4):-1;
+  const phase=sign<0?0:t-15-sign*4;
+  return {
+    t,index,sign,phase,
+    arrived:t<15?0:t>=47?8:sign+(phase>=3.65?1:0),
+    // Finish the last glyph before the inner wheel starts to dissolve.
+    count:Math.min(64,Math.max(0,Math.floor((t-47)*8.5)+1)),
+    disperse:ease(55,58.9,t),
+    sweep:Math.max(0,Math.min(1,(t-59)/5)),
+    fold:ease(64,66.25,t),
+  };
 }

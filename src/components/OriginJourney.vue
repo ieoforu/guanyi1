@@ -1,16 +1,18 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue';
-import {ArrowDown, ArrowUpRight, ArrowUp, Pause, Play} from 'lucide-vue-next';
+import {ArrowDown, ArrowUpRight, ArrowUp, Pause, Play, SlidersHorizontal} from 'lucide-vue-next';
 import InkText from './InkText.vue';
-import {hexagrams} from '../engine';
-import {chapters, cycleSeconds, sampleJourney} from '../three/genesisTimeline.js';
+import {hexagrams,trigrams} from '../engine';
+import {chapters, cycleSeconds, sampleJourney,verses} from '../three/genesisTimeline.js';
 
 const emit=defineEmits(['explore','library','hex']);
-const opening=ref(null), stage=ref(null), canvas=ref(null), fallback=ref(null), track=ref(null);
+const opening=ref(null), stage=ref(null), canvas=ref(null), track=ref(null);
 const openingComplete=ref(false), paused=ref(false), activeHex=ref(0), index=ref(0);
 const chapter=computed(()=>chapters[index.value]);
-const flat=ref(false), flyingLabels=ref([]);
-const pointer={x:0,y:0};
+const sign=ref(-1), shown=ref(false);
+const trigram=computed(()=>trigrams[sign.value]);
+const controls=computed(()=>paused.value||shown.value);
+let hideTimer;
 let scene, observer, sizeObserver, media, frame=0, previous=null, seconds=0;
 let visible=false, dead=false;
 
@@ -51,20 +53,20 @@ function endSwipe(e) {
     if(!dead) scrollToPanel(dy>0?stage.value:opening.value);
   });
 }
-function render(delta=0) {
+function render() {
   const sample=sampleJourney(seconds);
   index.value=sample.index;
-  track.value.style.transform='scaleX('+(seconds%cycleSeconds)/cycleSeconds+')';
-  scene?.draw(sample.progress,seconds,pointer,delta);
-  if(sample.progress>.90 && sample.progress<.965) flyingLabels.value=scene?.labels()||[];
-  else if(flyingLabels.value.length) flyingLabels.value=[];
+  sign.value=sample.sign;
+  track.value.style.transform='scaleX('+sample.t/cycleSeconds+')';
+  scene?.draw(sample);
 }
 function tick(now) {
-  // Suspended tabs and offscreen panels never consume the next chapter.
   const delta=previous===null?0:now-previous;
-  previous=now;
-  seconds+=delta/1000;
-  render(delta);
+  if(previous===null||delta>=1000/60-1){
+    previous=now;
+    seconds=(seconds+delta/1000)%cycleSeconds;
+    render();
+  }
   frame=requestAnimationFrame(tick);
 }
 function syncPlayback() {
@@ -72,63 +74,58 @@ function syncPlayback() {
   previous=null;
   if(!dead && visible && scene && !paused.value && !document.hidden) frame=requestAnimationFrame(tick);
 }
+function reveal(){
+  clearTimeout(hideTimer);
+  shown.value=true;
+  hideTimer=setTimeout(()=>{shown.value=false;},3600);
+}
 function setPaused(value) {
   paused.value=value;
+  if(!value)scene?.select(-1);
+  reveal();
   syncPlayback();
 }
-function seek(i) {
-  seconds=chapters[i].seek;
+function seek(i,part=0) {
+  seconds=chapters[i].seek+(i===3?4*part:0);
   previous=null;
+  scene?.select(-1);
   render();
+  reveal();
 }
 function keyScene(e) {
   if(e.altKey || e.metaKey || e.ctrlKey || e.target.closest('select,button')) return;
-  if(e.key==='1') scrollToPanel(opening.value);
-  else if(/^[2-8]$/.test(e.key)) seek(Number(e.key)-2);
+  if(/^[1-8]$/.test(e.key)) seek(Number(e.key)-1);
   else if(e.key==='ArrowRight') seek((index.value+1)%chapters.length);
   else if(e.key==='ArrowLeft') seek((index.value+chapters.length-1)%chapters.length);
   else if(e.key===' ' || e.key==='Enter') setPaused(!paused.value);
+  else if(e.key==='Escape') shown.value=false;
   else return;
   e.preventDefault();
 }
-function move(e) {
-  if(paused.value || media.matches || e.pointerType==='touch') return;
-  const bounds=e.currentTarget.getBoundingClientRect();
-  pointer.x=(e.clientX-bounds.left)/bounds.width*2-1;
-  pointer.y=(e.clientY-bounds.top)/bounds.height*2-1;
-  if(index.value!==5) return;
-  const hit=scene?.pick(e.clientX,e.clientY)??-1;
-  if(hit>=0) {activeHex.value=hit;scene.select(hit);}
-}
 function selectHex() {
   setPaused(true);
+  if(seconds<54.8||seconds>=64)seconds=54.8;
   scene?.select(activeHex.value);
-  seek(5);
+  render();
 }
 function clickCanvas(e) {
   const hit=scene?.pick(e.clientX,e.clientY)??-1;
-  if(hit<0) return setPaused(!paused.value);
-  activeHex.value=hit;
-  selectHex();
+  if(hit>=0){
+    activeHex.value=hit;
+    selectHex();
+  }else if(paused.value||shown.value)setPaused(!paused.value);
+  else reveal();
 }
 function resize() {
   scene?.resize();
   render();
 }
 function motionChange() {
-  if(media.matches) setPaused(true);
-}
-async function useFallback() {
-  if(dead || flat.value) return;
-  flat.value=true;
-  scene?.dispose();
-  scene=null;
-  syncPlayback();
-  const {createInkScene}=await import('../three/genesisInk.js');
-  if(dead) return;
-  scene=createInkScene(fallback.value,hexagrams);
-  resize();
-  syncPlayback();
+  if(media.matches){
+    paused.value=true;
+    seek(4);
+    syncPlayback();
+  }
 }
 onMounted(async()=>{
   media=matchMedia('(prefers-reduced-motion: reduce)');
@@ -142,26 +139,20 @@ onMounted(async()=>{
   observer.observe(stage.value);
   sizeObserver=new ResizeObserver(resize);
   sizeObserver.observe(canvas.value.parentElement);
-  canvas.value.addEventListener('genesis-failure',useFallback);
-  try {
-    const {createGenesisScene}=await import('../three/genesisSceneV2');
-    if(dead) return;
-    scene=createGenesisScene(canvas.value,hexagrams,media.matches);
-    render();
-    syncPlayback();
-  } catch {
-    await useFallback();
-  }
+  const {createInkScene}=await import('../three/genesisInk.js');
+  if(dead)return;
+  scene=createInkScene(canvas.value,hexagrams,trigrams);
+  render();
+  syncPlayback();
 });
 onBeforeUnmount(()=>{
   dead=true;
   cancelAnimationFrame(frame);
+  clearTimeout(hideTimer);
   observer?.disconnect();
   sizeObserver?.disconnect();
   media?.removeEventListener('change',motionChange);
   document.removeEventListener('visibilitychange',syncPlayback);
-  canvas.value?.removeEventListener('genesis-failure',useFallback);
-  scene?.dispose();
 });
 </script>
 
@@ -177,35 +168,39 @@ onBeforeUnmount(()=>{
         </button>
       </div>
     </section>
-    <section ref="stage" class="journey-stage" tabindex="-1" aria-label="太极生万象" @keydown="keyScene">
-      <div class="journey-story">
+    <section ref="stage" class="journey-stage" tabindex="-1" aria-label="太极生万象" @keydown="keyScene" :class="{'has-controls':controls}">
+      <div class="journey-story" @click="clickCanvas">
         <div class="journey-heading">
           <Transition name="chapter">
-            <div :key="index">
-              <p class="origin-eyebrow">0{{index+1}}　/　{{chapter.name}}</p>
-              <h2>{{chapter.title}}</h2>
-              <p class="journey-line">{{chapter.line}}</p>
+            <div :key="index+'-'+sign">
+              <p class="origin-eyebrow">0{{index+1}}　/　{{trigram?'先天八卦':chapter.name}}</p>
+              <h2>{{trigram?trigram.name+'为'+trigram.image:chapter.title}}</h2>
+              <p class="journey-line">{{trigram?verses[sign]:chapter.line}}</p>
             </div>
           </Transition>
         </div>
-        <div class="journey-art" @pointermove="move" @click="clickCanvas">
-          <canvas ref="canvas" v-show="!flat" aria-hidden="true"></canvas>
-          <canvas ref="fallback" v-show="flat" aria-hidden="true"></canvas>
-          <span v-for="label in flyingLabels" :key="label.i" class="flying-gua-name"
-            :style="{left:label.x+'px',top:label.y+'px'}">{{ label.name }}</span>
+        <div class="journey-art">
+          <canvas ref="canvas" aria-hidden="true"></canvas>
         </div>
-        <div class="journey-actions">
-          <template v-if="index===5">
+        <div class="journey-actions" @click.stop @pointerdown="reveal">
+          <template v-if="index>=4&&index<=6">
             <select v-model.number="activeHex" aria-label="选择圆盘上的卦" @pointerdown="selectHex" @focus="selectHex" @change="selectHex">
               <option v-for="(h,i) in hexagrams" :key="h.number" :value="i">{{String(h.number).padStart(2,'0')}} · {{h.fullName}}</option>
             </select>
             <button class="origin-link" @click="emit('hex',hexagrams[activeHex])">读卦 <ArrowUpRight :size="16" /></button>
           </template>
-          <button v-else-if="index===6" class="origin-link" @click="emit('library')">走进六十四卦 <ArrowUpRight :size="16" /></button>
+          <div v-else-if="trigram" class="signs">
+            <button v-for="(item,i) in trigrams" :key="item.name" :aria-label="'跳到'+item.name+'为'+item.image"
+              :aria-current="i===sign?'step':undefined" @click="seek(3,i)">{{item.name}}</button>
+          </div>
+          <button v-else-if="index===7" class="origin-link" @click="emit('library')">走进六十四卦 <ArrowUpRight :size="16" /></button>
           <button v-else class="origin-link" @click="emit('explore')">探索经典与五行 <ArrowUpRight :size="16" /></button>
         </div>
       </div>
-      <div class="journey-player" role="group" aria-label="演化播放控制">
+      <button class="journey-reveal" v-if="!controls" @click="reveal" aria-label="显示播放控制">
+        <SlidersHorizontal :size="16"/><span>播放控制</span>
+      </button>
+      <div class="journey-player" role="group" aria-label="演化播放控制" @pointermove="reveal" @focusin="reveal">
         <button class="journey-toggle" @click="setPaused(!paused)" :aria-label="paused?'继续播放':'暂停播放'">
           <Play v-if="paused" :size="17" fill="currentColor" /><Pause v-else :size="16" fill="currentColor"/>
         </button>
