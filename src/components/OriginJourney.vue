@@ -1,14 +1,13 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue';
-import {ArrowDown} from 'lucide-vue-next';
+import CelestialOpening from './CelestialOpening.vue';
 import TaijiDial from './TaijiDial.vue';
-import InkText from './InkText.vue';
 import {hexagrams,trigrams} from '../engine';
 import {chapters, cycleSeconds, sampleJourney,verses} from '../three/genesisTimeline.js';
 
 const opening=ref(null), stage=ref(null), more=ref(null), canvas=ref(null);
 const dial=ref(null), paused=ref(false), turning=ref(false);
-const openingComplete=ref(false), index=ref(0);
+const index=ref(0);
 const chapter=computed(()=>chapters[index.value]);
 const sign=ref(-1);
 const trigram=computed(()=>trigrams[sign.value]);
@@ -158,14 +157,8 @@ onBeforeUnmount(()=>{
 <template>
   <div class="origin-page origin-v2 journey" data-page-shell @wheel="wheelPanel"
     @touchstart.passive="startSwipe" @touchend.passive="endSwipe">
-    <section class="journey-opening" ref="opening" tabindex="-1" aria-label="观天">
-      <div class="origin-copy origin-prologue">
-        <h1><InkText text="观天之道，\n执天之行，尽矣。" :speed="165" :delay="650" @complete="openingComplete=true" /></h1>
-        <p class="origin-sub">《阴符经》</p>
-        <button class="origin-explore" :class="{'is-awaiting':!openingComplete}" @click="scrollToPanel(stage)">
-          一阳复始 <span><ArrowDown :size="16" /></span>
-        </button>
-      </div>
+    <section class="journey-opening" ref="opening" tabindex="-1" aria-label="观易">
+      <CelestialOpening @enter="scrollToPanel(stage)" />
     </section>
     <section ref="stage" class="journey-stage" tabindex="-1" aria-label="太极生万象">
       <div class="journey-story">

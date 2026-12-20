@@ -13,11 +13,10 @@ body:has(.is-home){padding-bottom:0}
   scroll-snap-align:start;scroll-snap-stop:always;outline:none;
 }
 .journey-opening{
-  display:grid;place-items:center;text-align:center;padding:var(--nav) 12px var(--foot);
-  background:radial-gradient(ellipse at 50% 48%,#120f0b 0%,#070708 44%,#030405 75%);
+  padding:var(--nav) 0 var(--foot);
+  background:#060504;
 }
-.journey .journey-opening .origin-copy{position:static;padding:0;max-width:none}
-.journey-opening .origin-explore{min-height:44px}
+@media(min-width:761px){.journey-opening{padding:68px 0 0}}
 .journey-stage{
   padding:var(--nav) 4vw calc(var(--foot) + 82px);
   background:radial-gradient(ellipse at 66% 48%,#181108 0,#0c0907 36%,#040405 75%);
@@ -46,7 +45,6 @@ body:has(.is-home){padding-bottom:0}
 .journey button:focus-visible{outline:2px solid #dfc08a;outline-offset:0}
 @media(max-width:760px){
   .journey{--nav:64px;--foot:calc(78px + env(safe-area-inset-bottom))}
-  .journey .journey-opening h1{font-size:clamp(24px,7vw,34px);letter-spacing:.08em}
   .journey-stage{padding-inline:14px;background:radial-gradient(ellipse at center,#181108,#0c0907 46%,#040405 80%)}
 }
 @media(max-width:760px) and (orientation:portrait){
@@ -60,8 +58,6 @@ body:has(.is-home){padding-bottom:0}
 @media(orientation:landscape) and (max-height:550px){
   .journey{--nav:64px;--foot:8px}
   .journey-stage{padding-bottom:var(--foot)}
-  .journey .journey-opening h1{font-size:clamp(20px,6dvh,29px);line-height:1.5}
-  .journey .origin-prologue .origin-sub,.journey .origin-prologue .origin-explore{margin-top:8px}
   .journey-heading{min-height:90px}
   .journey-heading h2{font-size:clamp(21px,3.5vw,31px);margin:5px 0}
   .journey-line{font-size:13px}

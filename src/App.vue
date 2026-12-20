@@ -26,7 +26,6 @@ import OriginJourney from "./components/OriginJourney.vue";
 import HomeSections from "./components/HomeSections.vue";
 import QimenRouteState from "./components/QimenRouteState.vue";
 import { mergeStudyBackup } from "./studyBackup.js";
-import { QIMEN_CAST_ENABLED } from "./availability.js";
 const ZiweiPage = defineAsyncComponent({
   loader: () => import("./components/ZiweiWorkbench.vue"),
   loadingComponent: QimenRouteState,
@@ -313,9 +312,7 @@ async function importNotes(e) {
           >
         </nav>
         <div class="nav-right">
-          <button class="nav-cast" @click="go('qimen')">
-            {{ QIMEN_CAST_ENABLED ? '奇门起局' : '奇门研习' }} <ArrowUpRight :size="13" /></button
-          ><button
+          <button
             class="icon-button nav-menu-button"
             :aria-label="mobileMenu ? '关闭菜单' : '打开菜单'"
             :aria-expanded="mobileMenu"
