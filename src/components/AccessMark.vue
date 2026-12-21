@@ -15,9 +15,11 @@ function cancel() {
 function down(e) {
   if (!e.isPrimary || e.button !== 0) return;
   skip = false;
-  point = { x: e.clientX, y: e.clientY };
+  cancel();
+  point = { x: e.clientX, y: e.clientY, tolerance: e.pointerType === 'touch' ? 24 : 12 };
   pressed.value = true;
-  e.currentTarget.setPointerCapture(e.pointerId);
+  // Touch already uses implicit capture. Explicit capture can fail in mobile WebViews.
+  if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture?.(e.pointerId);
   timer = setTimeout(() => {
     cancel();
     skip = true;
@@ -25,7 +27,7 @@ function down(e) {
   }, 2000);
 }
 function move(e) {
-  if (point && Math.hypot(e.clientX - point.x, e.clientY - point.y) > 12) {
+  if (point && Math.hypot(e.clientX - point.x, e.clientY - point.y) > point.tolerance) {
     skip = true;
     cancel();
   }
@@ -46,7 +48,6 @@ function clearOtherTab(e) {
 }
 onMounted(() => {
   window.addEventListener('storage', clearOtherTab);
-  restoreSession();
   window.addEventListener('blur', cancel);
 });
 onBeforeUnmount(() => {
@@ -76,7 +77,8 @@ onBeforeUnmount(() => {
 </template>
 <style scoped>
 .wordmark {
-  touch-action: manipulation;
+  min-height: 44px;
+  touch-action: pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;

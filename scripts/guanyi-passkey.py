@@ -27,11 +27,15 @@ def visitor(width):
 def click(p,name):
     p.get_by_role('button',name=name,exact=True).click()
 
-def unlock(p,code=None):
-    if code:
+def unlock(p,code=None,direct=False):
+    if direct:
+        p.goto(origin+'/#/desk')
+    elif code:
         box=p.locator('.wordmark').bounding_box()
         sessions[-1].send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':box['x']+11,'y':box['y']+12}]})
-        p.wait_for_timeout(2120)
+        p.wait_for_timeout(200)
+        sessions[-1].send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':box['x']+25,'y':box['y']+12}]})
+        p.wait_for_timeout(1920)
         sessions[-1].send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     else:
         p.locator('.wordmark').click(delay=2100)
@@ -56,10 +60,13 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),headless=True,args=['--disable-webgl'])
     owner=visitor(390)
     assert status(owner,'me')==401
-    unlock(owner,input().strip())
+    unlock(owner,input().strip(),direct=True)
     click(owner,'退出登录')
     assert status(owner,'me')==401
     unlock(owner)
+    owner.goto(origin+'/?entry=returning#/desk')
+    owner.locator('dialog h2').filter(has_text='私人工作台').wait_for()
+    assert owner.url.endswith('#/ziwei')
     click(owner,'成员管理')
     owner.get_by_placeholder('称呼，仅用于识别成员').fill('测试成员')
     click(owner,'生成一次性邀请码')

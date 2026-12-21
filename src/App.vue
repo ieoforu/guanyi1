@@ -42,7 +42,7 @@ const QimenIntro = defineAsyncComponent({
 });
 import NavSigil from "./components/NavSigil.vue";
 import AccessMark from "./components/AccessMark.vue";
-import {account,openPanel,panel} from "./privateAccess.js";
+import {account,openPanel,panel,restoreSession} from "./privateAccess.js";
 const PrivateDesk=defineAsyncComponent(()=>import("./components/PrivateDesk.vue"));
 import {
   animatePage,
@@ -129,7 +129,19 @@ function transitionView(update) {
   transition.ready.catch(()=>{});
   return transition.updateCallbackDone;
 }
+const sessionReady = restoreSession();
 function syncRoute() {
+  if (location.hash === "#/desk") {
+    selected.value = null;
+    mobileMenu.value = false;
+    view.value = "ziwei";
+    sessionReady.then(() => {
+      if (location.hash !== "#/desk") return;
+      history.replaceState(history.state, "", "#/ziwei");
+      openPanel();
+    });
+    return;
+  }
   const parts = location.hash.replace("#/", "").split("/");
   if (parts[0] === "hex") {
     const h = hexagrams.find((h) => h.number === Number(parts[1]));
