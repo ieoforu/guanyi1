@@ -217,7 +217,7 @@ func (a *app) analyze(c *gin.Context) {
 			fail(c, 400, "缺少命盘")
 			return
 		}
-		tag = hash(guide + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
+		tag = hash(readingGuide(req.Facts, false) + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
 		var id string
 		e = a.db.QueryRow("SELECT id FROM readings WHERE uid=? AND cache=?", uid, tag).Scan(&id)
 		if e == nil {
@@ -236,7 +236,7 @@ func (a *app) analyze(c *gin.Context) {
 		return
 	}
 	r.Conversation = append(r.Conversation, message{"user", req.Question})
-	messages := append([]message{{"system", guide}}, r.Conversation...)
+	messages := append([]message{{"system", readingGuide(r.Facts, req.ID != "")}}, r.Conversation...)
 	messages[1].Content = "命盘资料\n" + r.Facts + "\n提问\n" + messages[1].Content
 	payload, _ := json.Marshal(gin.H{"model": p.model, "messages": messages, "max_tokens": maxOutput, "stream": true, "stream_options": gin.H{"include_usage": true}, "thinking": gin.H{"type": "disabled"}})
 	if len(payload) > 56000 {

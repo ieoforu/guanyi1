@@ -12,7 +12,7 @@ const costs={
   擎羊:'直接推进引起的摩擦',陀罗:'等待与拖延',火星:'仓促决定的代价',铃星:'积压后突然中断',
   地空:'计划与落地之间的差距',地劫:'超出预算的损耗',
 };
-const label=s=>s.name+(s.brightness?'·'+s.brightness:'')+(s.mutagen?'化'+s.mutagen:'');
+const label=s=>s.name+(s.brightness?'（'+s.brightness+'）':'')+(s.mutagen?'化'+s.mutagen:'');
 const formations=[
   ['sanqi','禄权科会照',['化禄','化权','化科'],'four','资源、授权、认可分开查，三者能否落在同一件事上？','有曝光却没有授权，不能据此推断升迁。'],
   ['luma','禄存天马同宫',['禄存','天马'],'same','把跨地、换岗或渠道变动的收益与成本对照。','扣除转移成本后没有净增加，就不能说变动带来收益。'],

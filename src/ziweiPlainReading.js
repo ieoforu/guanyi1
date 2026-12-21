@@ -188,8 +188,7 @@ function link(chart,p){
   return {name:p.name,branch:p.branchIndex,source,line:f.lines.join('。')+'。'+extras.join('')};
 }
 
-function patternsAt(chart,p){
-  const frame=readPatternFrame(chart,p.branchIndex);
+function describePatterns(frame){
   return (frame.matches||[]).map(m=>{
     const limits=m.limits.map(x=>x.split('，')[0]);
     const caution=m.limits.map(x=>x.replace('，查','，要考虑')).join('。');
@@ -201,14 +200,14 @@ function patternsAt(chart,p){
 
 // Use the same geometry for all frames. Project the current four changes
 // onto a copy so natal mutations never count as decade or year changes.
-function periodPatterns(chart,p,layer,events){
+function periodPatternFrame(chart,p,layer,events){
   const changes=new Map(events.map(e=>[e.star,e.kind]));
   const project=s=>({...s,mutagen:changes.get(s.name)||''});
   const palaces=chart.palaces.map(room=>({
     ...room,name:layer.label+palaceTitle(layer.palaceNames[room.index]),
     majorStars:room.majorStars.map(project),supportStars:room.supportStars.map(project),
   }));
-  return patternsAt({palaces},p);
+  return readPatternFrame({palaces},p.branchIndex);
 }
 
 export function palaceReading(chart,p){
@@ -218,7 +217,7 @@ export function palaceReading(chart,p){
     p.majorStars.map(note).join('、')+(f.stars.length===2?'同坐':'坐')+palaceTitle(p.name)+'。')+(p.isBody?'身宫也在这里，这个领域尤其能看出你把精力花在哪里。':'');
   const [meaning]=domains[p.name];
   const reference=f.borrowed?f.stars.map((s,i)=>note(s)+'在对宫。用它来理解'+palaceTitle(p.name)+'，'+f.lines[i]+'。'):[];
-  const patterns=patternsAt(chart,p);
+  const patterns=describePatterns(readPatternFrame(chart,p.branchIndex));
   return {...f,stars,lead,meaning,reference,axis:axes[p.name]+trineConditions(chart,p),blend:blend(p,f.stars,f.borrowed),patterns,related:[4,8,6].map(offset=>{
     const side=chart.palaces.find(q=>q.branchIndex===(p.branchIndex+offset)%12);
     return {...link(chart,side),role:offset===6?'对宫':'三合'};
@@ -288,13 +287,14 @@ export function periodReading(candidate,periods,scope,work='general'){
     p.supportStars.map(s=>'本命'+palaceTitle(p.name)+'有'+s.name+'，'+supportScenes[s.name][p.name]+'。').join('');
   const turning=scope==='decadal'&&!early?turningPoints[p.name]:'';
   const emphasis=events.find(e=>e.palace===p.name);
-  const patterns=periodPatterns(chart,p,layer,events);
+  const patternFrame=periodPatternFrame(chart,p,layer,events);
+  const patterns=describePatterns(patternFrame);
   const stories=periodStories(candidate,periods,scope,layer,events,context,early,work);
   const [main,next]=stories.stories;
   const summary=main?{title:main.title,line:main.summary,second:next?next.title+' · '+next.summary:'',topics:[main.topic,...(next?[next.topic]:[])]}:
     {title:theme[0],line:example,second:'',topics:[]};
   const axis=early?'':axes[p.name];
-  return {...stories,patterns,summary,decade,early,pivot,turning,axis,headline:theme[0],source:palaceTitle(p.name)+' · '+(f.borrowed?f.source:p.majorStars.map(describeMain).join('、')),
+  return {...stories,patterns,patternFrame,summary,decade,early,pivot,turning,axis,headline:theme[0],source:palaceTitle(p.name)+' · '+(f.borrowed?f.source:p.majorStars.map(describeMain).join('、')),
     example,tip:emphasis||(!early&&scope==='decadal')?'':theme[5]+'。',
     name:periods[scope].heavenlyStem+periods[scope].earthlyBranch,age};
 }

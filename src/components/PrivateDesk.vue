@@ -166,7 +166,7 @@ async function ask() {
     mode.value === 'ask'
       ? {
           ...props.chart,
-          question: q || '请结合' + props.chart.title + '全面解读，说明主要优势、制约和实际生活情景。',
+          question: q || '请按所选范围解读，说明主要依据、制约条件和实际生活情景。',
         }
       : { id: current.value.id, question: q };
   stream.value = '';
@@ -365,7 +365,7 @@ onMounted(() => {
                 rows="3"
                 :required="mode === 'read'"
                 maxlength="500"
-                :placeholder="mode === 'ask' ? '想了解什么？留空将全面解读。' : '继续追问这份命盘…'"
+                :placeholder="mode === 'ask' ? '想了解什么？留空将按所选范围解读。' : '继续追问这份命盘…'"
               ></textarea>
               <p>
                 <small

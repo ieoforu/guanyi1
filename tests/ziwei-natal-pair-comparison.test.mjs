@@ -16,7 +16,7 @@ test('可选非首位的任意两候选，交换左右保留相同事实和状�
 });
 test('回拨两记录可有相同本命项目，绝对时刻及UTC偏移不被合并成一份出生记录',()=>{
  const p=packet({date:'1991-09-15',time:'01:30',recordBasis:'legal-clock',calculationBasis:'local-clock'}),r=pair(p);assert.equal(p.candidates.length,2);assert.equal(r.status,'ready');assert.ok(r.rows.every(r=>r.status==='same'));assert.ok(r.summary.every(r=>r.status==='same'));assert.notEqual(r.sides[0].context.offset,r.sides[1].context.offset);assert.notEqual(p.candidates[0].time.instant,p.candidates[1].time.instant);
- const labels=p.candidates.map(ziweiNatalCandidateOption);assert.notEqual(labels[0],labels[1]);for(let i=0;i<2;i++){assert.ok(labels[i].startsWith('候选'+(i+1)+' · 当地钟表时'));assert.ok(labels[i].includes('原记录'+r.sides[i].context.offset));}
+ const labels=p.candidates.map((c,i)=>ziweiNatalCandidateOption(c,i,p.splitMinute));assert.notEqual(labels[0],labels[1]);for(let i=0;i<2;i++){assert.ok(labels[i].startsWith('候选'+(i+1)+' · 当地钟表时'));assert.ok(labels[i].includes('原记录'+r.sides[i].context.offset));}
 });
 test('缺一类星或双方同缺仍待核，同宫其他已核差异及其他地支不被抹除',()=>{
  const p=packet(),base=pair(p),row=base.rows.find(r=>r.facets.find(f=>f.key==='majorStars').hasDifferences);assert.ok(row);

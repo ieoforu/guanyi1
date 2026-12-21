@@ -8,10 +8,6 @@ import {ZIWEI_PALACE_NAMES} from '../ziweiBase.js';
 
 import {account,openPanel} from '../privateAccess.js';
 import {chartSummary} from '../ziweiPrivateFacts.js';
-function consult(){
-  const data=chartSummary(props.candidate,props.query,props.tab,props.date,work.value,props.selected);
-  if(data)openPanel(data);
-}
 const props=defineProps({candidate:Object,selected:Object,tab:String,query:Object,date:String,first:String,hour:Number});
 const emit=defineEmits(['select','board','date','tab']);
 const chart=computed(()=>props.candidate.chart);
@@ -23,6 +19,9 @@ const inventory=computed(()=>ZIWEI_PALACE_NAMES.map(name=>{
 const natal=computed(()=>natalReading(chart.value));
 const detail=computed(()=>props.selected&&palaceReading(chart.value,props.selected));
 const work=ref('general');
+const consultation=computed(()=>account.value?.ai && chartSummary(
+  props.candidate,props.query,props.tab,props.date,work.value,props.selected,
+));
 const periods=computed(()=>periodReading(props.candidate,props.query.periods,props.tab,work.value));
 const decades=computed(()=>decadeChoices(props.candidate));
 const year=computed(()=>props.tab==='yearly');
@@ -72,7 +71,7 @@ function setDate(e){
 
 <template>
 <section class="zr-reading" aria-label="白话解读">
-  <button v-if="account?.ai && (['palace','natal'].includes(tab)||(periods&&!periods.early))" type="button" class="gy-consult" @click="consult">✦　AI 深度解盘　↗</button>
+  <button v-if="consultation" type="button" class="gy-consult" @click="openPanel(consultation)">✦　AI 深度解盘　↗</button>
   <template v-if="tab==='natal'">
     <header>
       <small>本命 · 你做事的底色</small>

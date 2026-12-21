@@ -68,9 +68,24 @@ with sync_playwright() as pw:
     unlock(member,invite)
     assert status(member,'admin/users')==403
     click(member,'关闭工作台')
-    member.locator('.gy-consult').click()
-    click(member,'同意并生成解读')
-    member.get_by_text('示例解读。',exact=True).wait_for()
+    # The same question in two different palaces must not reopen the first archive.
+    question='这个宫最需要注意什么？'
+    for name in ['夫妻宫','官禄宫']:
+        member.locator('.zp-palace').filter(has_text=name[:-1]).first.click()
+        member.locator('.gy-consult').click()
+        member.locator('dialog summary').click()
+        preview=member.locator('dialog details .gy-text').inner_text()
+        assert preview.startswith('十二宫 · 本命单宫\n解读中心 '+name+'（')
+        assert member.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
+        member.get_by_label('问题',exact=True).fill(question)
+        with member.expect_request(lambda r: r.url.endswith('/api/readings') and r.method=='POST') as posted:
+            click(member,'同意并生成解读')
+        assert posted.value.post_data_json['facts']==preview
+        member.get_by_text('示例解读。',exact=True).wait_for()
+        assert member.locator('dialog h3').inner_text()=='本命 · '+name
+        if name=='夫妻宫':
+            click(member,'关闭工作台')
+    assert member.evaluate('async()=> (await (await fetch("/api/readings")).json()).length')==2
     member.get_by_label('问题',exact=True).fill('请说明依据')
     click(member,'发送追问')
     member.get_by_text('示例解读。',exact=True).nth(1).wait_for()
@@ -89,6 +104,18 @@ with sync_playwright() as pw:
     guest.get_by_text('仅供测试的摘录',exact=True).wait_for()
     assert '请说明依据' not in guest.locator('body').inner_text()
     assert '仅自己可见的档案' not in guest.locator('body').inner_text()
+    click(member,'关闭工作台')
+    member.locator('.zr-tabs').get_by_role('button',name='流年',exact=True).click()
+    member.get_by_label('流年查询日期').fill('2027-07-01')
+    member.locator('.gy-consult').click()
+    member.locator('dialog summary').click()
+    annual=member.locator('dialog details .gy-text').inner_text()
+    assert '公历查询年 2027 · 所选流年 丁未' in annual
+    assert '太阴（丑） 生年化科 → 大限化科 → 流年化禄' in annual
+    assert '1990-06-15' not in annual
+    click(member,'同意并生成解读')
+    member.get_by_text('示例解读。',exact=True).wait_for()
+    assert member.locator('dialog h3').inner_text()=='2027 年流年 · 丁未'
     owner.on('dialog', lambda box:box.accept())
     click(owner,'停用')
     owner.get_by_text('测试成员 · 已停用').wait_for()
@@ -96,5 +123,5 @@ with sync_playwright() as pw:
     guest.reload()
     guest.get_by_text('无法打开这份解读',exact=False).wait_for()
     assert not errors,errors
-    print('PASS invite, WebAuthn, login, logout, private reading, follow-up, sharing, disable')
+    print('PASS invite, WebAuthn, login, logout, palace focus, follow-up, annual reading, sharing, disable')
     browser.close()

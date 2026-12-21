@@ -1,5 +1,6 @@
 // Deterministic regression panel. No observed outcomes or visitor data.
 import assert from 'node:assert/strict';
+import {chartSummary} from '../src/ziweiPrivateFacts.js';
 import {birthDefaults} from '../src/ziweiHistory.js';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessionalChart.js';
 import {palaceReading,natalReading,periodReading,decadeTimeline} from '../src/ziweiPlainReading.js';
@@ -9,6 +10,14 @@ const day='2026-07-01';
 const stats={charts:0,years:0,topics:{},first:{},second:{},first2027:{},changedWithoutKui:0,
   cards:0,changedWithFlatGrades:{portrait:0,blend:0,stories:0,periodText:0}};
 const bodies=new Set();
+stats.privateFacts={palaces:0,years:0,maxBytes:0};
+function checkFacts({facts}){
+  const bytes=Buffer.byteLength(facts);
+  stats.privateFacts.maxBytes=Math.max(stats.privateFacts.maxBytes,bytes);
+  assert.ok(bytes<=18000);
+  assert.doesNotMatch(facts,/undefined|NaN|宫宫/);
+  return facts;
+}
 const inc=(obj,k)=>{obj[k]=(obj[k]||0)+1;};
 const different=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
 const profile=c=>{
@@ -25,8 +34,18 @@ for(let i=0;i<36;i++){
   const timeline=decadeTimeline(c,day,0,q);
   assert.equal(timeline.length,10);
   stats.charts++;
+  const summaries=c.chart.palaces.map(p=>checkFacts(chartSummary(c,{periods:q},'palace',day,'general',p)));
+  assert.equal(new Set(summaries).size,12);
+  stats.privateFacts.palaces+=summaries.length;
   for(const t of timeline){
-    const result=periodReading(c,professionalPeriods(c,t.date),'yearly');
+    const periods=professionalPeriods(c,t.date);
+    const result=periodReading(c,periods,'yearly');
+    const facts=checkFacts(chartSummary(c,{periods},'yearly',t.date));
+    const changes=facts.split('【四化按原星归位】')[1].split('【')[0];
+    for(const label of ['生年','大限','流年']){
+      for(const kind of '禄权科忌')assert.equal(changes.split(label+'化'+kind).length,2);
+    }
+    stats.privateFacts.years++;
     assert.deepEqual([t.headline,t.line,t.second,t.topics],[result.summary.title,result.summary.line,result.summary.second,result.summary.topics]);
     assert.doesNotMatch(JSON.stringify(result),/undefined|NaN/);
     const ids=result.stories.flatMap(s=>s.ids);
