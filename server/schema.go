@@ -1,0 +1,25 @@
+package main
+
+const schema = `
+CREATE TABLE IF NOT EXISTS users(
+ id TEXT PRIMARY KEY,name TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','member')),
+ credential BLOB, invite TEXT UNIQUE, until INTEGER, disabled INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_admin ON users(role) WHERE role='admin';
+CREATE TABLE IF NOT EXISTS ceremonies(
+ id TEXT PRIMARY KEY,invite TEXT NOT NULL, data BLOB NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions(
+ id TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS readings(
+ id TEXT PRIMARY KEY,uid TEXT NOT NULL REFERENCES users(id),created INTEGER NOT NULL,
+ title TEXT NOT NULL,facts TEXT NOT NULL,conversation TEXT NOT NULL,cache TEXT NOT NULL,
+ link TEXT UNIQUE,until INTEGER,excerpt TEXT
+);
+CREATE INDEX IF NOT EXISTS by_owner ON readings(uid,created);
+CREATE TABLE IF NOT EXISTS charges(
+ id TEXT PRIMARY KEY,uid TEXT NOT NULL REFERENCES users(id), stamp INTEGER NOT NULL,
+ amount INTEGER NOT NULL, settled INTEGER NOT NULL DEFAULT 0
+);
+`

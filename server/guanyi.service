@@ -1,0 +1,22 @@
+[Unit]
+Description=Guanyi private API
+After=network-online.target
+
+[Service]
+User=guanyi
+Group=guanyi
+StateDirectory=guanyi
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/guanyi
+EnvironmentFile=/etc/guanyi/api.env
+ExecStart=/opt/guanyi/guanyi
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+TimeoutStopSec=135
+
+[Install]
+WantedBy=multi-user.target

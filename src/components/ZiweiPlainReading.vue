@@ -6,6 +6,12 @@ import {resolveZiweiDecadeTarget} from '../ziweiDecadeYearNavigation.js';
 import {shiftZiweiQuery} from '../ziweiQueryNavigation.js';
 import {ZIWEI_PALACE_NAMES} from '../ziweiBase.js';
 
+import {account,openPanel} from '../privateAccess.js';
+import {chartSummary} from '../ziweiPrivateFacts.js';
+function consult(){
+  const data=chartSummary(props.candidate,props.query,props.tab,props.date,work.value,props.selected);
+  if(data)openPanel(data);
+}
 const props=defineProps({candidate:Object,selected:Object,tab:String,query:Object,date:String,first:String,hour:Number});
 const emit=defineEmits(['select','board','date','tab']);
 const chart=computed(()=>props.candidate.chart);
@@ -66,6 +72,7 @@ function setDate(e){
 
 <template>
 <section class="zr-reading" aria-label="白话解读">
+  <button v-if="account?.ai && (['palace','natal'].includes(tab)||(periods&&!periods.early))" type="button" class="gy-consult" @click="consult">✦　AI 深度解盘　↗</button>
   <template v-if="tab==='natal'">
     <header>
       <small>本命 · 你做事的底色</small>
@@ -285,4 +292,8 @@ function setDate(e){
   .zr-reading p{line-height:1.85}
   .zr-reading h4{font-size:18px}
 }
+</style>
+
+<style scoped>
+.zr-reading .gy-consult{display:block;margin:0 auto 16px;padding:10px 20px;color:#f4d391;border:1px solid #e4c69255;border-radius:28px;background:#eab35c0c;font:15px var(--serif);letter-spacing:.08em;cursor:pointer}
 </style>

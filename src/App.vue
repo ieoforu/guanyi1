@@ -41,6 +41,9 @@ const QimenIntro = defineAsyncComponent({
   timeout: 30000,
 });
 import NavSigil from "./components/NavSigil.vue";
+import AccessMark from "./components/AccessMark.vue";
+import {account,openPanel,panel} from "./privateAccess.js";
+const PrivateDesk=defineAsyncComponent(()=>import("./components/PrivateDesk.vue"));
 import {
   animatePage,
   refreshMotion,
@@ -297,10 +300,8 @@ async function importNotes(e) {
   >
     <header class="global-nav">
       <div class="global-nav-inner">
-        <a href="#/home" class="wordmark" @click.prevent="go('home')"
-          ><NavSigil kind="home" />
-          <strong>观易</strong><span class="wordmark-en">GUAN YI</span></a
-        >
+        <AccessMark @home="go('home')"/>
+        <PrivateDesk v-if="panel" :chart="panel.chart" @close="panel=null"/>
         <nav class="desktop-navigation" aria-label="主要导航">
           <a
             v-for="n in navigation"
@@ -312,6 +313,7 @@ async function importNotes(e) {
           >
         </nav>
         <div class="nav-right">
+          <button v-if="account" type="button" class="desk-trigger" @click="openPanel()">工作台</button>
           <button
             class="icon-button nav-menu-button"
             :aria-label="mobileMenu ? '关闭菜单' : '打开菜单'"
@@ -1004,3 +1006,8 @@ async function importNotes(e) {
     >
   </div>
 </template>
+
+<style scoped>
+.nav-right:has(.desk-trigger){display:flex;gap:12px;align-items:center}
+.desk-trigger{border:1px solid #c8a46b66;border-radius:30px;padding:6px 12px;background:#dfb7750d;color:#edcf9b;font:13px var(--serif);letter-spacing:.12em;white-space:nowrap;cursor:pointer}
+</style>
