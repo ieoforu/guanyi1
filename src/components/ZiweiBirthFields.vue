@@ -67,6 +67,7 @@ function chooseCity(){
         <label>安星算法<select v-model="form.algorithm"><option value="zhongzhou">中州安星（iztro）</option><option value="default">通行安星（iztro）</option></select></label>
         <label>子时换日<select v-model="form.dayBoundary"><option value="compare">23点时保留两种候选</option><option value="midnight">0点换日</option><option value="zi-start">23点换日</option></select></label>
         <label>闰月安星<select v-model="form.leapRule"><option value="split">初一至十五作本月，十六起作下月</option><option value="same-month">整月作同名月份</option></select></label>
+        <label>星曜亮度表<select v-model="form.brightnessTable"><option value="extended">观易补表（保留原有亮度）</option><option value="iztro">仅用 iztro 原表</option></select></label>
         <label>四化表<select v-model="form.transformationTable"><option value="software">iztro 通行四化表</option><option value="transcription">另一套四化表（王氏）</option></select></label>
         <label>本命年干支分界<select v-model="form.yearDivide"><option value="normal">农历正月初一</option><option value="exact">立春当日换年（按排盘采用的日期）</option></select></label>
         <label>运限年、月干支分界<select v-model="form.horoscopeDivide"><option value="normal">农历年、月</option><option value="exact">立春当日换年／节气月（按查询时辰）</option></select></label>

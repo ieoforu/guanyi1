@@ -35,7 +35,7 @@ export function prepareZiweiMethodComparison(candidate,axis){
   try{
    const options=structuredClone(candidate.options),change=alternative(options,axis);
    if(options.dateStr==='2099-12-31'&&options.timeIndex===12&&options.config.dayDivide==='forward')return held('另一换日口径将采用日期推进到2100年，超出当前核对范围；未生成对照盘。');
-   const chart=normalizeProfessionalChart(calculateZiweiNatal(options));
+   const chart=normalizeProfessionalChart(calculateZiweiNatal(options),options.brightnessTable);
    // These are read-only settings variants of the same adopted birth time,
    // not additional birth records, and cannot replace a primary candidate.
    const current={...candidate,id:'method-current'},other={...candidate,id:'method-alternative',options,chart,time:{...candidate.time,hour:chart.time,lunar:chart.rawDates.lunarDate,policyLabel:options.config.dayDivide==='forward'?'23点换日':'0点换日'}};

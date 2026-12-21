@@ -175,7 +175,7 @@ demo();
               </span>
             </span>
             <span :id="'zr-misc-'+p.branchIndex" class="zp-adjectives zr-misc">
-              <span v-for="s in p.adjectiveStars" :key="s.name">{{s.name}}</span>
+              <span v-for="s in p.adjectiveStars" :key="s.name">{{s.name}}<small v-if="s.brightness">{{s.brightness}}</small></span>
             </span>
             <span class="zp-palace-bottom"><strong>{{identity(p).displayName}}</strong><span v-if="active">本{{p.name}}</span><small>{{p.decadal.range.join('–')}}</small></span>
           </button>
@@ -188,6 +188,11 @@ demo();
           <p v-if="active" class="zp-center-period">{{date}} · {{layer.label}}<br>虚岁 {{query.periods.age.nominalAge}}</p>
         </div>
       </div></div>
+      <details class="zr-levels">
+        <summary>亮度说明 · {{chart.brightnessTable==='iztro'?'iztro 原表':'观易补表'}}</summary>
+        <p v-if="chart.brightnessTable==='extended'">沿用 iztro 原有标注，按本命地支补充辅煞和杂曜。参照 destiny-core 通用表，左右取中州表，禄存取全书表。不同流派有差异，可在「更多设置」中改用原表。</p>
+        <p>星名后的小字表示亮度。「得」指得地，「不」指不得地，「闲」指闲地。留空表示没有采用值。亮度与禄、权、科、忌分开看。</p>
+      </details>
       <div ref="reader" class="zr-anchor">
         <nav class="zr-tabs" aria-label="解盘"><button v-for="(text,key) in {palace:'十二宫',natal:'本命格局',decadal:'大限',yearly:'流年'}"
           :key="key" type="button" :aria-pressed="tab===key" @click="changeTab(key)">{{text}}</button></nav>
@@ -209,6 +214,10 @@ demo();
 .zp-minor:empty,.zr-misc:empty{display:none}
 .zr-star-name,.zr-misc>span{white-space:nowrap}
 .zp-minor small{display:inline;color:#c0adca}
+.zr-levels{margin:8px 0;color:#bfaecc;font-size:13px;line-height:1.7}
+.zr-levels summary{cursor:pointer;padding:8px 0;width:fit-content}
+.zr-levels p{margin:0 0 8px}
+.zr-misc small{color:#a897b4;margin-left:2px;font-size:11px}
 .zr-misc{
   display:flex;flex-wrap:wrap;gap:2px 10px;position:relative;z-index:3;
   margin:0;color:#b2a0bf;line-height:1.5;text-shadow:0 0 3px #110d17;
@@ -216,7 +225,8 @@ demo();
 @media (max-width:700px), (max-width:960px) and (max-height:500px){
   .zp-minor{column-gap:3px}
   .zp-minor small{font-size:11px;margin-left:1px}
-  .zr-misc{font-size:11px;line-height:1.35;gap:1px 4px}
+  .zr-misc{font-size:11px;line-height:1.35;gap:1px 3px}
+  .zr-misc small{margin-left:1px;font-size:10px}
 }
 .zr-anchor,.zr-board{scroll-margin-top:86px}
 .zr-history{border-block:1px solid #bf9e713d;margin:0 0 18px;padding:4px 0;color:#e2c697}

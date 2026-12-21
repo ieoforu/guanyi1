@@ -52,7 +52,7 @@ function prepare(candidate,index){
   if(o?.type!=='solar'||o.language!=='zh-CN'||!['男','女'].includes(o.gender)||!Number.isInteger(o.timeIndex)||o.timeIndex<0||o.timeIndex>12||typeof o.fixLeap!=='boolean'||!['zhongzhou','default'].includes(c?.algorithm)||!['current','forward'].includes(c?.dayDivide)||!['normal','exact'].includes(c?.yearDivide)||!['normal','exact'].includes(c?.horoscopeDivide)||!['normal','birthday'].includes(c?.ageDivide)||stems.some(k=>!Array.isArray(c?.mutagens?.[k])||c.mutagens[k].length!==4||new Set(c.mutagens[k]).size!==4||Array.from(c.mutagens[k]).some(s=>typeof s!=='string'||!s)))throw new Error('出生采用设置不完整，不以软件默认值补盘');
   const clock=parseZiweiWallTime(candidate.time?.calculationTime),hour=ziweiClockSlot(clock.hour);
   if(clock.normalized.slice(0,10)!==o.dateStr||hour!==o.timeIndex)throw new Error('采用时间与出生日期或时辰设置不对应');
-  const expected=normalizeProfessionalChart(calculateZiweiNatal(o));
+  const expected=normalizeProfessionalChart(calculateZiweiNatal(o),o.brightnessTable);
   if(lunarIdentity(candidate.chart?.rawDates?.lunarDate)!==lunarIdentity(expected.rawDates.lunarDate)||candidate.chart?.lunarDate!==expected.lunarDate)throw new Error('本盘采用的农历日期与出生设置不对应');
   side.expected=expected;side.lunarDate=candidate.chart.lunarDate;
  }catch(e){side.reason=e.message||'无法复核当前出生采用设置';}

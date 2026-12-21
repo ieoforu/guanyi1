@@ -90,7 +90,7 @@ export function reviewReadingChart(candidate){
   return withZiweiCalculationScope(()=>{
     const frame=reviewZiweiCurrentNatalFrame(candidate);
     if(frame.status!=='ready')return frame;
-    const fresh=normalizeProfessionalChart(calculateZiweiNatal(candidate.options));
+    const fresh=normalizeProfessionalChart(calculateZiweiNatal(candidate.options),candidate.options.brightnessTable);
     const sameStars=(stars,expected,p)=>Array.isArray(stars)&&stars.length===expected.length&&
       new Set(stars.map(s=>s?.name)).size===stars.length&&expected.every(e=>stars.some(s=>
         s?.name===e.name&&s.brightness===e.brightness&&s.mutagen===e.mutagen&&s.type===e.type&&

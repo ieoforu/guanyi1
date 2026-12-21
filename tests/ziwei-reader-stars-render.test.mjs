@@ -32,10 +32,10 @@ test('公开命盘逐宫展示辅煞亮度和杂曜，未评亮度的星不补�
     );
     assert.deepEqual(
       cell.find('.zp-adjectives > span').toArray().map(el => $(el).text()),
-      palace.adjectiveStars.map(star => star.name),
+      palace.adjectiveStars.map(star => star.name + (star.brightness || '')),
     );
   }
-  assert.equal($('.zp-minor small').length, 6);
-  assert.equal($('.zp-adjectives > span').filter((_, el) => $(el).text() === '红鸾').length, 1);
-  assert.equal($('.zp-adjectives > span').filter((_, el) => $(el).text() === '华盖').length, 1);
+  assert.equal($('.zp-minor small').length, 14);
+  assert.equal($('.zp-adjectives > span').filter((_, el) => $(el).text() === '红鸾旺').length, 1);
+  assert.equal($('.zp-adjectives > span').filter((_, el) => $(el).text() === '华盖平').length, 1);
 });

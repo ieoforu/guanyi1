@@ -4,7 +4,8 @@ import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
 import {resolveBirthTime,solarTimes,formatZiweiTime,crossesSolarMinute} from './ziweiSolarTime.js';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
 import {ZIWEI_REPRODUCTION_TRANSFORMATIONS,ZIWEI_SOFTWARE_TRANSFORMATIONS} from './data/ziweiTransformations.js';
-export const PROFESSIONAL_VERSION='GY-ZW-1.219.0';
+import {supplementalBrightness} from './data/ziweiSupplementalBrightness.js';
+export const PROFESSIONAL_VERSION='GY-ZW-1.220.0';
 export const ENGINE_VERSION='iztro@2.6.5';
 export const MUTAGENS=['禄','权','科','忌'];
 export const BASIS_LABELS={'standard-beijing':'北京时间','local-clock':'当地钟表时','mean-solar':'地方平太阳时','true-solar':'真太阳时'};
@@ -27,20 +28,30 @@ export function birthWallTime(input){
 }
 export function chartOptions(input,calculationTime,policy){
   const hour=Number(calculationTime.slice(11,13));
-  return {type:'solar',dateStr:calculationTime.slice(0,10),timeIndex:ziweiClockSlot(hour),gender:input.gender,fixLeap:input.leapRule!=='same-month',language:'zh-CN',
+  return {type:'solar',brightnessTable:input.brightnessTable??'extended',dateStr:calculationTime.slice(0,10),timeIndex:ziweiClockSlot(hour),gender:input.gender,fixLeap:input.leapRule!=='same-month',language:'zh-CN',
     config:{algorithm:input.algorithm||'zhongzhou',dayDivide:policy==='zi-start'?'forward':'current',yearDivide:input.yearDivide||'normal',horoscopeDivide:input.horoscopeDivide||'normal',ageDivide:input.ageDivide||'normal',
       // Adopted tables belong to this chart; editing one must never rewrite
       // canonical references, a sibling candidate or a later calculation.
       mutagens:structuredClone(input.transformationTable==='transcription'?ZIWEI_REPRODUCTION_TRANSFORMATIONS:ZIWEI_SOFTWARE_TRANSFORMATIONS)}};
 }
-export function normalizeProfessionalChart(data){
+export function normalizeProfessionalChart(data,brightnessTable='extended'){
+  if(!['extended','iztro'].includes(brightnessTable))throw new Error('星曜亮度表无效。');
   const palaces=data.palaces.map(p=>{
     const branchIndex=ZIWEI_BRANCHES.indexOf(p.earthlyBranch),name=palaceName(p.name);
+    // Only supplement the natal inventory. Never change iztro's global configuration
+    // or use a moving palace name to look up a natal star's level.
+    const supplement=s=>{
+      if(brightnessTable==='iztro'||s.brightness)return s;
+      const level=supplementalBrightness(s.name,branchIndex);
+      return level?{...s,brightness:level}:s;
+    };
+    const minorStars=p.minorStars.map(supplement);
     const decorate=s=>({...s,branchIndex,branch:p.earthlyBranch,palace:name});
     return {...p,name,branchIndex,branch:p.earthlyBranch,ganzhi:p.heavenlyStem+p.earthlyBranch,isBody:p.isBodyPalace,
-      majorStars:p.majorStars.filter(s=>s.type==='major').map(decorate),supportStars:[...p.majorStars.filter(s=>s.type!=='major'),...p.minorStars].map(decorate)};
+      minorStars,adjectiveStars:p.adjectiveStars?.map(supplement),
+      majorStars:p.majorStars.filter(s=>s.type==='major').map(decorate),supportStars:[...p.majorStars.filter(s=>s.type!=='major').map(supplement),...minorStars].map(decorate)};
   });
-  return {...data,palaces,life:data.earthlyBranchOfSoulPalace,bodyStar:data.body,body:data.earthlyBranchOfBodyPalace,majorStars:palaces.flatMap(p=>p.majorStars),supportStars:palaces.flatMap(p=>p.supportStars)};
+  return {...data,brightnessTable,palaces,life:data.earthlyBranchOfSoulPalace,bodyStar:data.body,body:data.earthlyBranchOfBodyPalace,majorStars:palaces.flatMap(p=>p.majorStars),supportStars:palaces.flatMap(p=>p.supportStars)};
 }
 // The synchronous board and cooperative comparisons consume the same work.
 // Yielding never changes a sample, grouping key, candidate order or rule.
@@ -104,7 +115,7 @@ function* professionalChartSteps(input){
   }
   for(const c of groups.values()){
     const a=natalEngine(c.options),raw=a.toJSON();
-    c.chart=normalizeProfessionalChart(raw);c.decades=a.decadalList();
+    c.chart=normalizeProfessionalChart(raw,c.options.brightnessTable);c.decades=a.decadalList();
     c.time.lunar=raw.rawDates.lunarDate;c.time.hour=raw.time;
     packet.candidates.push(c);
     yield {phase:'charts',processed:packet.candidates.length,total:groups.size};

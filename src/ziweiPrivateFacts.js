@@ -83,6 +83,9 @@ export function chartSummary(candidate, query, tab, date, work = 'general', sele
     '十二宫 · ' + scopes[tab],
     ...context,
     '【本命盘面】',
+    ...(chart.brightnessTable === 'extended'
+      ? ['本命亮度采用观易补表。“闲”指闲地。辅煞和杂曜的亮度只作参考，不能单独判吉凶或成格。']
+      : []),
     ...chart.palaces.map((p) => natalRow(p, byBranch)),
   ];
   if (layers.length) {

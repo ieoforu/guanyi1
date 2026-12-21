@@ -1,4 +1,4 @@
-export const birthDefaults=()=>({calendarType:'solar',date:'',time:'',birthSecond:'',gender:'',lunarYear:'',lunarMonth:1,lunarDay:1,isLeapMonth:false,province:'',city:'',longitude:'',timeZone:'Asia/Shanghai',recordBasis:'legal-clock',calculationBasis:'true-solar',dayBoundary:'compare',leapRule:'split',algorithm:'zhongzhou',transformationTable:'software',yearDivide:'normal',horoscopeDivide:'normal',ageDivide:'normal',rangeEnd:''});
+export const birthDefaults=()=>({calendarType:'solar',date:'',time:'',birthSecond:'',gender:'',lunarYear:'',lunarMonth:1,lunarDay:1,isLeapMonth:false,province:'',city:'',longitude:'',timeZone:'Asia/Shanghai',recordBasis:'legal-clock',calculationBasis:'true-solar',dayBoundary:'compare',leapRule:'split',algorithm:'zhongzhou',transformationTable:'software',brightnessTable:'extended',yearDivide:'normal',horoscopeDivide:'normal',ageDivide:'normal',rangeEnd:''});
 
 const key='guanyi.ziwei.history.v1';
 const limit=30;

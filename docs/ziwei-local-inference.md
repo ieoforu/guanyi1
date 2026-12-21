@@ -2,6 +2,20 @@
 
 排盘和四化表沿用现有设置。解读在浏览器本地完成，毋须模型密钥、外部接口或上传生辰。相同版本、命盘、查询时点和举例选项会产生相同结果。
 
+## 本命星曜亮度
+
+从 `GY-ZW-1.220.0` 起，「更多设置 → 星曜亮度表」默认选用观易补表，也可切回 iztro 原表。未记录这项设置的旧生辰重新排盘时采用默认值，已保存的解盘正文保持原样。
+
+保留 iztro 2.6.5 的全部已有标注。仅在本命辅煞、杂曜缺值时，按星名和本命地支查 [补表](../src/data/ziweiSupplementalBrightness.js)。每行按子丑寅卯辰巳午未申酉戌亥排列，横线表示留空。大限、流年换宫时沿用本命位置，流曜不套用本表。盘面、本地解读和 AI 摘要共用同一份数据。亮度只作辅助，不能单凭一颗星的亮度断吉凶或判成格。
+
+补表覆盖 8 颗辅煞、30 颗杂曜，采用 destiny-core 版本 `a4d6dd1a` 的以下软件口径。不同流派可能取值不同。
+
+- [通用表](https://github.com/destinynet/destiny-core/blob/a4d6dd1a08df35e8ae6e281c50f07213c0285617/src/main/kotlin/destiny/core/chinese/ziwei/StrengthAbstractImpl.kt)用于天魁、天钺、地空、地劫、天马和红鸾、华盖等杂曜。天马按本命年马取值。地劫在亥取通用表的「陷」，中州表另作「旺」。
+- 左辅、右弼取[中州表](https://github.com/destinynet/destiny-core/blob/a4d6dd1a08df35e8ae6e281c50f07213c0285617/src/main/kotlin/destiny/core/chinese/ziwei/StrengthMiddleImpl.kt)，禄存取[全书表](https://github.com/destinynet/destiny-core/blob/a4d6dd1a08df35e8ae6e281c50f07213c0285617/src/main/kotlin/destiny/core/chinese/ziwei/StrengthFullBookImpl.kt)。
+- [等级定义](https://github.com/destinynet/destiny-core/blob/a4d6dd1a08df35e8ae6e281c50f07213c0285617/src/main/kotlin/destiny/core/chinese/ziwei/IStrength.kt)中的 1 至 7 依次标为庙、旺、得、利、平、闲、陷。「得」表示得地，「闲」保留为闲地，与原表的「不」（不得地）分开显示。
+
+没有对应条目或落支存疑时保留空白。例如年解不借用解神，旬空、截空不借用天空或地空。参考表的阴煞一行与天月重复，且未覆盖实际落支，暂不采用。
+
 ## 怎样读一张盘
 
 - `ziweiStarConditions.js` 按十四主星和七档亮度分别描述表现。辅星按星性与亮度补充。没有标注的亮度保持空白。
