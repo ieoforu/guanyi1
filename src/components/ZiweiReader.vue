@@ -159,6 +159,7 @@ demo();
         <div v-for="p in chart.palaces" :key="p.branchIndex" class="zp-palace-slot"
           :style="{gridRow:ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],gridColumn:ZIWEI_BRANCH_POSITIONS[p.branchIndex][1]}">
           <button type="button" class="zp-palace" :data-branch-index="p.branchIndex" :aria-pressed="branch===p.branchIndex" :aria-label="identity(p).accessibleName"
+            :aria-describedby="'zr-support-'+p.branchIndex+' zr-misc-'+p.branchIndex"
             :class="{'is-selected':branch===p.branchIndex,'is-related':related.includes(p.branchIndex),'is-period':active?.index===p.index}"
             @click="openPalace(p)">
             <span class="zp-palace-top">{{p.ganzhi}}<i v-if="p.isBody">身</i></span>
@@ -166,7 +167,16 @@ demo();
               <span v-for="s in p.majorStars" :key="s.name" class="zp-star"><strong>{{s.name}}</strong><small>{{s.brightness}}</small><b v-if="s.mutagen" :class="'mut-'+s.mutagen">{{s.mutagen}}</b><em v-for="m in marksFor(s)" :key="m.kind">{{scope==='yearly'?'年':'运'}}{{m.kind}}</em></span>
               <small v-if="!p.majorStars.length" class="zp-empty">无主星</small>
             </span>
-            <span class="zp-minor"><span v-for="s in p.supportStars" :key="s.name" :class="s.type">{{s.name}}<small>{{s.brightness}}</small><b v-if="s.mutagen" :class="'mut-'+s.mutagen">{{s.mutagen}}</b><em v-for="m in marksFor(s)" :key="m.kind">{{scope==='yearly'?'年':'运'}}{{m.kind}}</em></span></span>
+            <span :id="'zr-support-'+p.branchIndex" class="zp-minor">
+              <span v-for="s in p.supportStars" :key="s.name" :class="s.type">
+                <span class="zr-star-name">{{s.name}}<small v-if="s.brightness">{{s.brightness}}</small></span>
+                <b v-if="s.mutagen" :class="'mut-'+s.mutagen">{{s.mutagen}}</b>
+                <em v-for="m in marksFor(s)" :key="m.kind">{{scope==='yearly'?'年':'运'}}{{m.kind}}</em>
+              </span>
+            </span>
+            <span :id="'zr-misc-'+p.branchIndex" class="zp-adjectives zr-misc">
+              <span v-for="s in p.adjectiveStars" :key="s.name">{{s.name}}</span>
+            </span>
             <span class="zp-palace-bottom"><strong>{{identity(p).displayName}}</strong><span v-if="active">本{{p.name}}</span><small>{{p.decadal.range.join('–')}}</small></span>
           </button>
         </div>
@@ -196,6 +206,18 @@ demo();
 :global(.app-shell:has(.zr-board) .mobile-quick-nav){background-color:#0b0d10fc}
 .zp-center>:is(h3,p){background:#140f1c;padding:0 5px;border-radius:3px}
 .zp-board-label span{overflow-wrap:anywhere}
+.zp-minor:empty,.zr-misc:empty{display:none}
+.zr-star-name,.zr-misc>span{white-space:nowrap}
+.zp-minor small{display:inline;color:#c0adca}
+.zr-misc{
+  display:flex;flex-wrap:wrap;gap:2px 10px;position:relative;z-index:3;
+  margin:0;color:#b2a0bf;line-height:1.5;text-shadow:0 0 3px #110d17;
+}
+@media (max-width:700px), (max-width:960px) and (max-height:500px){
+  .zp-minor{column-gap:3px}
+  .zp-minor small{font-size:11px;margin-left:1px}
+  .zr-misc{font-size:11px;line-height:1.35;gap:1px 4px}
+}
 .zr-anchor,.zr-board{scroll-margin-top:86px}
 .zr-history{border-block:1px solid #bf9e713d;margin:0 0 18px;padding:4px 0;color:#e2c697}
 .zr-history summary,.zr-history div{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:48px}
