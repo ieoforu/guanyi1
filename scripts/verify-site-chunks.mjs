@@ -1,10 +1,11 @@
 import {readFile,stat} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {verifyZiweiChunkGraph} from './ziwei-chunk-graph.mjs';
 const root=new URL('../dist/',import.meta.url);
 const manifest=JSON.parse(await readFile(new URL('.vite/manifest.json',root),'utf8'));
-const entry=Object.keys(manifest).find(k=>manifest[k].isEntry);
+const byFile=new Map(Object.entries(manifest).map(([key,m])=>[m.file,key]));
 const qimen='src/components/QimenWorkbench.vue';
 function closure(key,set=new Set()){
   if(set.has(key))return set;
@@ -13,8 +14,21 @@ function closure(key,set=new Set()){
   for(const child of manifest[key].imports||[])closure(child,set);
   return set;
 }
-assert(entry,'Missing site entry');
-const home=closure(entry);
+// Vite can share the complete entry module across both HTML documents.
+async function pageModules(file){
+  const $=load(await readFile(new URL(file,root),'utf8'));
+  const modules=new Set();
+  for(const script of $('script[type="module"][src]').toArray()){
+    const src=$(script).attr('src').replace(/^\//,'');
+    const key=byFile.get(src);
+    assert(key,`Missing manifest resource for ${file}: ${src}`);
+    closure(key,modules);
+  }
+  assert(modules.size,`Missing site entry in ${file}`);
+  return modules;
+}
+const home=await pageModules('index.html');
+assert.deepEqual(await pageModules('invite.html'),home,'Invite page should load the same application');
 const {initial:ziweiInitial,deferred}=verifyZiweiChunkGraph(manifest,home);
 assert(manifest[qimen]?.isDynamicEntry,'Qimen must remain a dynamic entry');
 assert(!home.has(qimen),'Home must not statically load the Qimen workbench');

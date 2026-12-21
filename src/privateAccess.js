@@ -2,8 +2,8 @@ import { ref, shallowRef } from 'vue';
 
 export const account = ref(null),
   panel = shallowRef(null);
-export function openPanel(chart = null) {
-  panel.value = { chart };
+export function openPanel(chart = null, registering = false) {
+  panel.value = { chart, registering };
 }
 export function setUser(profile) {
   account.value = profile;

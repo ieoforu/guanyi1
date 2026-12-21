@@ -27,7 +27,7 @@ def visitor(width):
 def click(p,name):
     p.get_by_role('button',name=name,exact=True).click()
 
-def unlock(p,code=None,direct=False):
+def unlock(p,code=None,direct=False,invite_page=None):
     if direct:
         p.goto(origin+'/#/desk')
     elif code:
@@ -43,7 +43,17 @@ def unlock(p,code=None,direct=False):
     if os.environ.get('GUANYI_CAPTURE') and not code:
         p.screenshot(path=os.environ['GUANYI_CAPTURE'])
     if code:
-        click(p,'首次使用 · 输入邀请码')
+        if invite_page:
+            # The hold still opens login. A separate invitation URL goes straight to registration.
+            p.get_by_role('button',name='首次使用 · 输入邀请码').wait_for()
+            p.goto(invite_page)
+            p.get_by_label('一次性邀请码').wait_for()
+            assert p.url == invite_page
+            p.reload()
+            p.get_by_label('一次性邀请码').wait_for()
+            assert p.url == invite_page
+        else:
+            click(p,'首次使用 · 输入邀请码')
         p.get_by_label('一次性邀请码').fill(code)
         click(p,'创建通行密钥')
     else:
@@ -71,8 +81,13 @@ with sync_playwright() as pw:
     owner.get_by_placeholder('称呼，仅用于识别成员').fill('测试成员')
     click(owner,'生成一次性邀请码')
     invite=owner.locator('dialog code').inner_text()
+    invite_page=origin+'/invite.html'
+    owner.get_by_text(invite_page,exact=True).wait_for()
     member=visitor(320)
-    unlock(member,invite)
+    unlock(member,invite,invite_page=invite_page)
+    member.goto(invite_page)
+    member.locator('dialog h2').filter(has_text='私人工作台').wait_for()
+    assert member.url == origin+'/#/ziwei'
     assert status(member,'admin/users')==403
     click(member,'关闭工作台')
     # The same question in two different palaces must not reopen the first archive.

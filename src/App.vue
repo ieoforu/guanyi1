@@ -130,15 +130,31 @@ function transitionView(update) {
   return transition.updateCallbackDone;
 }
 const sessionReady = restoreSession();
+function isInviteEntry() {
+  return location.pathname === "/invite.html";
+}
+function leaveInvite() {
+  history.replaceState(history.state, "", "/#/ziwei");
+  document.title = "观易";
+}
+// Preserve the invitation URL when reloading or opening in the system browser.
+watch([panel, account], ([active, user]) => {
+  if (isInviteEntry() && (!active || user)) leaveInvite();
+});
 function syncRoute() {
-  if (location.hash === "#/desk") {
+  const invite = isInviteEntry();
+  if (invite || location.hash === "#/desk") {
     selected.value = null;
     mobileMenu.value = false;
     view.value = "ziwei";
     sessionReady.then(() => {
-      if (location.hash !== "#/desk") return;
-      history.replaceState(history.state, "", "#/ziwei");
-      openPanel();
+      if (invite) {
+        if (!account.value && !isInviteEntry()) return;
+        openPanel(null, !account.value);
+      } else if (location.hash === "#/desk") {
+        history.replaceState(history.state, "", "#/ziwei");
+        openPanel();
+      }
     });
     return;
   }
@@ -313,7 +329,7 @@ async function importNotes(e) {
     <header class="global-nav">
       <div class="global-nav-inner">
         <AccessMark @home="go('home')"/>
-        <PrivateDesk v-if="panel" :chart="panel.chart" @close="panel=null"/>
+        <PrivateDesk v-if="panel" :chart="panel.chart" :initial-registration="panel.registering" @close="panel=null"/>
         <nav class="desktop-navigation" aria-label="主要导航">
           <a
             v-for="n in navigation"

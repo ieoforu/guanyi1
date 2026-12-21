@@ -5,13 +5,14 @@ import { X, KeyRound, ArrowLeft, Copy } from 'lucide-vue-next';
 import NavSigil from './NavSigil.vue';
 import { account, api, setUser } from '../privateAccess.js';
 
-const props = defineProps({ chart: Object });
+const props = defineProps({ chart: Object, initialRegistration: Boolean });
 const emit = defineEmits(['close']);
 const dialog = ref(),
   mode = ref(props.chart ? 'ask' : 'desk'),
   busy = ref(false),
   error = ref('');
-const registering = ref(false),
+const inviteUrl = new URL('/invite.html', location.origin).href;
+const registering = ref(props.initialRegistration),
   code = ref(''),
   invite = ref(''),
   name = ref(''),
@@ -230,7 +231,7 @@ onMounted(() => {
         <p>
           {{
             registering
-              ? '输入一次性邀请码，在这台设备上创建通行密钥。'
+              ? '请用 Safari 或 Chrome 打开，粘贴朋友发来的一次性邀请码。'
               : '使用面容、指纹或设备密码验证身份。'
           }}
         </p>
@@ -240,6 +241,8 @@ onMounted(() => {
             v-model="code"
             aria-label="一次性邀请码"
             placeholder="粘贴一次性邀请码"
+            autocapitalize="none"
+            :spellcheck="false"
             autocomplete="off"
             :disabled="busy"
             required
@@ -305,7 +308,8 @@ onMounted(() => {
               /></label>
               <button class="gy-gold" :disabled="!name.trim()">生成一次性邀请码</button>
               <template v-if="invite"
-                ><p>15 分钟内有效，请私下发送。离开本页后不再显示。</p>
+                ><p>请把下方网址和邀请码私发给朋友。邀请码 15 分钟内有效，离开本页后不再显示。</p>
+                <p>{{ inviteUrl }}</p>
                 <code>{{ invite }}</code
                 ><button @click="copy(invite)" type="button">
                   <Copy :size="14" />{{ copied ? '已复制' : '复制邀请码' }}

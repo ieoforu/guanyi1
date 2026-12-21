@@ -6,5 +6,5 @@ export default defineConfig({
   plugins:[vue()],
   server:{proxy,fs:{deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/server/**','**/*.db*','**/*.sqlite*']}},
   preview:{proxy},
-  build:{manifest:true,rollupOptions:{output:{manualChunks:{calendar:['lunar-javascript'],vue:['vue']}}}},
+  build:{manifest:true,rollupOptions:{input:['index.html','invite.html'],output:{manualChunks:{calendar:['lunar-javascript'],vue:['vue']}}}},
 });
