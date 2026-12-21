@@ -16,7 +16,8 @@ const inventory=computed(()=>ZIWEI_PALACE_NAMES.map(name=>{
 }));
 const natal=computed(()=>natalReading(chart.value));
 const detail=computed(()=>props.selected&&palaceReading(chart.value,props.selected));
-const periods=computed(()=>periodReading(props.candidate,props.query.periods,props.tab));
+const work=ref('general');
+const periods=computed(()=>periodReading(props.candidate,props.query.periods,props.tab,work.value));
 const decades=computed(()=>decadeChoices(props.candidate));
 const year=computed(()=>props.tab==='yearly');
 const labels={禄:'可能的机会',权:'主动安排',科:'进展与认可',忌:'容易费心'};
@@ -29,14 +30,15 @@ function expandYears(){
   waiting.value=true;
   setTimeout(()=>{
     if(version!==current)return;
-    try{timeline.value=decadeTimeline(props.candidate,props.date,props.hour,props.query.periods);}
+    try{timeline.value=decadeTimeline(props.candidate,props.date,props.hour,props.query.periods,work.value);}
     catch{timeline.value=[];}
     finally{waiting.value=false;}
   },40);
 }
 function visit(row){emit('date',row.date);emit('tab','yearly');}
 
-watch(()=>[props.candidate,props.tab,props.date],()=>{version++;timeline.value=null;waiting.value=false;issue.value='';});
+watch(()=>props.candidate,()=>{work.value='general';});
+watch(()=>[props.candidate,props.tab,props.date,work.value],()=>{version++;timeline.value=null;waiting.value=false;issue.value='';});
 function read(name){emit('select',chart.value.palaces.find(p=>p.name===name));}
 function adjacent(n){read(ZIWEI_PALACE_NAMES[(ZIWEI_PALACE_NAMES.indexOf(props.selected.name)+n+12)%12]);}
 function choose(e){
@@ -91,7 +93,7 @@ function setDate(e){
     <p v-if="!natal.patterns.length">命宫这一组没有凑齐目前收录的具名组合。上面四宫各自的长处和限制仍然成立。</p>
     <article v-for="item in natal.patterns" :key="item.title">
       <h4>{{item.title}}</h4><small>{{item.facts}}</small><p>{{item.story}}</p>
-      <p v-if="item.limits.length">同一位置还见{{item.limits.join('、')}}，上面提到的阻力也会影响这组本事怎么发挥。</p>
+      <p class="zr-light">{{item.condition}}</p>
     </article>
     <h4 class="zr-sub">生年四化</h4>
     <div class="zr-pair">
@@ -134,7 +136,7 @@ function setDate(e){
     <p v-for="line in detail.blend" :key="line">{{line}}</p>
     <h4 class="zr-sub">{{palaceTitle(selected.name)}}的三方四正</h4>
     <p>{{detail.axis}}</p>
-    <p v-for="item in detail.patterns" :key="item.title"><b>{{item.title}}</b> · {{item.facts}}。{{item.story}}</p>
+    <p v-for="item in detail.patterns" :key="item.title"><b>{{item.title}}</b> · {{item.facts}}。{{item.story}}{{item.condition}}</p>
     <button v-for="link in detail.related" :key="link.branch" type="button" class="zr-link" @click="read(link.name)">
       <span><b>{{palaceTitle(link.name)}}</b><small>{{link.role}}</small></span>
       <span><small>{{link.source}}</small>{{link.line}}</span><ChevronRight :size="16"/>
@@ -162,14 +164,40 @@ function setDate(e){
       <header>
         <small v-if="year">{{periods.name}}年 · 虚岁 {{periods.age}} 岁</small>
         <small v-else>{{periods.decade?.ages}} · 约 {{periods.decade?.years}} 年</small>
-        <h3>{{periods.headline}}</h3>
+        <h3>{{year?periods.summary.title:periods.headline}}</h3>
         <small>{{year?'流年':'大限'}}命宫落在本命{{periods.source}}</small>
-        <p v-if="year&&periods.decade">约 {{periods.decade.years}} 年，大限命宫在本命{{palaceTitle(periods.decade.palace)}}，十年重心是{{periods.decade.theme}}。这一年尤其值得留意{{periods.headline}}。</p>
-        <p>{{periods.example}}{{periods.tip}}</p>
-        <p v-if="periods.pivot">{{periods.pivot}}</p>
-        <p v-if="periods.turning">{{periods.turning}}</p>
+        <template v-if="!periods.early">
+          <p v-if="!year">{{periods.example}}</p>
+          <p class="zr-primary">{{periods.summary.line}}。</p>
+          <p v-if="periods.summary.second"><b>同时留意</b>　{{periods.summary.second}}。</p>
+        </template>
+        <p v-else>{{periods.example}}{{periods.tip}}</p>
         <p v-if="!year&&periods.early">这一天还不到虚岁十八，先讲成长和学习。逐年查看时按当年虚岁解读。</p>
       </header>
+      <section v-if="periods.stories.length">
+        <h4 class="zr-sub">{{year?'今年':'这十年'}}的生活情景</h4>
+        <label v-if="!year||periods.stories.some(s=>['官禄','迁移'].includes(s.topic))" class="zr-lens">工作与出行举例
+          <select v-model="work" aria-label="工作与出行举例">
+            <option value="general">一般职场</option><option value="independent">自营与接单</option><option value="personal">生活与退休</option>
+          </select>
+        </label>
+        <small>以下是传统象意提供的可能情景，不能确定事情会发生。</small>
+        <div class="zr-pair">
+          <article v-for="story in periods.stories" :key="story.key">
+            <h4>{{story.title}}</h4><small>{{story.signals}}</small>
+            <p>{{story.story}}</p>
+            <p v-if="story.conditions">{{story.conditions}}</p>
+            <small v-if="story.extra">{{story.extra}}</small>
+          </article>
+        </div>
+      </section>
+      <section v-if="!periods.early">
+        <h4 class="zr-sub">{{year?'流年命宫 · '+periods.headline:'这十年的生活重心'}}</h4>
+        <p v-if="year&&periods.decade">约 {{periods.decade.years}} 年，大限命宫在本命{{palaceTitle(periods.decade.palace)}}，十年重心是{{periods.decade.theme}}。</p>
+        <p v-if="year">{{periods.example}}{{periods.tip}}</p>
+        <p v-if="periods.pivot">{{periods.pivot}}</p>
+        <p v-if="periods.turning">{{periods.turning}}</p>
+      </section>
       <h4 class="zr-sub">{{year?'流年':'大限'}}三方四正</h4>
       <p v-if="periods.axis">{{periods.axis}}</p>
       <div class="zr-pair">
@@ -182,7 +210,7 @@ function setDate(e){
       <article v-for="item in periods.patterns" :key="item.id">
         <h4>{{year?'流年':'大限'}} · {{item.title}}</h4>
         <small>{{item.facts}}</small><p>{{item.story}}</p>
-        <p v-if="item.limits.length">这些位置还见{{item.limits.join('、')}}，也要把同宫的压力一起考虑。</p>
+        <p class="zr-light">{{item.condition}}</p>
       </article>
       <details :key="tab+date">
         <summary>感情、家庭等其余八宫</summary>
@@ -199,13 +227,6 @@ function setDate(e){
           <p>{{event.reason}}</p><p>{{event.scene}}</p><p>{{event.tip}}。</p>
         </article>
       </div>
-      <section v-if="periods.stories.length">
-        <h4 class="zr-sub">放到生活里会是什么样</h4>
-        <small>这些是传统象意的不同读法，不能据此确定事情会发生。</small>
-        <article v-for="story in periods.stories" :key="story.title">
-          <h4>{{story.title}}</h4><small>{{story.signals}}</small><p>{{story.story}}</p>
-        </article>
-      </section>
       <section v-if="!year">
         <h4 class="zr-sub">这一步大限，逐年看</h4>
         <small>按所列日期查看，年初交界时可能仍在上一流年。</small>
@@ -213,7 +234,7 @@ function setDate(e){
         <p v-else-if="!timeline.length">暂时无法核对这一限的完整年份，可以切到流年，按日期查看。</p>
         <button v-for="row in timeline" :key="row.date" type="button" class="zr-link" @click="visit(row)">
           <span><b>{{row.name}}年 · {{row.age}} 岁</b><small>{{row.date}}</small></span>
-          <span><b>{{row.headline}}</b><br>{{row.line}}。</span><ChevronRight :size="16"/>
+          <span><b>{{row.headline}}</b><br>{{row.line}}{{row.line.endsWith('。')?'':'。'}}<small v-if="row.second">同时留意　{{row.second}}。</small></span><ChevronRight :size="16"/>
         </button>
       </section>
       <button type="button" class="zr-period-link" @click="emit('tab',year?'decadal':'yearly')">{{year?'看这一年的大限':'看这十年里的流年'}} <ChevronRight :size="16"/></button>
@@ -226,6 +247,9 @@ function setDate(e){
 
 <style scoped>
 .zr-reading{max-width:960px;margin:auto;color:#e0d7e5;line-height:1.85;letter-spacing:.025em;overflow-wrap:anywhere}
+.zr-lens{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px;font-size:14px;color:#cbb5d1}
+.zr-lens select{width:auto;min-height:42px;color-scheme:dark;color:#eed5ab;background:#201a27;border:1px solid #bfa47966;border-radius:9px;font-size:16px;padding:6px 10px}
+.zr-reading .zr-primary{margin-top:14px}
 .zr-reading header{padding:28px 32px;background:linear-gradient(116deg,#2f2235,#15121e);border-radius:14px;border:1px solid #d8b58b33}
 .zr-reading h3{font:400 clamp(24px,3vw,32px)/1.5 var(--serif);color:#f5d9ab;letter-spacing:.07em;margin:8px 0}
 .zr-reading h4{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#ecd1a7;font:500 19px/1.55 var(--serif);margin:6px 0}

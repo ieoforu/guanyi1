@@ -1,3 +1,5 @@
+import {expression} from './data/ziweiStarConditions.js';
+import {starInRoom,describeConditions,combinedConditions,trineConditions} from './ziweiStarSynthesis.js';
 import {domains,supportScenes,combinations,patternStories,turningPoints,changeScenes,axes} from './data/ziweiReadingScenes.js';
 import {readPatternFrame} from './ziweiPatternReading.js';
 import {periodStories} from './ziweiPeriodStories.js';
@@ -145,21 +147,29 @@ const strain=s=>['陷','不'].includes(s.brightness);
 function explainStar(star,p,isMajor){
   const {name,mutagen,brightness:level}=star;
   const [trait,help,weak,tip]=isMajor?major[name]:support[name];
-  const scene=isMajor?examples[p.name][name]:supportScenes[name][p.name];
-  const light=brightness[level];
-  const meaning=star.type==='tough'&&ease(star)?'这种反应来得明显，能否用好取决于你怎么处理当时的压力':light;
-  return {name,trait,level,mutagen,category:category[star.type],everyday:scene+'。',
-    light:light?'亮度「'+level+'」'+(level==='不'?'指不得地，':'')+'放在“'+trait+'”上看，'+meaning+'。':'',
-    tip:isMajor?'要留心，'+weak+'。'+tip+'。':help,
+  const light=expression(star)||brightness[level];
+  const tipLine=isMajor?'要留心，'+weak+'。'+tip+'。':help;
+  const advice=name==='太阴'&&p.name==='官禄'?(ease(star)?'把复核标准教给同事，避免每次都由你独自收尾。':'把需要专注的核对和临时沟通分到不同的时间段。'):tipLine;
+  return {name,trait,level,mutagen,category:category[star.type],everyday:starInRoom(star,p.name),
+    light:light?'亮度「'+level+'」'+(level==='不'?'指不得地，':'')+light+'。':'',
+    tip:advice,
     change:mutagen?'生年化'+mutagen+'落在'+name+'。'+(changeScenes[name+mutagen]||changes[mutagen]):''};
 }
 
 function blend(p,stars,borrowed){
-  const lines=[];
+  const lines=combinedConditions(p);
   if(pair(stars))lines.push((borrowed?'对宫这两颗星的配合可以这样理解。':'')+pair(stars));
   const easy=stars.find(ease),hard=stars.find(strain);
   if(easy&&hard)lines.push(note(easy)+'的“'+major[easy.name][0]+'”通常先表现出来。'+note(hard)+'的“'+major[hard.name][0]+'”更需要合适的条件，'+major[hard.name][3]+'。');
   const aids=p.supportStars.filter(s=>s.type!=='tough'),costs=p.supportStars.filter(s=>s.type==='tough');
+  if(!easy||!hard){
+    const emphasis=stars.find(s=>s.mutagen)||stars.find(strain)||stars.find(ease)||stars[0];
+    if(emphasis&&expression(emphasis)){
+      const condition=describeConditions([emphasis],borrowed);
+      const action=costs.length?'遇到阻力时，'+major[emphasis.name][3]+'。':aids.length?'有了配合，更能发挥“'+major[emphasis.name][0]+'”的长处。':'';
+      lines.push(condition+action);
+    }
+  }
   if(aids.length||costs.length){
     const front=borrowed?'回到本宫，':'当你倾向于'+stars.map(s=>major[s.name][0]).join('、')+'时，';
     const supportLine=aids.length?'可以借助'+aids.map(s=>s.name).join('、')+'这方面的条件。'+
@@ -179,10 +189,14 @@ function link(chart,p){
 }
 
 function patternsAt(chart,p){
-  return readPatternFrame(chart,p.branchIndex).matches?.map(m=>({
-    id:m.id,title:m.title,facts:m.facts.join('，'),story:patternStories[m.id],
-    limits:m.limits.map(x=>x.split('，')[0]),
-  }))||[];
+  const frame=readPatternFrame(chart,p.branchIndex);
+  return (frame.matches||[]).map(m=>{
+    const limits=m.limits.map(x=>x.split('，')[0]);
+    const caution=m.limits.map(x=>x.replace('，查','，要考虑')).join('。');
+    const condition=frame.linked&&m.id==='luma'?'同时又有羊陀夹宫。即使出现异地机会，也可能一边催你答复，一边手续还没确认。':
+      limits.length?caution+'。'+m.counter:m.counter;
+    return {id:m.id,title:m.title,status:m.status,facts:m.facts.join('，'),story:patternStories[m.id],limits,condition};
+  });
 }
 
 // Use the same geometry for all frames. Project the current four changes
@@ -205,7 +219,7 @@ export function palaceReading(chart,p){
   const [meaning]=domains[p.name];
   const reference=f.borrowed?f.stars.map((s,i)=>note(s)+'在对宫。用它来理解'+palaceTitle(p.name)+'，'+f.lines[i]+'。'):[];
   const patterns=patternsAt(chart,p);
-  return {...f,stars,lead,meaning,reference,axis:axes[p.name],blend:blend(p,f.stars,f.borrowed),patterns,related:[4,8,6].map(offset=>{
+  return {...f,stars,lead,meaning,reference,axis:axes[p.name]+trineConditions(chart,p),blend:blend(p,f.stars,f.borrowed),patterns,related:[4,8,6].map(offset=>{
     const side=chart.palaces.find(q=>q.branchIndex===(p.branchIndex+offset)%12);
     return {...link(chart,side),role:offset===6?'对宫':'三合'};
   })};
@@ -229,14 +243,14 @@ export function natalReading(chart){
   }
   return {
     title:traits.map(t=>t[0]).join('，也懂得'),
-    portrait:(me.borrowed?'命宫没有主星，以下性格线索借迁移宫来读，在新环境里可能更明显。':'')+(pair(me.stars)||direction[me.stars[0].name]),
+    portrait:(me.borrowed?'命宫没有主星，以下性格线索借迁移宫来读，在新环境里可能更明显。':'')+(pair(me.stars)||direction[me.stars[0].name])+describeConditions(me.stars,me.borrowed),
     strength:traits.map(t=>t[1]).join('，也')+'。'+me.lines.join('。')+'。',
     watch:traits.map(t=>t[2]+'。'+t[3]+'。').join(''),
-    path:'工作里可以尝试'+job.stars.map(s=>major[s.name][4]).join('，或')+'。'+money.stars.map(s=>earning[s.name]).join(''),
-    together:'你习惯'+approaches(me)+'。把它带到工作里，靠的是'+approaches(job)+'，谈到报酬时还要'+approaches(money)+'。'+
+    path:describeConditions(job.stars,job.borrowed)+'工作里可以尝试'+job.stars.map(s=>major[s.name][4]).join('，或')+'。'+money.stars.map(s=>earning[s.name]).join('')+combinedConditions(lookup(chart,'财帛')).join(''),
+    together:trineConditions(chart,lookup(chart,'命宫'))+'你习惯'+approaches(me)+'。把它带到工作里，靠的是'+approaches(job)+'，谈到报酬时还要'+approaches(money)+'。'+
       (outside.borrowed||me.borrowed?'命宫和迁移宫共用一组主星作参考，内外差别更值得从各自的辅星和现实环境来看。':'到了新环境，别人先看到的可能是你会'+approaches(outside)+'的一面。'),
     resources:aids.join(''),friction:costs.join(''),
-    life:'在亲密关系里，'+read('夫妻').lines.join('。')+'。留给自己独处时，'+read('福德').lines.join('。')+'。',
+    life:'在亲密关系里，'+read('夫妻').lines.join('。')+'。'+describeConditions(read('夫妻').stars,read('夫妻').borrowed)+'留给自己独处时，'+read('福德').lines.join('。')+'。',
     body:body?'身宫同在'+palaceTitle(body.name)+'，平常怎么想，可以和你在“'+themes[body.name][0]+'”上实际怎么做对照。'+domains[body.name][1]:'',
     links,shifts,patterns:palaceReading(chart,lookup(chart,'命宫')).patterns,
   };
@@ -250,7 +264,7 @@ export function decadeChoices(candidate){
   });
 }
 
-export function periodReading(candidate,periods,scope){
+export function periodReading(candidate,periods,scope,work='general'){
   if(!['decadal','yearly'].includes(scope))return null;
   const layer=reviewZiweiBoardLayer(scope,periods);
   if(layer.status!=='ready'||layer.label==='童限')return null;
@@ -275,27 +289,28 @@ export function periodReading(candidate,periods,scope){
   const turning=scope==='decadal'&&!early?turningPoints[p.name]:'';
   const emphasis=events.find(e=>e.palace===p.name);
   const patterns=periodPatterns(chart,p,layer,events);
-  const stories=periodStories(candidate,periods,scope,layer,events,context,early);
+  const stories=periodStories(candidate,periods,scope,layer,events,context,early,work);
+  const [main,next]=stories.stories;
+  const summary=main?{title:main.title,line:main.summary,second:next?next.title+' · '+next.summary:'',topics:[main.topic,...(next?[next.topic]:[])]}:
+    {title:theme[0],line:example,second:'',topics:[]};
   const axis=early?'':axes[p.name];
-  return {...stories,patterns,decade,early,pivot,turning,axis,headline:theme[0],source:palaceTitle(p.name)+' · '+(f.borrowed?f.source:p.majorStars.map(describeMain).join('、')),
+  return {...stories,patterns,summary,decade,early,pivot,turning,axis,headline:theme[0],source:palaceTitle(p.name)+' · '+(f.borrowed?f.source:p.majorStars.map(describeMain).join('、')),
     example,tip:emphasis||(!early&&scope==='decadal')?'':theme[5]+'。',
     name:periods[scope].heavenlyStem+periods[scope].earthlyBranch,age};
 }
 
 // A civil January can belong to the previous lunar year. Prefer a midyear
 // sample when both candidates represent the same 流年 in the same decade.
-export function decadeTimeline(candidate,date,hour,periods){
+export function decadeTimeline(candidate,date,hour,periods,work='general'){
   const navigation=buildZiweiDecadeYearNavigation(candidate,date,hour,periods,{includePeriods:true});
   if(navigation.status!=='ready')return [];
   const years=new Map();
   for(const {periods:q,...entry} of navigation.entries){
-    const reading=periodReading(candidate,q,'yearly');
+    const reading=periodReading(candidate,q,'yearly',work);
     if(!reading||reading.decade?.index!==entry.index)continue;
     if(years.has(reading.name)&&!entry.usedJuly)continue;
-    const focus=reading.events.find(e=>e.role==='命宫'||e.palace===reading.decade.palace)||reading.events[0];
-    const line=reading.stories.length?reading.stories[0].signals+'，可留意'+reading.stories[0].title:
-      focus.star+'化'+focus.kind+'落在流年'+palaceTitle(focus.role)+'、本命'+palaceTitle(focus.palace)+'，'+focus.line;
-    years.set(reading.name,{...entry,name:reading.name,headline:reading.headline,line});
+    const {title:headline,line,second,topics}=reading.summary;
+    years.set(reading.name,{...entry,name:reading.name,headline,line,second,topics});
   }
   return [...years.values()];
 }
