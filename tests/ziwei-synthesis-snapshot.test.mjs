@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {createRequire} from 'node:module';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';import {compareZiweiSynthesis} from '../src/ziweiSynthesisSensitivity.js';
 const baseline=JSON.parse(readFileSync(new URL('./fixtures/ziwei-synthesis-comparison-1.217.1.json',import.meta.url),'utf8'));
-const make=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,...spec.extra});p.candidates.forEach((c,i)=>c.comparisonLabel='合成候选'+(i+1));if(spec.missingDecades)delete p.candidates[1].decades;return p;};
+// Historical snapshots predate the supplemental table. Keep the original input convention.
+const make=spec=>{const p=buildProfessionalChart({...baseline.syntheticBase,brightnessTable:'iztro',...spec.extra});p.candidates.forEach((c,i)=>c.comparisonLabel='合成候选'+(i+1));if(spec.missingDecades)delete p.candidates[1].decades;return p;};
 const hash=r=>createHash('sha256').update(JSON.stringify(r)).digest('hex'),immediate={yieldControl:()=>Promise.resolve()};
 test('综合比较首个让出前固定整组候选、配置、标签与大限，后续编辑不进入当前结果',async()=>{
  for(const editAt of ['first-yield','after-candidate']){

@@ -255,15 +255,16 @@ func (a *app) analyze(c *gin.Context) {
 	}
 	c.Header("Content-Type", "text/event-stream; charset=utf-8")
 	c.Header("X-Accel-Buffering", "no")
-	var text strings.Builder
-	cost, e := p.generate(c.Request.Context(), payload, func(delta string) error {
-		if text.Len()+len(delta) > 40000 {
-			return errStream
-		}
-		text.WriteString(delta)
-		return event(c, gin.H{"delta": delta})
-	})
-	if e != nil || text.Len() == 0 {
+	stream := readingStream{
+		refs: chartReferences(r.Facts), question: req.Question, follow: req.ID != "",
+		seen: make(map[string]bool),
+		emit: func(delta string) error { return event(c, gin.H{"delta": delta}) },
+	}
+	cost, e := p.generate(c.Request.Context(), payload, stream.write)
+	if e == nil {
+		e = stream.flush()
+	}
+	if e != nil {
 		event(c, gin.H{"error": "解读中断，未保存。暂保留本次预扣额度，请核对后再试。"})
 		return
 	}
@@ -271,7 +272,11 @@ func (a *app) analyze(c *gin.Context) {
 		event(c, gin.H{"error": "额度结算失败，请联系管理员"})
 		return
 	}
-	r.Conversation = append(r.Conversation, message{"assistant", text.String()})
+	if stream.answer.Len() == 0 {
+		event(c, gin.H{"error": "本次回答未通过盘面核对，未保存。已按实际用量结算。"})
+		return
+	}
+	r.Conversation = append(r.Conversation, message{"assistant", stream.answer.String()})
 	history, _ := json.Marshal(r.Conversation)
 	var result sql.Result
 	if req.ID == "" {

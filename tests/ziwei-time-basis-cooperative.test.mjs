@@ -2,6 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {buildProfessionalChart,buildProfessionalChartAsync} from '../src/ziweiProfessional.js';
 import {compareZiweiTimeBases} from '../src/ziweiTimeBasisComparison.js';
 const fixtures=JSON.parse(readFileSync(new URL('./fixtures/ziwei-time-bases-1.158.json',import.meta.url),'utf8'));
+// Reproduce the original brightness convention and omit its new selector from this legacy snapshot.
+for(const f of fixtures)f.input.brightnessTable='iztro';
 const immediate={yieldControl:()=>Promise.resolve()},input=fixtures[0].input;
 // Keep the pre-1.159 fixture's complete chart/period comparison unchanged.
 // 1.184 adds clockSegments to group coverage; its contents have independent
@@ -10,7 +12,7 @@ const immediate={yieldControl:()=>Promise.resolve()},input=fixtures[0].input;
 // for missing region coordinates. The original payload still has to match.
 const hash=r=>{
  const legacy=JSON.parse(JSON.stringify(r),(key,value)=>{
-  if(key==='localTime')return undefined;
+  if(key==='localTime'||key==='brightnessTable')return undefined;
   if(value==='太阳时排盘需要出生地区提供代表经度。请选择具体地区，或改用钟表时间基准。')return '太阳时排盘需要出生地经度，请选择地区或手动填写。';
   return value;
  });
