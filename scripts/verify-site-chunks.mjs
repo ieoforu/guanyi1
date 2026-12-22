@@ -30,6 +30,11 @@ async function pageModules(file){
 const home=await pageModules('index.html');
 assert.deepEqual(await pageModules('invite.html'),home,'Invite page should load the same application');
 const {initial:ziweiInitial,deferred}=verifyZiweiChunkGraph(manifest,home);
+const topic=Object.keys(manifest).filter(k=>manifest[k].isDynamicEntry&&manifest[k].name==='ZiweiLiangReading');
+assert.equal(topic.length,1);
+assert(manifest[deferred[0]].dynamicImports.includes(topic[0]));
+assert(!closure(deferred[0]).has(topic[0])&&!ziweiInitial.has(topic[0])&&!home.has(topic[0]));
+deferred.push(topic[0]);
 assert(manifest[qimen]?.isDynamicEntry,'Qimen must remain a dynamic entry');
 assert(!home.has(qimen),'Home must not statically load the Qimen workbench');
 assert([...home].some(k=>manifest[k].dynamicImports?.includes(qimen)),'Qimen must be reachable from the site');

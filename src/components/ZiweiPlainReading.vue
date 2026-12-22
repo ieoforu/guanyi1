@@ -1,5 +1,5 @@
 <script setup>
-import {computed,ref,watch} from 'vue';
+import {computed,ref,watch,defineAsyncComponent} from 'vue';
 import {ArrowUp,ChevronLeft,ChevronRight} from 'lucide-vue-next';
 import {natalReading,palaceReading,palaceTitle,decadeChoices,periodReading,decadeTimeline} from '../ziweiPlainReading.js';
 import {resolveZiweiDecadeTarget} from '../ziweiDecadeYearNavigation.js';
@@ -8,6 +8,8 @@ import {ZIWEI_PALACE_NAMES} from '../ziweiBase.js';
 
 import {account,openPanel} from '../privateAccess.js';
 import {chartSummary} from '../ziweiPrivateFacts.js';
+const LiangReading=defineAsyncComponent(()=>import('./ZiweiLiangReading.vue'));
+const showLiang=ref(false);
 const props=defineProps({candidate:Object,selected:Object,tab:String,query:Object,date:String,first:String,hour:Number});
 const emit=defineEmits(['select','board','date','tab']);
 const chart=computed(()=>props.candidate.chart);
@@ -72,6 +74,10 @@ function setDate(e){
 <template>
 <section class="zr-reading" aria-label="白话解读">
   <button v-if="consultation" type="button" class="gy-consult" @click="openPanel(consultation)">✦　AI 深度解盘　↗</button>
+  <details class="zr-liang" @toggle="showLiang=$event.target.open">
+    <summary>飞星专题解读 <span>十二专题 · 本地查看</span></summary>
+    <LiangReading v-if="showLiang" :candidate="candidate" :date="date" :hour="hour" :periods="query?.periods" />
+  </details>
   <template v-if="tab==='natal'">
     <header>
       <small>本命 · 你做事的底色</small>
@@ -252,6 +258,10 @@ function setDate(e){
 </template>
 
 <style scoped>
+.zr-liang{border:1px solid #d8b58b33;border-radius:14px;margin:0 0 20px;background:#19151f}
+.zr-liang>summary{padding:14px 16px;color:#f1d29b;cursor:pointer;font-family:var(--serif)}
+.zr-liang>summary span{float:right;font:13px/30px sans-serif;color:#cbb5d1}
+@media(max-width:355px){.zr-liang>summary span{float:none;display:block}}
 .zr-reading{max-width:960px;margin:auto;color:#e0d7e5;line-height:1.85;letter-spacing:.025em;overflow-wrap:anywhere}
 .zr-lens{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 12px;font-size:14px;color:#cbb5d1}
 .zr-lens select{width:auto;min-height:42px;color-scheme:dark;color:#eed5ab;background:#201a27;border:1px solid #bfa47966;border-radius:9px;font-size:16px;padding:6px 10px}
