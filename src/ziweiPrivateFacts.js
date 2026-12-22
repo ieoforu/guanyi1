@@ -1,3 +1,4 @@
+import { careerFlightFacts } from './ziweiFeixingCareerFacts.js';
 import { reviewZiweiCandidateMutagens } from './ziweiCandidateMutagens.js';
 import { readPatternFrame } from './ziweiPatternReading.js';
 import { starLabel, roomLabel, combinationNotes, transformationNotes, patternNotes } from './ziweiPrivateEvidence.js';
@@ -112,5 +113,9 @@ export function chartSummary(candidate, query, tab, date, work = 'general', sele
     for (const story of reading.stories) notes.push(label + '参考情景 · ' + story.summary);
   }
   if (notes.length) lines.push('【本地规则参考，非盘面事实或实际经历】', ...notes);
-  return { title, facts: lines.join('\n') };
+  const base = lines.join('\n');
+  const career = careerFlightFacts(candidate);
+  const facts = career ? base + '\n' + career : base;
+  // Keep supplementary material from displacing the submitted chart.
+  return { title, facts: new TextEncoder().encode(facts).length <= 18000 ? facts : base };
 }

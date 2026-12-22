@@ -363,6 +363,10 @@ onMounted(() => {
             </template>
             <p v-if="stream" class="gy-text">{{ stream }}</p>
             <form v-if="account.ai" @submit.prevent="run(ask)">
+              <div v-if="(mode === 'ask' ? chart.facts : current.facts).includes('【梁氏飞星参考 ·')" class="gy-row">
+                <button type="button" @click="question = '升职后，哪些变化说明我有了实际决策权？'">看岗位职责</button>
+                <button type="button" @click="question = '岗位调整后，怎样判断加薪能否兑现？'">看薪酬兑现</button>
+              </div>
               <textarea
                 v-model="question"
                 aria-label="问题"

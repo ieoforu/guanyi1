@@ -217,7 +217,27 @@ func (a *app) analyze(c *gin.Context) {
 			fail(c, 400, "缺少命盘")
 			return
 		}
-		tag = hash(readingGuide(req.Facts, false) + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
+		r = record{ID: token(), Title: req.Title, Facts: req.Facts}
+	}
+	lastQuestion := ""
+	if n := len(r.Conversation); n >= 2 {
+		lastQuestion = r.Conversation[n-2].Content
+	}
+	base, note := careerContext(r.Facts, req.Question, lastQuestion)
+	refs := chartReferences(base)
+	if refs == nil {
+		note = ""
+	}
+	guide := readingGuide(base, req.ID != "")
+	if note != "" {
+		guide += "\n" + careerGuide
+	}
+	comparison := strings.Contains(note, "对照：教学表取")
+	if comparison {
+		guide += "\n" + careerComparisonGuide
+	}
+	if req.ID == "" {
+		tag = hash(guide + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
 		var id string
 		e = a.db.QueryRow("SELECT id FROM readings WHERE uid=? AND cache=?", uid, tag).Scan(&id)
 		if e == nil {
@@ -229,15 +249,27 @@ func (a *app) analyze(c *gin.Context) {
 			internal(c)
 			return
 		}
-		r = record{ID: token(), Title: req.Title, Facts: req.Facts}
 	}
 	if p.client == nil {
 		fail(c, 503, "深度解盘尚未启用，基础解盘可正常使用")
 		return
 	}
 	r.Conversation = append(r.Conversation, message{"user", req.Question})
-	messages := append([]message{{"system", readingGuide(r.Facts, req.ID != "")}}, r.Conversation...)
-	messages[1].Content = "命盘资料\n" + r.Facts + "\n提问\n" + messages[1].Content
+	messages := append([]message{{"system", guide}}, r.Conversation...)
+	// Earlier answers remain conversational context; their selected paths
+	// belong to those turns and must not become new reference rows.
+	for i, m := range messages {
+		if m.Role == "assistant" && strings.HasPrefix(m.Content, careerPrefix) {
+			if _, body, ok := strings.Cut(m.Content, "\n\n"); ok {
+				messages[i].Content = body
+			}
+		}
+	}
+	messages[1].Content = "命盘资料\n" + base + "\n提问\n" + messages[1].Content
+	if note != "" {
+		last := len(messages) - 1
+		messages[last].Content += "\n" + note
+	}
 	payload, _ := json.Marshal(gin.H{"model": p.model, "messages": messages, "max_tokens": maxOutput, "stream": true, "stream_options": gin.H{"include_usage": true}, "thinking": gin.H{"type": "disabled"}})
 	if len(payload) > 56000 {
 		fail(c, 400, "对话过长，请重新开始一次解读")
@@ -256,7 +288,7 @@ func (a *app) analyze(c *gin.Context) {
 	c.Header("Content-Type", "text/event-stream; charset=utf-8")
 	c.Header("X-Accel-Buffering", "no")
 	stream := readingStream{
-		refs: chartReferences(r.Facts), question: req.Question, follow: req.ID != "",
+		refs: refs, careerNote: note, comparison: comparison, question: req.Question, follow: req.ID != "",
 		seen: make(map[string]bool),
 		emit: func(delta string) error { return event(c, gin.H{"delta": delta}) },
 	}

@@ -196,14 +196,16 @@ func (s *readingStream) contradicts(sentence string) bool {
 }
 
 type readingStream struct {
-	refs     map[string]*placement
-	question string
-	follow   bool
-	pending  strings.Builder
-	received int
-	answer   strings.Builder
-	seen     map[string]bool
-	emit     func(string) error
+	careerNote string
+	comparison bool
+	refs       map[string]*placement
+	question   string
+	follow     bool
+	pending    strings.Builder
+	received   int
+	answer     strings.Builder
+	seen       map[string]bool
+	emit       func(string) error
 }
 
 func (s *readingStream) write(delta string) error {
@@ -264,11 +266,17 @@ func (s *readingStream) paragraph(line string) error {
 		keys = match[1]
 		line = strings.TrimSpace(line[len(match[0]):])
 	}
+	if s.comparison {
+		keys = ""
+	}
 	// Leave room for the practical conclusion after the cited paragraphs.
 	if keys != "" && !s.follow {
 		limit -= 55
 	}
 	var block []string
+	if s.answer.Len() == 0 && s.careerNote != "" {
+		block = append(block, s.careerNote+"\n")
+	}
 	for _, key := range keys {
 		b := string(key)
 		if s.seen[b] || len(s.seen) >= maxRefs {
@@ -284,7 +292,7 @@ func (s *readingStream) paragraph(line string) error {
 	remaining := limit - utf8.RuneCountInString(s.answer.String()) - utf8.RuneCountInString(strings.Join(block, "\n")) - 3
 	var body strings.Builder
 	for sentence := range strings.SplitAfterSeq(line, "。") {
-		if s.contradicts(sentence) {
+		if (s.comparison && comparisonClaim.MatchString(sentence)) || s.contradicts(sentence) {
 			continue
 		}
 		remaining -= utf8.RuneCountInString(sentence)

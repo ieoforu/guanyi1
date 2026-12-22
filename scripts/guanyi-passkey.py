@@ -99,6 +99,9 @@ with sync_playwright() as pw:
         preview=member.locator('dialog details .gy-text').inner_text()
         assert preview.startswith('十二宫 · 本命单宫\n解读中心 '+name+'（')
         assert member.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
+        for button, word in [('看岗位职责','决策权'),('看薪酬兑现','加薪')]:
+            click(member,button)
+            assert word in member.get_by_label('问题',exact=True).input_value()
         member.get_by_label('问题',exact=True).fill(question)
         with member.expect_request(lambda r: r.url.endswith('/api/readings') and r.method=='POST') as posted:
             click(member,'同意并生成解读')
@@ -108,9 +111,9 @@ with sync_playwright() as pw:
         if name=='夫妻宫':
             click(member,'关闭工作台')
     assert member.evaluate('async()=> (await (await fetch("/api/readings")).json()).length')==2
-    member.get_by_label('问题',exact=True).fill('请说明依据')
+    click(member,'看薪酬兑现')
     click(member,'发送追问')
-    member.get_by_text('示例解读。',exact=True).nth(1).wait_for()
+    member.locator('dialog .gy-text').filter(has_text='飞星参考（张世贤教学表，本命宫干）').filter(has_text='示例解读。').wait_for()
     rid=member.evaluate('async()=> (await (await fetch("/api/readings")).json())[0].id')
     assert status(owner,'readings/'+rid)==404
     click(member,'修改档案名称')
@@ -124,7 +127,7 @@ with sync_playwright() as pw:
     guest=browser.new_page()
     guest.goto(link)
     guest.get_by_text('仅供测试的摘录',exact=True).wait_for()
-    assert '请说明依据' not in guest.locator('body').inner_text()
+    assert '加薪能否兑现' not in guest.locator('body').inner_text()
     assert '仅自己可见的档案' not in guest.locator('body').inner_text()
     click(member,'关闭工作台')
     member.locator('.zr-tabs').get_by_role('button',name='流年',exact=True).click()
