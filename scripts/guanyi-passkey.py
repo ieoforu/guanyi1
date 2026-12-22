@@ -90,12 +90,26 @@ with sync_playwright() as pw:
     assert member.url == origin+'/#/ziwei'
     assert status(member,'admin/users')==403
     click(member,'关闭工作台')
+    member.locator('.zr-liang > summary').click()
+    fx=member.locator('.fx-reader')
+    fx.locator('select').first.select_option(label='房产与居住')
+    fx.locator('select').last.select_option(label='自由职业')
+    fx.get_by_text('另看置产资金',exact=False).click()
+    assert '家庭支持' in fx.inner_text() and '验收' in fx.inner_text()
+    assert member.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    member.locator('.zr-liang > summary').click()
     # The same question in two different palaces must not reopen the first archive.
     question='这个宫最需要注意什么？'
     for name in ['夫妻宫','官禄宫']:
         member.locator('.zp-palace').filter(has_text=name[:-1]).first.click()
         member.locator('.gy-consult').click()
         member.locator('dialog summary').click()
+        school=member.locator('.gy-choices select').first
+        school.select_option(label='中州参考')
+        assert '梁氏飞星参考' not in member.locator('dialog details .gy-text').inner_text()
+        school.select_option(label='梁氏飞星参考')
+        assert '梁氏飞星参考｜全盘' in member.locator('dialog details .gy-text').inner_text()
+        school.select_option(label='观易综合')
         preview=member.locator('dialog details .gy-text').inner_text()
         assert preview.startswith('十二宫 · 本命单宫\n解读中心 '+name+'（')
         assert member.evaluate('document.querySelector("dialog").scrollWidth <= document.querySelector("dialog").clientWidth')
@@ -132,6 +146,12 @@ with sync_playwright() as pw:
     click(member,'关闭工作台')
     member.locator('.zr-tabs').get_by_role('button',name='流年',exact=True).click()
     member.get_by_label('流年查询日期').fill('2027-07-01')
+    member.locator('.zr-liang > summary').click()
+    fx.get_by_text('本命、大限与流年',exact=False).click()
+    fx.get_by_text('流时命宫',exact=False).wait_for()
+    assert '流年官禄' in fx.inner_text()
+    assert member.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    member.locator('.zr-liang > summary').click()
     member.locator('.gy-consult').click()
     member.locator('dialog summary').click()
     annual=member.locator('dialog details .gy-text').inner_text()
@@ -141,6 +161,12 @@ with sync_playwright() as pw:
     click(member,'同意并生成解读')
     member.get_by_text('示例解读。',exact=True).wait_for()
     assert member.locator('dialog h3').inner_text()=='2027 年流年 · 丁未'
+    click(member,'关闭工作台')
+    member.locator('.gy-consult').click()
+    school.select_option(label='梁氏飞星参考')
+    member.locator('.gy-choices select').nth(1).select_option(label='房产与居住')
+    click(member,'同意并生成解读')
+    member.locator('dialog article .gy-text').filter(has_text='观易选宫 · 房产与居住').filter(has_text='示例解读。').wait_for()
     owner.on('dialog', lambda box:box.accept())
     click(owner,'停用')
     owner.get_by_text('测试成员 · 已停用').wait_for()

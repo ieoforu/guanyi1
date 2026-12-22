@@ -38,3 +38,15 @@ test('自化与两种四化表分别保留，重复承化星使整组参考暂�
   owner.majorStars = [...owner.majorStars, {name:'太阳'}];
   assert.equal(careerFlightFacts(board), '');
 });
+
+test('官财双向与同向多条完整列出，化科差异和未见提示都说明表别',()=>{
+  const sample=(date,time)=>careerFlightFacts(buildProfessionalChart({
+    date,time,gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',
+    dayBoundary:'midnight',transformationTable:'transcription',
+  }).candidates[0]);
+  const rows=sample('1989-06-07','14:00');
+  assert.match(rows,/财帛宫（未）辛干 → 巨门化禄 → 官禄宫（卯）/);
+  assert.match(rows,/财帛宫（未）辛干 → 文昌化忌 → 官禄宫（卯）/);
+  assert.match(sample('1989-06-19','08:00'),/按张世贤教学表，官禄与财帛之间未见直接.*\n.*\n.*仅当前排盘表/);
+  assert.match(careerFlightFacts(candidate('1990-06-15')), /报酬｜财帛宫（酉）乙干 → 天梁化权 → 官禄宫（巳）/);
+});

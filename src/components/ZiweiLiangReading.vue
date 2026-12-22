@@ -12,6 +12,8 @@ const reference=computed(()=>adaptLiangCandidate(props.candidate));
 const reading=computed(()=>readLiangTopic(reference.value,topic.value));
 const scope=computed(()=>reading.value.topic?.question && selectLiangScope(reference.value,reading.value.topic.question));
 const time=computed(()=>projectLiangLayers(props.candidate,props.date,props.hour,props.periods,reading.value.topic.from));
+const observations=computed(()=>reading.value.links?.filter(r=>r.reading&&!r.section.caveat&&
+  (!r.section.relevance||r.section.relevance==='direct'))||[]);
 const example=computed(()=>modernReading(reading.value.topic,stage.value));
 const describe=e=>e.from+e.stem+'干 · '+e.star+'化'+e.kind+' → '+e.to+'（'+e.toBranch+'）';
 </script>
@@ -25,6 +27,10 @@ const describe=e=>e.from+e.stem+'干 · '+e.star+'化'+e.kind+' → '+e.to+'（'
     </div>
     <h4>本命 · {{reading.topic.from}}与{{reading.topic.to}}</h4>
     <p>{{reading.summary}}</p>
+    <template v-if="observations.length">
+      <small>课件中的观察角度</small>
+      <p v-for="r in observations" :key="r.edge.key">{{r.edge.star}}化{{r.edge.kind}} · {{r.reading}}</p>
+    </template>
     <small>观易生活对照</small>
     <p>{{example}}</p>
     <details>

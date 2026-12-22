@@ -223,19 +223,12 @@ func (a *app) analyze(c *gin.Context) {
 	if n := len(r.Conversation); n >= 2 {
 		lastQuestion = r.Conversation[n-2].Content
 	}
-	base, note := careerContext(r.Facts, req.Question, lastQuestion)
-	refs := chartReferences(base)
-	if refs == nil {
-		note = ""
+	plan, valid := prepareReading(r.Facts, req.Question, lastQuestion, req.ID != "")
+	if !valid {
+		fail(c, 400, "解读方式与盘面依据不一致，请从命盘重新发起")
+		return
 	}
-	guide := readingGuide(base, req.ID != "")
-	if note != "" {
-		guide += "\n" + careerGuide
-	}
-	comparison := strings.Contains(note, "对照：教学表取")
-	if comparison {
-		guide += "\n" + careerComparisonGuide
-	}
+	base, guide, note := plan.base, plan.guide, plan.note
 	if req.ID == "" {
 		tag = hash(guide + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
 		var id string
@@ -288,7 +281,7 @@ func (a *app) analyze(c *gin.Context) {
 	c.Header("Content-Type", "text/event-stream; charset=utf-8")
 	c.Header("X-Accel-Buffering", "no")
 	stream := readingStream{
-		refs: refs, careerNote: note, comparison: comparison, question: req.Question, follow: req.ID != "",
+		refs: plan.refs, careerNote: note, comparison: plan.comparison, pure: plan.pure, question: req.Question, follow: req.ID != "",
 		seen: make(map[string]bool),
 		emit: func(delta string) error { return event(c, gin.H{"delta": delta}) },
 	}

@@ -198,6 +198,7 @@ func (s *readingStream) contradicts(sentence string) bool {
 type readingStream struct {
 	careerNote string
 	comparison bool
+	pure       bool
 	refs       map[string]*placement
 	question   string
 	follow     bool
@@ -261,12 +262,16 @@ func (s *readingStream) paragraph(line string) error {
 	if s.follow {
 		limit, maxRefs = 230, 1
 	}
+	// The verified, bounded appendix is additional to the model prose budget.
+	if s.careerNote != "" {
+		limit += utf8.RuneCountInString(s.careerNote) + 2
+	}
 	keys := ""
 	if match := citation.FindStringSubmatch(line); match != nil {
 		keys = match[1]
 		line = strings.TrimSpace(line[len(match[0]):])
 	}
-	if s.comparison {
+	if s.comparison || s.pure {
 		keys = ""
 	}
 	// Leave room for the practical conclusion after the cited paragraphs.
@@ -292,7 +297,7 @@ func (s *readingStream) paragraph(line string) error {
 	remaining := limit - utf8.RuneCountInString(s.answer.String()) - utf8.RuneCountInString(strings.Join(block, "\n")) - 3
 	var body strings.Builder
 	for sentence := range strings.SplitAfterSeq(line, "。") {
-		if (s.comparison && comparisonClaim.MatchString(sentence)) || s.contradicts(sentence) {
+		if ((s.comparison || s.pure) && comparisonClaim.MatchString(sentence)) || s.contradicts(sentence) {
 			continue
 		}
 		remaining -= utf8.RuneCountInString(sentence)

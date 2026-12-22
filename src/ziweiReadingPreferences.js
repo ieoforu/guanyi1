@@ -17,13 +17,13 @@ export const liangTopics = Object.freeze([
 
 export const lifeStages = Object.freeze({
   不指定:'仅核对可观察的变化，不假定年龄、身份或经历。',
-  儿童:'由照护者观察日常习惯与自主选择，不套成人职场和伴侣情境。',
-  学生:'用课程、社团与项目分工举例，把学习过程和考试结果分开。',
-  职场新人:'用试用目标、带教反馈和转正条件举例，区分学习任务与正式授权。',
-  成熟职场:'比较岗位职责、预算权限与实际考核，区分代理和正式任命。',
-  创业者:'核实客户、股权、经营权限与现金回收，分开公司和个人收支。',
-  自由职业:'对照交付、验收、尾款和复购，区分项目金额与可用结余。',
-  退休人士:'从自主安排、兴趣和家庭分工举例，不预设在职、再就业或调薪。',
+  儿童:'可以请照护者记下孩子在无人提醒时会主动做的事。',
+  学生:'回想一次课程或社团项目，哪些事由你自己决定，哪些需要老师确认？',
+  职场新人:'试用期里，带教交给你的任务有多少允许独立决定？可以对照试用目标和转正要求。',
+  成熟职场:'对照岗位说明和预算权限，看看代理期间的权限能否保留。',
+  创业者:'可以分别列出公司的现金流和自己的收入，核对股权对应的经营权限。',
+  自由职业:'回想最近的一次交付，客户验收后多久才付清尾款？',
+  退休人士:'可以从自己的时间安排、兴趣和家庭分工看起。',
 });
 
 export function modernReading(topic,stage) {
@@ -33,5 +33,12 @@ export function modernReading(topic,stage) {
     return '该专题的成人情境不适用于儿童。'+lifeStages[stage];
   if (stage==='退休人士' && ['事业与职业','财富与收入'].includes(topic.name))
     return lifeStages[stage]+'先确认实际参与的工作或收入来源。';
-  return (stage==='不指定'?'':lifeStages[stage])+topic.check+topic.limit;
+  const check=topic.check+topic.limit;
+  if(stage==='不指定')return check;
+  if(stage==='自由职业' && topic.name==='房产与居住')
+    return '如果项目验收后尾款晚到一个月，现有结余还能负担房租或月供吗？'+topic.limit;
+  const work=['事业与职业','财富与收入','创业与经营','合作与人际'].includes(topic.name);
+  if(work || ['学生','儿童','退休人士'].includes(stage))return lifeStages[stage]+check;
+  const scene={职场新人:'入职适应期',成熟职场:'工作稳定后',创业者:'业务忙碌时',自由职业:'项目密集时'}[stage];
+  return scene+'，哪些个人安排最容易被挤掉？'+check;
 }

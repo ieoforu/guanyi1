@@ -197,3 +197,22 @@ dialog.gy-desk {
 :global(body:has(.gy-desk[open])) {
   overflow: hidden;
 }
+.gy-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+  gap: 8px;
+  margin: 16px 0 10px;
+}
+.gy-choices label { min-width: 0; color: #d6bc95; font-size: 14px; }
+.gy-choices select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  border: 1px solid #ab88546e;
+  border-radius: 10px;
+  background: #201b19;
+  color: #f3e5ce;
+  font-size: 16px;
+  padding: 6px 8px;
+}

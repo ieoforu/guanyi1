@@ -1,8 +1,7 @@
-import {buildFeixingGraph} from './ziweiFeixing.js';
-import {validateFeixingReference} from './ziweiFeixingReference.js';
+import {adaptLiangCandidate} from './ziweiLiangAdapter.js';
 import {FEIXING_CAREER_RULES} from './ziweiFeixingCareer.js';
 
-export const careerFactsHeading = '【梁氏飞星参考 · 张世贤教学表 v1 · 本命宫干】';
+export const careerFactsHeading = '【梁氏飞星参考 · 张世贤教学表 v2 · 本命宫干】';
 
 const palaceLabel = name => name === '命宫' ? name : name + '宫';
 const connection = e => (e.from === '官禄' && e.to === '财帛') || (e.from === '财帛' && e.to === '官禄');
@@ -16,13 +15,13 @@ function describe(edge) {
 // The two question types are product choices. The underlying table and all
 // destinations come from the reviewed reference graph for this candidate.
 export function careerFlightFacts(candidate) {
-  const graph = buildFeixingGraph(candidate);
-  const reference = validateFeixingReference(graph);
+  const reference = adaptLiangCandidate(candidate);
   if (reference.status !== 'ready') return '';
-  const edges = reference.edges;
+  const {graph} = reference;
+  const edges = graph.edges;
   const power = edges.find(e => e.from === '官禄' && e.kind === '权');
   const rule = FEIXING_CAREER_RULES.find(r => r.to === power.to);
-  const lines = [careerFactsHeading];
+  const lines = [careerFactsHeading, '依据｜生年干 '+graph.yearStem+' · 排盘四化表 '+reference.table];
   const rows = new Map();
   function add(topic, edge) {
     const row = rows.get(edge.id) || {topics: [], text: describe(edge)};
@@ -30,21 +29,18 @@ export function careerFlightFacts(candidate) {
     rows.set(edge.id, row);
   }
   add('职责', power);
-  // Prefer a direct outgoing relation to pay. If absent, look for the
-  // reverse direction. Never turn an indirect path into a direct one.
-  const pay = edges.find(e => connection(e) && e.from === '官禄') || edges.find(connection);
-  if (pay) add('报酬', pay);
+  const pay = ['官禄','财帛'].flatMap(from=>edges.filter(e=>e.from===from&&connection(e)));
+  for (const edge of pay) add('报酬',edge);
   for (const {topics,text} of rows.values()) lines.push(topics.join('+') + '｜' + text);
-  if (!pay) lines.push('报酬｜此盘官禄与财帛之间未见直接宫干飞化。');
+  if (!pay.length) lines.push('报酬｜按张世贤教学表，官禄与财帛之间未见直接宫干飞化。');
   if (rule.status === 'held') {
     lines.push('职责｜课件对该落宫的文字有分歧，只引用位置。');
   } else {
     lines.push('职责｜课件释义：' + rule.reading);
   }
-  if (edges.filter(connection).length > 1) lines.push('报酬｜官禄与财帛另有直接飞化，本轮仅列一条。');
 
   // A changed table can create a connection as well as remove one.
-  for (const diff of graph.differences.filter(d => ['官禄','财帛'].includes(d.palace))) {
+  for (const diff of graph.differences.filter(d => ['官禄','财帛'].includes(d.palace)).sort((a,b)=>a.palace===b.palace?0:a.palace==='官禄'?-1:1)) {
     const original = edges.find(e => e.from === diff.palace && e.kind === diff.kind);
     const target = candidate.chart.palaces.find(p => [...p.majorStars,...p.supportStars].some(s => s.name === diff.current));
     if (!target) continue;

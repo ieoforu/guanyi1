@@ -16,8 +16,8 @@ export const teachingSections = Object.freeze([
   text:rule.reading??rule.angle??null, status:rule.status??'reviewed',
 })));
 const group = new Map([
-  ['命方',['命宫','财帛','官禄']],['福德方',['福德','夫妻','迁移']],
-  ['田宅方',['田宅','兄弟','疾厄']],['交友方',['交友','父母','子女']],
+  ['命三方',['命宫','财帛','官禄']],['福德三方',['福德','夫妻','迁移']],
+  ['田宅三方',['田宅','兄弟','疾厄']],['交友三方',['交友','父母','子女']],
 ].flatMap(([name,list])=>list.map(p=>[p,name])));
 
 export function indexLiangFacts(reference) {

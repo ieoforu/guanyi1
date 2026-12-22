@@ -2,10 +2,27 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
 import { X, KeyRound, ArrowLeft, Copy } from 'lucide-vue-next';
+import { liangTopics, lifeStages } from '../ziweiReadingPreferences.js';
 import NavSigil from './NavSigil.vue';
 import { account, api, setUser } from '../privateAccess.js';
 
 const props = defineProps({ chart: Object, initialRegistration: Boolean });
+const school = ref('观易综合'), focus = ref('随提问'), stage = ref('不指定');
+const hasFlight = facts => facts?.includes('【梁氏飞星参考 · 张世贤教学表 v2 · 本命宫干】');
+const pure = computed(()=>school.value==='梁氏飞星参考');
+const requestChart = computed(()=>{
+  if (!props.chart || !hasFlight(props.chart.facts)) return props.chart;
+  const chosen = pure.value && focus.value==='随提问' ? '全盘' : focus.value;
+  const base = school.value==='中州参考' ? props.chart.facts.split('\n【梁氏飞星参考')[0] : props.chart.facts;
+  const modeLine = school.value+'｜'+chosen+'｜'+stage.value;
+  const suffix = school.value==='观易综合' && chosen==='随提问' ? '' : ' · '+school.value+' · '+chosen;
+  return { title: (pure.value?'本命':props.chart.title)+suffix, facts: base+'\n【解读选择】'+modeLine };
+});
+const showCareer = computed(()=>{
+  const facts=mode.value==='ask'?requestChart.value?.facts:current.value?.facts;
+  const selected=facts?.split('【解读选择】')[1]?.split('｜')[1];
+  return hasFlight(facts) && ['随提问','全盘','事业与职业','财富与收入'].includes(selected||'随提问');
+});
 const emit = defineEmits(['close']);
 const dialog = ref(),
   mode = ref(props.chart ? 'ask' : 'desk'),
@@ -163,10 +180,12 @@ async function share(revoke) {
 }
 async function ask() {
   const q = question.value.trim();
+  if (mode.value==='ask' && new TextEncoder().encode(requestChart.value.facts).length>18000)
+    throw new Error('摘要超过上限，请缩小查询范围后再试。');
   const payload =
     mode.value === 'ask'
       ? {
-          ...props.chart,
+          ...requestChart.value,
           question: q || '请按所选范围解读，说明主要依据、制约条件和实际生活情景。',
         }
       : { id: current.value.id, question: q };
@@ -324,7 +343,7 @@ onMounted(() => {
             </div>
           </template>
           <template v-if="mode === 'ask' || mode === 'read'">
-            <h3>{{ mode === 'ask' ? chart.title : current.title }}</h3>
+            <h3>{{ mode === 'ask' ? requestChart.title : current.title }}</h3>
             <template v-if="mode === 'read'">
               <button
                 v-if="!editing"
@@ -340,9 +359,32 @@ onMounted(() => {
                 <button :disabled="!title.trim()">保存名称</button>
               </form>
             </template>
+            <template v-if="mode==='ask' && hasFlight(chart.facts)">
+              <div class="gy-choices">
+                <label>解盘方式
+                  <select v-model="school" :disabled="busy" @change="focus=pure?'全盘':'随提问'">
+                    <option>观易综合</option><option>中州参考</option><option>梁氏飞星参考</option>
+                  </select>
+                </label>
+                <label>专题
+                  <select v-model="focus" :disabled="busy">
+                    <option v-if="!pure">随提问</option><option>全盘</option>
+                    <option v-for="t in liangTopics" :key="t.name">{{ t.name }}</option>
+                  </select>
+                </label>
+                <label>举例情境
+                  <select v-model="stage" :disabled="busy">
+                    <option v-for="s in Object.keys(lifeStages)" :key="s">{{ s }}</option>
+                  </select>
+                </label>
+              </div>
+              <small v-if="pure">仅用本命宫干参考，沿当前盘安星，按张世贤教学表取证。原著安法待核，暂不推应期。</small>
+              <small v-else-if="school==='中州参考'">使用现行盘的星系、三方四正与格局，不加入飞星参考。</small>
+              <small v-else>随提问时仅在职责与报酬问题补充飞星。选全盘或专题可作交叉对照。</small>
+            </template>
             <details>
               <summary>查看命盘摘要</summary>
-              <p class="gy-text">{{ mode === 'ask' ? chart.facts : current.facts }}</p>
+              <p class="gy-text">{{ mode === 'ask' ? requestChart.facts : current.facts }}</p>
             </details>
             <template v-if="mode === 'read'">
               <article
@@ -363,7 +405,7 @@ onMounted(() => {
             </template>
             <p v-if="stream" class="gy-text">{{ stream }}</p>
             <form v-if="account.ai" @submit.prevent="run(ask)">
-              <div v-if="(mode === 'ask' ? chart.facts : current.facts).includes('【梁氏飞星参考 ·')" class="gy-row">
+              <div v-if="showCareer" class="gy-row">
                 <button type="button" @click="question = '升职后，哪些变化说明我有了实际决策权？'">看岗位职责</button>
                 <button type="button" @click="question = '岗位调整后，怎样判断加薪能否兑现？'">看薪酬兑现</button>
               </div>
@@ -377,7 +419,7 @@ onMounted(() => {
               ></textarea>
               <p>
                 <small
-                  >发送后，命盘摘要、问题和本次对话会交给 DeepSeek
+                  >发送后，服务端按所选方式整理依据，将相关资料、问题和对话交给 DeepSeek
                   并保存到私人档案。请勿填写姓名、联系方式等隐私。AI 解读可能有误，仅供参考。</small
                 >
               </p>
