@@ -114,7 +114,7 @@ func (p *placement) occupants() string {
 }
 
 func (s *readingStream) contradicts(sentence string) bool {
-	if contrary.MatchString(sentence) {
+	if contrary.MatchString(sentence) || s.wrongLanding(sentence) {
 		return true
 	}
 	for _, match := range directStar.FindAllStringSubmatch(sentence, -1) {
@@ -196,6 +196,7 @@ func (s *readingStream) contradicts(sentence string) bool {
 }
 
 type readingStream struct {
+	board      *flightBoard
 	careerNote string
 	comparison bool
 	pure       bool

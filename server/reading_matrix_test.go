@@ -23,11 +23,28 @@ func TestReadingMatrix(t *testing.T) {
 	if json.Unmarshal(raw, &samples) != nil || len(samples) != 112 {
 		t.Fatal("incomplete matrix")
 	}
-	turns, modes := 0, 0
+	turns, modes, edges := 0, 0, 0
 	for i, s := range samples {
 		_, b := splitFlights(s.Facts)
 		if b == nil {
 			t.Fatalf("unverified client record %d", i)
+		}
+		// Every genuine path must survive. Changing just the destination
+		// (without a branch hint) must be caught across both chart tables.
+		stream := readingStream{board: b, refs: chartReferences(s.Facts)}
+		for _, origin := range contract.Palaces {
+			for k := range kinds {
+				edge := b.edge(origin, k, contract.Teaching)
+				wrong := "命宫"
+				if edge.to.label() == wrong {
+					wrong = "财帛宫"
+				}
+				claim := edge.star + "化" + edge.kind + "飞入"
+				if stream.contradicts(edge.text()) || stream.contradicts(claim+edge.to.label()) || !stream.contradicts(claim+wrong) {
+					t.Fatalf("record %d landing %s", i, edge.text())
+				}
+				edges++
+			}
 		}
 		for _, q := range []string{"升职后，哪些变化说明我有了实际决策权？", "岗位调整后，怎样判断加薪能否兑现？", "升职加薪", "感情如何？"} {
 			plan, ok := prepareReading(s.Facts, q, "", false)
@@ -49,5 +66,5 @@ func TestReadingMatrix(t *testing.T) {
 			}
 		}
 	}
-	t.Logf("%d charts / %d question filters / %d topic-mode pairs", len(samples), turns, modes)
+	t.Logf("%d charts / %d question filters / %d topic-mode pairs / %d paired landing checks", len(samples), turns, modes, edges)
 }

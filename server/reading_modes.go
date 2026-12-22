@@ -122,6 +122,7 @@ func (b *flightBoard) overviewGlosses() string {
 }
 
 type readingPlan struct {
+	board             *flightBoard
 	base, guide, note string
 	refs              map[string]*placement
 	pure, comparison  bool
@@ -133,7 +134,7 @@ func prepareReading(facts, question, previous string, follow bool) (readingPlan,
 		return readingPlan{}, false
 	}
 	base, board := splitFlights(raw)
-	r := readingPlan{base: base, refs: chartReferences(base), guide: readingGuide(base, follow), pure: choice.mode == flightMode}
+	r := readingPlan{board: board, base: base, refs: chartReferences(base), guide: readingGuide(base, follow), pure: choice.mode == flightMode}
 	if r.pure {
 		if board == nil {
 			return readingPlan{}, false

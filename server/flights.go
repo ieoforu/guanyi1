@@ -89,9 +89,8 @@ func verifyBoard(refs map[string]*placement, basis string) *flightBoard {
 		name := strings.TrimSuffix(strings.TrimPrefix(p.roles[0], "本命"), "〔身宫〕")
 		if name == "命宫" {
 			life = i
-		} else {
-			name = strings.TrimSuffix(name, "宫")
 		}
+		name = palaceKey(name)
 		room := flightRoom{name, branch, string([]rune(stems)[(tiger+(i+10)%12)%10])}
 		b.rooms[name] = room
 		main := ""

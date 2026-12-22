@@ -230,7 +230,8 @@ func (a *app) analyze(c *gin.Context) {
 	}
 	base, guide, note := plan.base, plan.guide, plan.note
 	if req.ID == "" {
-		tag = hash(guide + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
+		// Invalidate pre-validation responses and separate different evidence selections.
+		tag = hash("landing-v1\x00" + note + "\x00" + guide + "\x00" + p.model + "\x00" + req.Facts + "\x00" + req.Question)
 		var id string
 		e = a.db.QueryRow("SELECT id FROM readings WHERE uid=? AND cache=?", uid, tag).Scan(&id)
 		if e == nil {
@@ -249,13 +250,14 @@ func (a *app) analyze(c *gin.Context) {
 	}
 	r.Conversation = append(r.Conversation, message{"user", req.Question})
 	messages := append([]message{{"system", guide}}, r.Conversation...)
-	// Earlier answers remain conversational context; their selected paths
-	// belong to those turns and must not become new reference rows.
+	stream := readingStream{
+		board: plan.board, refs: plan.refs, careerNote: note, comparison: plan.comparison, pure: plan.pure, question: req.Question, follow: req.ID != "",
+		seen: make(map[string]bool),
+		emit: func(delta string) error { return event(c, gin.H{"delta": delta}) },
+	}
 	for i, m := range messages {
-		if m.Role == "assistant" && strings.HasPrefix(m.Content, careerPrefix) {
-			if _, body, ok := strings.Cut(m.Content, "\n\n"); ok {
-				messages[i].Content = body
-			}
+		if m.Role == "assistant" {
+			messages[i].Content = stream.historyBody(m.Content)
 		}
 	}
 	messages[1].Content = "命盘资料\n" + base + "\n提问\n" + messages[1].Content
@@ -280,11 +282,6 @@ func (a *app) analyze(c *gin.Context) {
 	}
 	c.Header("Content-Type", "text/event-stream; charset=utf-8")
 	c.Header("X-Accel-Buffering", "no")
-	stream := readingStream{
-		refs: plan.refs, careerNote: note, comparison: plan.comparison, pure: plan.pure, question: req.Question, follow: req.ID != "",
-		seen: make(map[string]bool),
-		emit: func(delta string) error { return event(c, gin.H{"delta": delta}) },
-	}
 	cost, e := p.generate(c.Request.Context(), payload, stream.write)
 	if e == nil {
 		e = stream.flush()

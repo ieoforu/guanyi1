@@ -2,6 +2,7 @@ package main
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -17,24 +18,38 @@ var comparisonClaim = regexp.MustCompile("宫|飞化|四化|化[禄权科忌]|[�
 var (
 	dutyQuestion   = regexp.MustCompile("升职|晋升|升迁|升任|提拔|职级|职权|职责|职务|授权|权责|权限|决策权|拍板|带团队|带人|管理岗|分工|多干活|多做事|工作量|加活")
 	payQuestion    = regexp.MustCompile("加薪|涨薪|调薪|薪水|薪资|薪酬|工资|奖金|提成|待遇|报酬|绩效奖")
-	workQuestion   = regexp.MustCompile("工作|岗位|事业|职业|职位|职场|上班|劳动|接单|公司|老板|同事")
+	workQuestion   = regexp.MustCompile("工作|岗位|事业|职业|职位|职场|上班|办公|劳动|接单|公司|老板|同事")
 	returnQuestion = regexp.MustCompile("收入|回报|兑现|钱呢")
 	otherContext   = regexp.MustCompile("家庭|家务|家庭分工|夫妻|家人|父母|孩子|家里|退休|养老|社保|补贴|股票|房租|投资|基金|债券|股息|租金")
-	skipQuestion   = regexp.MustCompile("不问|不谈|不说|不看|不想(问|看|知道|谈)|别提|别说|不关心|不考虑|先放|不用(问|管|分析)|暂不|先不")
-	splitQuestion  = regexp.MustCompile("[，。？！；,!?;\\n]|只想知道|只问|只想问|只看|而是|想了解|但想问")
+	skipQuestion   = regexp.MustCompile("不问|不谈|不说|不看|不想|别提|别说|不关心|不考虑|先放|不用(问|管|分析)|暂不|先不|无关|没关系")
+	splitQuestion  = regexp.MustCompile("[，。？！；,!?;\\n]|只想|只关心|只问|只看|而是|想了解|但想问")
+	homeQuestion   = regexp.MustCompile("家务|家庭分工|在家.{0,6}分工|家里.{0,6}分工")
+	askedDirectly  = regexp.MustCompile("吗|呢|怎么|怎样|如何|是否|能否|多少|何时|什么时候|会不会|问|关心|想知道|想了解")
 )
 
+func householdTopic(text string) bool {
+	return homeQuestion.MatchString(text) && !workQuestion.MatchString(text)
+}
+
 func careerIntent(question, previous string) (duty, pay bool) {
-	prior := !otherContext.MatchString(previous) && (workQuestion.MatchString(previous) || dutyQuestion.MatchString(previous) || payQuestion.MatchString(previous))
-	context := prior || workQuestion.MatchString(question)
-	for _, clause := range splitQuestion.Split(question, -1) {
-		if skipQuestion.MatchString(clause) || otherContext.MatchString(clause) {
+	// A salary change may just set the scene for a household question.
+	// Keep separate, explicit work questions and distinguish remote work.
+	context := !otherContext.MatchString(previous) && !householdTopic(previous) &&
+		(workQuestion.MatchString(previous) || dutyQuestion.MatchString(previous) || payQuestion.MatchString(previous))
+	// Preserve the negative before splitting on a new “想了解” request.
+	clauses := splitQuestion.Split(strings.ReplaceAll(question, "不想了解", "不想问"), -1)
+	home := slices.ContainsFunc(clauses, householdTopic)
+	for _, clause := range clauses {
+		if skipQuestion.MatchString(clause) || otherContext.MatchString(clause) || householdTopic(clause) {
+			continue
+		}
+		if home && !askedDirectly.MatchString(clause) {
 			continue
 		}
 		isDuty := dutyQuestion.MatchString(clause)
+		context = context || workQuestion.MatchString(clause) || isDuty
 		duty = duty || isDuty
 		pay = pay || payQuestion.MatchString(clause) || returnQuestion.MatchString(clause) && (isDuty || context && len([]rune(clause)) <= 18)
-		context = context || isDuty
 	}
 	return
 }

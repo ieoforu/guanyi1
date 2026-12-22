@@ -34,6 +34,20 @@ func TestCareerContext(t *testing.T) {
 		{"钱先不谈，我只是多干活了吗？", "升职后能拍板吗？", true, false},
 		{"不问升职，只想知道加薪", "", false, true},
 		{"退休待遇呢？", "升职后能拍板吗？", false, false},
+		{"不问升职只关心加薪", "", false, true},
+		{"先不谈工资只关心能否升职", "", true, false},
+		{"我在家怎么分工？", "上次升职", false, false},
+		{"我只想问涨工资的事，跟升职无关。", "", false, true},
+		{"我不想升职，只想加薪。", "", false, true},
+		{"我不想加薪，只想增加决策权。", "", true, false},
+		{"我工资涨了，怎么分配家务？", "", false, false},
+		{"在家办公，团队怎么分工？", "", true, false},
+		{"工资会不会涨？家务怎么分工？", "", false, true},
+		{"我不想了解职级，只看奖金。", "", false, true},
+		{"不谈工资想了解能否升职", "", true, false},
+		{"在家办公时团队分工", "", true, false},
+		{"公司给我涨工资了，怎么分配家务？", "", false, false},
+		{"我在家怎么分工？工作会加薪吗？", "", false, true},
 	} {
 		base, n := careerContext(sample, v.q, v.prior)
 		if base != want || strings.Contains(n, dutyEdge) != v.duty || strings.Contains(n, payEdge) != v.pay {
