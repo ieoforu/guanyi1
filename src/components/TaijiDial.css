@@ -1,0 +1,52 @@
+.taiji-dial[data-s-taijidial] {
+  --turn: 0;
+  bottom: calc(var(--foot) + 24px);
+  transform: translateX(-50%);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+svg[data-s-taijidial] {
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  transition:
+    transform 0.24s ease,
+    filter 0.24s ease;
+}
+.fish[data-s-taijidial] {
+  transform: rotate(calc(var(--turn) * 1turn));
+}
+.elapsed[data-s-taijidial] {
+  stroke-dashoffset: calc(1 - var(--turn));
+}
+.paused svg[data-s-taijidial],
+.held svg[data-s-taijidial] {
+  filter: drop-shadow(0 0 7px #d8a44b70);
+}
+.held[data-s-taijidial] {
+  cursor: grabbing;
+}
+.held svg[data-s-taijidial] {
+  transform: scale(2.25);
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .taiji-dial[data-s-taijidial] {
+    left: 23%;
+    bottom: calc(var(--foot) + 6px);
+  }
+  .held svg[data-s-taijidial] {
+    transform: scale(1.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  svg[data-s-taijidial] {
+    transition: none;
+  }
+}

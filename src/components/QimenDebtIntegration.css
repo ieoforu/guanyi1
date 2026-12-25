@@ -1,0 +1,38 @@
+.qm-debt-integration[data-s-qimendebtintegration] {
+  border-top: 1px solid #a1824438;
+  margin: 22px 0;
+}
+.qm-debt-integration summary[data-s-qimendebtintegration] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-debt-integration p[data-s-qimendebtintegration] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-debt-integration h4[data-s-qimendebtintegration] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+}
+.qm-debt-integration h5[data-s-qimendebtintegration] {
+  font:
+    400 13px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+}
+.qm-debt-integration article[data-s-qimendebtintegration] {
+  border-bottom: 1px solid #9c7c4326;
+  padding: 10px 0;
+}
+.qm-debt-integration small[data-s-qimendebtintegration] {
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}

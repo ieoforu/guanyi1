@@ -6,7 +6,7 @@ import {verifyZiweiChunkGraph} from './ziwei-chunk-graph.mjs';
 const root=new URL('../dist/',import.meta.url);
 const manifest=JSON.parse(await readFile(new URL('.vite/manifest.json',root),'utf8'));
 const byFile=new Map(Object.entries(manifest).map(([key,m])=>[m.file,key]));
-const qimen='src/components/QimenWorkbench.vue';
+const qimen='src/components/QimenWorkbench.tsx';
 function closure(key,set=new Set()){
   if(set.has(key))return set;
   assert(manifest[key],`Missing manifest entry: ${key}`);

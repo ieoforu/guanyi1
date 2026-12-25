@@ -1,0 +1,77 @@
+.blind[data-s-ziweiblindreview] {
+  margin: 15px 0 24px;
+  border-block: 1px solid #ab8faa52;
+  padding: 6px 0;
+}
+.blind summary[data-s-ziweiblindreview] {
+  cursor: pointer;
+  color: #edd4ab;
+  line-height: 2;
+  min-height: 44px;
+  padding: 6px 0;
+}
+.blind .note[data-s-ziweiblindreview] {
+  font-size: 14px;
+  color: #c6b3ce;
+}
+.blind [role="alert"][data-s-ziweiblindreview] {
+  color: #ffb8a0;
+}
+.blind .actions[data-s-ziweiblindreview] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.blind .upload[data-s-ziweiblindreview],
+.blind button[data-s-ziweiblindreview],
+.blind select[data-s-ziweiblindreview],
+.blind input[type="date"][data-s-ziweiblindreview] {
+  position: relative;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  color: #efdeb0;
+  background: #2a2034;
+  border: 1px solid #b595ac80;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 7px 14px;
+}
+.blind input[type="file"][data-s-ziweiblindreview] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.blind button[data-s-ziweiblindreview]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.blind fieldset[data-s-ziweiblindreview] {
+  min-width: 0;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #b890594d;
+  border-radius: 8px;
+}
+.blind fieldset label[data-s-ziweiblindreview] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin: 8px 0;
+}
+.blind input[type="checkbox"][data-s-ziweiblindreview] {
+  accent-color: #debc86;
+  width: 18px;
+  height: 18px;
+}
+.blind[data-s-ziweiblindreview] :focus-visible,
+.blind .upload[data-s-ziweiblindreview]:focus-within {
+  outline: 2px solid #edcf96;
+}

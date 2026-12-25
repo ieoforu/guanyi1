@@ -1,0 +1,36 @@
+.qm-independent[data-s-qimenindependentreadings] {
+  border: 1px solid #9c7c433d;
+  padding: 20px;
+  margin: 30px 0;
+}
+.qm-independent > summary[data-s-qimenindependentreadings] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-independent p[data-s-qimenindependentreadings] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-independent h4[data-s-qimenindependentreadings] {
+  font:
+    400 17px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  overflow-wrap: anywhere;
+}
+.qm-independent article[data-s-qimenindependentreadings],
+.qm-independent section[data-s-qimenindependentreadings] {
+  border-top: 1px solid #9c7c4326;
+  margin-top: 20px;
+  padding-top: 12px;
+}
+@media (max-width: 760px) {
+  .qm-independent[data-s-qimenindependentreadings] {
+    padding: 15px;
+  }
+}

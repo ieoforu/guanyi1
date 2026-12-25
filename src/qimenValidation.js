@@ -31,7 +31,7 @@ export function reviewReadiness(record){
 
 export async function buildResultMaskedPacket(records){
  const cases=[];let excludedTests=0;
- // Vue records may be proxies. Snapshot plain JSON before async verification;
+ // Solid records may be proxies. Snapshot plain JSON before async verification;
  // structuredClone cannot clone proxies and edits must not race the export.
  const snapshot=JSON.parse(JSON.stringify(records));
  for(const record of snapshot){

@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';
 import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessional.js';
 import {buildZiweiDecadeYearNavigation} from '../src/ziweiDecadeYearNavigation.js';

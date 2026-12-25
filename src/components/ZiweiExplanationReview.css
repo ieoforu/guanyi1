@@ -1,0 +1,126 @@
+.zer[data-s-ziweiexplanationreview] {
+  margin: 26px 0;
+  padding: 22px 0;
+  border-block: 1px solid #b799c338;
+}
+.zer header[data-s-ziweiexplanationreview] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.zer h4[data-s-ziweiexplanationreview] {
+  font-size: 18px;
+  font-weight: 500;
+  color: #e0c28f;
+  margin: 0;
+}
+.zer h5[data-s-ziweiexplanationreview] {
+  font-size: 16px;
+  font-weight: 500;
+  color: #d8bfdf;
+  margin: 15px 0;
+}
+.zer p[data-s-ziweiexplanationreview],
+.zer li[data-s-ziweiexplanationreview] {
+  font-size: 14px;
+  color: #bfa7ca;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.zer label[data-s-ziweiexplanationreview] {
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+  color: #c7b4d2;
+  margin: 18px 0;
+  min-width: 0;
+}
+.zer input[data-s-ziweiexplanationreview],
+.zer textarea[data-s-ziweiexplanationreview],
+.zer select[data-s-ziweiexplanationreview] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  background: #0c0b12;
+  color: #ede5f0;
+  border: 1px solid #a88db23d;
+  border-radius: 5px;
+  padding: 10px 12px;
+  min-height: 46px;
+  color-scheme: dark;
+}
+.zer textarea[data-s-ziweiexplanationreview] {
+  resize: vertical;
+}
+.zer button[data-s-ziweiexplanationreview] {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: #d7c0df;
+  background: #302137;
+  border: 1px solid #b49cc83c;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zer[data-s-ziweiexplanationreview]
+  :is(button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid #d1acd4;
+  outline-offset: 2px;
+}
+.zer details[data-s-ziweiexplanationreview],
+.zer-current[data-s-ziweiexplanationreview],
+.zer-summary[data-s-ziweiexplanationreview],
+.zer article[data-s-ziweiexplanationreview] {
+  border-top: 1px solid #ae8dbe25;
+  margin-top: 20px;
+  padding-top: 12px;
+}
+.zer summary[data-s-ziweiexplanationreview] {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  color: #cdb2d8;
+  line-height: 1.9;
+}
+.zer ul[data-s-ziweiexplanationreview] {
+  padding-left: 22px;
+}
+.zer li[data-s-ziweiexplanationreview] {
+  margin: 12px 0;
+}
+.zer small[data-s-ziweiexplanationreview] {
+  display: block;
+  color: #a78bb6;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.zer a[data-s-ziweiexplanationreview] {
+  color: #cdb0d8;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zer blockquote[data-s-ziweiexplanationreview] {
+  border-left: 2px solid #ad8cbd66;
+  margin: 15px 0;
+  padding: 0 15px;
+}
+.zer .zer-note[data-s-ziweiexplanationreview] {
+  font-size: 13px;
+  color: #a78bb6;
+}
+@media (max-width: 650px) {
+  .zer header[data-s-ziweiexplanationreview] {
+    align-items: start;
+    flex-direction: column;
+  }
+  .zer-fields[data-s-ziweiexplanationreview] {
+    grid-template-columns: 1fr;
+  }
+}

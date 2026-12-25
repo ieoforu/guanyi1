@@ -1,8 +1,9 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView} from "./solid-harness.mjs";
+import test,{before} from 'node:test';import assert from 'node:assert/strict';import {load} from 'cheerio';
 import {professionalLifecycle,setProfessionalInput} from './ziwei-professional-lifecycle-fixture.mjs';
-let server,Component;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});Component=(await server.ssrLoadModule('/src/components/ZiweiProfessional.vue')).default;});after(async()=>{await server?.close();});
+let Component;before(async()=>{Component=(await loadView('/src/components/ZiweiProfessional.tsx')).default;});
 const lunar={calendarType:'lunar',lunarYear:2023,lunarMonth:2,lunarDay:16,isLeapMonth:true,time:'01:30',gender:'男',recordBasis:'standard-beijing',calculationBasis:'mean-solar',longitude:90,dayBoundary:'compare'};
-async function render(input,index=0){const Wrapped={...Component,async setup(props,ctx){const s=Component.setup(props,ctx);s.form.value={...s.form.value,...input};await s.create();s.selectedId.value=s.packet.value.candidates[index].id;return s;}};return load(await renderToString(createSSRApp(Wrapped)));}
+async function render(input,index=0){const Wrapped={...Component,async setup(props,ctx){const s=Component.setup(props,ctx);s.form.value={...s.form.value,...input};await s.create();s.selectedId.value=s.packet.value.candidates[index].id;return s;}};return load(await renderMarkup(scenario(Wrapped)));}
 test('实际校正明细并列原输入、折合公历及本盘采用农历，两种晚子候选不重写原输入',async()=>{
  for(const [index,day] of [[0,'十五'],[1,'十六']]){
   const $=await render(lunar,index),rows={};$('.zp-correction dl>div').each((_,e)=>{rows[$(e).find('dt').text()]=$(e).find('dd').text();});

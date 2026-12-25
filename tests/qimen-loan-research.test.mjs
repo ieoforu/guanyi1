@@ -40,6 +40,6 @@ test('贷款研究没有进入正式方法、报告或生产导入，已有讨�
  const r=makeQimenReport(castQimen('1998-08-04T20:54'),{asker:'研究隔离测试',purpose:'界面测试',category:'回款',methodCase:'debt-collection',questions:'这笔贷款审批能否通过？',success:'全部借款实际收回',deadline:'2027-12-31'});
  assert.equal(r.questions[0].ruleAssessment.issued,false);assert(r.questions[0].ruleAssessment.gates.some(g=>g.id==='EVENT-SCOPE'));
  assert.doesNotMatch(JSON.stringify(r),/GY-QM-LOAN-APPLICATION-RESEARCH|LOAN-BORROWER-CONTROLS/);
- const files=(await readdir(new URL('../src/',import.meta.url))).filter(n=>/\.(js|vue)$/.test(n));
+ const files=(await readdir(new URL('../src/',import.meta.url))).filter(n=>/\.(js|tsx)$/.test(n));
  for(const name of files)assert.doesNotMatch(await readFile(new URL('../src/'+name,import.meta.url),'utf8'),/scripts\/research\/qimen-loan|qimen-loan-application/);
 });

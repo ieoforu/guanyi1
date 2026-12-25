@@ -1,0 +1,36 @@
+.ztbc[data-s-ziweitimebasiscoverage] {
+  margin: 22px 0;
+  padding: 15px 0;
+  border-block: 1px solid #ae8dbe35;
+}
+.ztbc h5[data-s-ziweitimebasiscoverage],
+.ztbc h6[data-s-ziweitimebasiscoverage] {
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 500;
+  color: #d4b9df;
+  margin: 0;
+}
+.ztbc p[data-s-ziweitimebasiscoverage],
+.ztbc li[data-s-ziweitimebasiscoverage] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}
+.ztbc ul[data-s-ziweitimebasiscoverage] {
+  padding-left: 22px;
+}
+.ztbc summary[data-s-ziweitimebasiscoverage] {
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.9;
+  padding: 10px 0;
+  color: #d2b7dd;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ztbc summary[data-s-ziweitimebasiscoverage]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

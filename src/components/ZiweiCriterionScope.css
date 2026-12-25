@@ -1,0 +1,19 @@
+.zq-criterion-scope[data-s-ziweicriterionscope] {
+  margin: 12px 0;
+}
+.zq-criterion-scope summary[data-s-ziweicriterionscope] {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #d0b8db;
+}
+.zq-criterion-scope p[data-s-ziweicriterionscope] {
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 8px 0;
+}
+.zq-criterion-scope ul[data-s-ziweicriterionscope] {
+  padding-left: 20px;
+  margin: 6px 0;
+}

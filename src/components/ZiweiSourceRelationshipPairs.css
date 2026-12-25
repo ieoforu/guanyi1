@@ -1,0 +1,44 @@
+.zrp[data-s-ziweisourcerelationshippairs] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zrp summary[data-s-ziweisourcerelationshippairs] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #cbb0d7;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zrp p[data-s-ziweisourcerelationshippairs],
+.zrp li[data-s-ziweisourcerelationshippairs] {
+  font-size: 14px;
+  color: #b6a0c3;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.zrp h5[data-s-ziweisourcerelationshippairs] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #dfc6e6;
+  margin: 0;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zrp article[data-s-ziweisourcerelationshippairs] {
+  border-top: 1px solid #ad8bb925;
+  padding: 15px 0;
+}
+.zrp ul[data-s-ziweisourcerelationshippairs] {
+  padding-left: 20px;
+}
+.zrp small[data-s-ziweisourcerelationshippairs] {
+  display: block;
+  font-size: 13px;
+  color: #a58bb2;
+}
+.zrp a[data-s-ziweisourcerelationshippairs] {
+  color: #cbb0d7;
+  text-decoration: underline;
+}

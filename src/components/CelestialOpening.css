@@ -1,0 +1,251 @@
+@font-face {
+  font-family: GuanyiBrush;
+  src: url("../assets/guanyi.woff") format("woff");
+  font-display: swap;
+}
+.sky[data-s-celestialopening] {
+  container-type: size;
+  font-family: "Songti SC", "Noto Serif SC", SimSun, serif;
+}
+.sky[data-s-celestialopening] > * {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+.sky .panorama[data-s-celestialopening],
+.sky canvas[data-s-celestialopening] {
+  inset: 0;
+  translate: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.panorama[data-s-celestialopening] {
+  background:
+    linear-gradient(
+      #04030338,
+      transparent 15%,
+      transparent 62%,
+      #080504b3 66%,
+      #060403de 78%,
+      #06040377 90%,
+      #060504
+    ),
+    url("../assets/dawn.webp") center top / 100% 107.5% no-repeat;
+}
+@container (min-aspect-ratio: 6/5) {
+  .panorama[data-s-celestialopening] {
+    background:
+      radial-gradient(
+        ellipse 22% 14% at 50% 71%,
+        #080402e6,
+        #06030291 58%,
+        transparent
+      ),
+      url("../assets/horizon.webp") center top / 100% 97.5% no-repeat;
+  }
+}
+.sky canvas[data-s-celestialopening] {
+  display: block;
+}
+.gold[data-s-celestialopening] {
+  color: transparent;
+  background: linear-gradient(
+    170deg,
+    #ffdc93 8%,
+    #fff8dc 30%,
+    #efb65d 66%,
+    #ad591d 97%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 1px 5px #f492222e);
+}
+.word[data-s-celestialopening],
+.arts[data-s-celestialopening],
+.motto[data-s-celestialopening] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.word[data-s-celestialopening] {
+  top: 3%;
+  letter-spacing: 0.92em;
+  text-indent: 0.92em;
+  font:
+    600 clamp(10px, 1.83cqh, 24px) Georgia,
+    serif;
+}
+.word[data-s-celestialopening]::before,
+.word[data-s-celestialopening]::after,
+.arts[data-s-celestialopening]::before,
+.arts[data-s-celestialopening]::after,
+.motto[data-s-celestialopening]::before,
+.motto[data-s-celestialopening]::after {
+  content: "";
+  width: 4.5cqh;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f6c479);
+}
+.word[data-s-celestialopening]::after,
+.arts[data-s-celestialopening]::after,
+.motto[data-s-celestialopening]::after {
+  transform: rotate(180deg);
+}
+.sky h1[data-s-celestialopening],
+.motto[data-s-celestialopening] {
+  font-family: GuanyiBrush, "Songti SC", serif;
+  font-weight: 400;
+  line-height: 1.13;
+}
+.sky h1[data-s-celestialopening] {
+  top: 9%;
+  font-size: min(9.45cqh, 17cqw);
+  margin: 0;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+.sky h1 span[data-s-celestialopening],
+.motto span[data-s-celestialopening] {
+  display: block;
+}
+.sky h1 i[data-s-celestialopening] {
+  font:
+    400 0.18em/1.65 GuanyiBrush,
+    serif;
+  padding: 0 0.1em;
+  background: #941c09;
+  color: #f4b660;
+  position: absolute;
+  left: 100%;
+  bottom: 17%;
+  letter-spacing: 0;
+  text-indent: 0;
+  rotate: 5deg;
+  border: 1px solid #a92b10;
+  border-radius: 46% 42% 41% 32%;
+}
+.arts[data-s-celestialopening],
+.line[data-s-celestialopening],
+.down[data-s-celestialopening] {
+  font-weight: 500;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 12px #ad6027a3;
+}
+.arts[data-s-celestialopening]::before,
+.arts[data-s-celestialopening]::after,
+.motto[data-s-celestialopening]::before,
+.motto[data-s-celestialopening]::after {
+  width: min(11cqw, 7cqh);
+  height: 1.9cqh;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 22'%3E%3Cpath d='M0 15H50c-6-5-2-11 4-9 4-8 18-6 17 3-1 4-7 3-6 0m4-3c11-6 14 8 6 8-5 0-4-4-3-5m-18 4c-5 3-2 7 4 7H90' stroke='%23e9b567' fill='none' stroke-width='1.4'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.arts[data-s-celestialopening]::after,
+.motto[data-s-celestialopening]::after {
+  transform: scaleX(-1);
+}
+.motto[data-s-celestialopening] {
+  text-indent: 0.23em;
+}
+.line[data-s-celestialopening] {
+  line-height: 1.4;
+  margin: 0;
+  text-indent: 0.32em;
+}
+.sky-enter[data-s-celestialopening] {
+  color: #251207;
+  place-items: center;
+  padding: 0;
+  font:
+    700 min(5.2cqw, 3.45cqh)/1 "Songti SC",
+    "Noto Serif SC",
+    SimSun,
+    serif;
+  filter: drop-shadow(0 0 9px #f47f154d);
+  transition:
+    filter 0.3s,
+    scale 0.3s;
+}
+.sky-enter svg[data-s-celestialopening] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sky-enter span[data-s-celestialopening] {
+  position: relative;
+  text-shadow: 0 1px 1px #fff5bd;
+}
+.sky-enter[data-s-celestialopening]:before,
+.sky-enter[data-s-celestialopening]:after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  width: 68%;
+  height: 26%;
+  top: -7%;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse closest-side,
+    #fffce7,
+    #ffbe53a6 22%,
+    transparent
+  );
+}
+.sky-enter[data-s-celestialopening]:after {
+  top: auto;
+  bottom: -7%;
+}
+.sky-enter[data-s-celestialopening]:hover {
+  filter: drop-shadow(0 0 13px #ff9e32a1) brightness(1.1);
+  scale: 1.025;
+}
+.sky-enter[data-s-celestialopening]:active {
+  scale: 0.98;
+}
+.down[data-s-celestialopening] {
+  font-size: clamp(11px, 1.75cqh, 22px);
+  padding: 0 15px;
+}
+.down svg[data-s-celestialopening] {
+  display: block;
+  color: #ffdb8d;
+  width: 3.2cqh;
+  height: 2.7cqh;
+  margin: 0 auto 0.7cqh;
+  animation: beckon-celestialopening 2s ease-in-out infinite;
+}
+@keyframes beckon-celestialopening {
+  50% {
+    transform: translateY(3px);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .down svg[data-s-celestialopening] {
+    animation: none;
+  }
+  .sky-enter[data-s-celestialopening] {
+    transition: none;
+  }
+}
+@container (max-height:420px) {
+  .sky-enter[data-s-celestialopening] {
+    min-height: 30px;
+    width: clamp(145px, 44cqh, 210px);
+    font-size: 14px;
+  }
+  .down[data-s-celestialopening] {
+    min-height: 24px;
+    font-size: 9px;
+  }
+  .line[data-s-celestialopening] {
+    font-size: 10px;
+  }
+  .arts[data-s-celestialopening] {
+    font-size: 9px;
+  }
+}

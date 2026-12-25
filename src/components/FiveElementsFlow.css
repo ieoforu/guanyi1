@@ -1,0 +1,237 @@
+.five-flow[data-s-fiveelementsflow] {
+  padding-bottom: 80px;
+}
+.five-flow-art[data-s-fiveelementsflow] {
+  margin: -8px auto 0;
+}
+.five-flow-art svg[data-s-fiveelementsflow] {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  position: relative;
+}
+.five-aurora[data-s-fiveelementsflow] {
+  inset: 5%;
+  filter: blur(55px);
+  background:
+    radial-gradient(at 50% 6%, #38c08f, transparent 33%),
+    radial-gradient(at 94% 35%, #ff6849, transparent 36%),
+    radial-gradient(at 80% 90%, #cb9633, transparent 32%),
+    radial-gradient(at 16% 90%, #a6c2d7, transparent 31%),
+    radial-gradient(at 5% 35%, #227be4, transparent 34%);
+}
+.phase-outer[data-s-fiveelementsflow],
+.phase-inner[data-s-fiveelementsflow] {
+  stroke: #b9b2a018;
+  fill: none;
+  stroke-width: 0.7;
+}
+.phase-inner[data-s-fiveelementsflow] {
+  stroke-dasharray: 1 12;
+}
+.phase-route > path[data-s-fiveelementsflow] {
+  stroke-width: 1.15;
+  opacity: 0.43;
+  transition:
+    opacity 0.9s,
+    stroke-width 0.9s;
+}
+.phase-route.phase-restraint > path[data-s-fiveelementsflow]:first-child {
+  stroke-dasharray: 3 6;
+  stroke-width: 1;
+  opacity: 0.29;
+}
+.phase-route .phase-traveller[data-s-fiveelementsflow] {
+  opacity: 0.42;
+  filter: drop-shadow(0 0 4px var(--flow-color));
+}
+.phase-route > text[data-s-fiveelementsflow] {
+  text-anchor: middle;
+  dominant-baseline: central;
+  font:
+    11px "SimSun",
+    serif;
+  opacity: 0.58;
+  paint-order: stroke;
+  stroke: #080e10;
+  stroke-width: 8px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.phase-route.phase-active > path[data-s-fiveelementsflow] {
+  opacity: 0.95;
+  stroke-width: 1.8;
+}
+.phase-route.phase-restraint.phase-active
+  > path[data-s-fiveelementsflow]:first-child {
+  opacity: 0.85;
+  stroke-width: 1.4;
+}
+.phase-route .phase-route-bloom[data-s-fiveelementsflow] {
+  opacity: 0;
+  stroke-width: 6;
+  stroke-dasharray: none;
+}
+.phase-route.phase-active .phase-route-bloom[data-s-fiveelementsflow] {
+  opacity: 0.28;
+}
+.phase-active > text[data-s-fiveelementsflow],
+.phase-active .phase-traveller[data-s-fiveelementsflow] {
+  opacity: 1;
+}
+.phase-heart[data-s-fiveelementsflow] {
+  stroke: #a6b0a522;
+  stroke-width: 0.7;
+}
+.phase-node[data-s-fiveelementsflow] {
+  cursor: pointer;
+  outline: none;
+}
+.phase-node-rim[data-s-fiveelementsflow] {
+  stroke-width: 0.8;
+  transition:
+    opacity 0.8s,
+    stroke-width 0.8s;
+}
+.phase-node-aura[data-s-fiveelementsflow] {
+  stroke-width: 0.6;
+  transition: opacity 0.8s;
+}
+.phase-node > text[data-s-fiveelementsflow] {
+  font:
+    15px "SimSun",
+    serif;
+  letter-spacing: 3px;
+  pointer-events: none;
+}
+.phase-node-active .phase-node-aura[data-s-fiveelementsflow] {
+  opacity: 0.7;
+}
+.phase-node-active .phase-node-rim[data-s-fiveelementsflow] {
+  opacity: 1;
+  stroke-width: 1.3;
+}
+.phase-node-fed .phase-node-aura[data-s-fiveelementsflow] {
+  opacity: 0.36;
+}
+.phase-node-balanced .phase-node-aura[data-s-fiveelementsflow] {
+  opacity: 0.36;
+  stroke-dasharray: 2 5;
+}
+.phase-node-active > g[data-s-fiveelementsflow] {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+.phase-node:focus-visible .phase-node-aura[data-s-fiveelementsflow] {
+  opacity: 1;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.phase-center text[data-s-fiveelementsflow] {
+  fill: #d6cdb7;
+  font:
+    21px "SimSun",
+    serif;
+  letter-spacing: 4px;
+}
+.phase-center .phase-center-sub[data-s-fiveelementsflow] {
+  font: 8px sans-serif;
+  fill: #8e978f;
+  letter-spacing: 1.5px;
+}
+.phase-controls[data-s-fiveelementsflow] {
+  margin: -3px 20px 0;
+}
+.phase-legend span[data-s-fiveelementsflow] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.phase-legend i[data-s-fiveelementsflow] {
+  display: block;
+  width: 24px;
+  height: 0;
+  border-top: 1px solid #becbb1;
+}
+.phase-legend .legend-restraint[data-s-fiveelementsflow] {
+  border-top: 1px dashed #9aaab8;
+}
+.phase-pause[data-s-fiveelementsflow] {
+  color: #bdc7b3;
+  place-items: center;
+  border: 1px solid #a7b19a2b;
+  background: #10181666;
+}
+.phase-pause[data-s-fiveelementsflow]:hover,
+.phase-pause[data-s-fiveelementsflow]:focus-visible {
+  border-color: #a7b19a99;
+  outline: 1px solid #a7b19a55;
+  outline-offset: 3px;
+}
+.phase-description[data-s-fiveelementsflow] {
+  margin: 24px 20px 0;
+}
+.phase-description > div[data-s-fiveelementsflow] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.phase-description span[data-s-fiveelementsflow] {
+  font:
+    23px "SimSun",
+    serif;
+  letter-spacing: 4px;
+  transition: color 0.8s;
+}
+.phase-description i[data-s-fiveelementsflow] {
+  font:
+    12px "SimSun",
+    serif;
+  font-style: normal;
+  color: #7b887c;
+}
+.phase-description > p[data-s-fiveelementsflow] {
+  max-width: 500px;
+  margin: 12px auto 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: #9c998f;
+  line-height: 2.2;
+}
+.phase-touch-hint[data-s-fiveelementsflow] {
+  margin: 10px 20px 0;
+}
+@media (max-width: 760px) {
+  .five-flow-art[data-s-fiveelementsflow] {
+    width: 96vw;
+    margin: 0 auto;
+  }
+  .five-aurora[data-s-fiveelementsflow] {
+    filter: blur(30px);
+  }
+  .phase-controls[data-s-fiveelementsflow] {
+    gap: 18px;
+  }
+  .phase-legend[data-s-fiveelementsflow] {
+    gap: 15px;
+    font-size: 9px;
+  }
+  .phase-description[data-s-fiveelementsflow] {
+    margin-top: 20px;
+    min-height: 94px;
+  }
+  .phase-description > div[data-s-fiveelementsflow] {
+    gap: 13px;
+  }
+  .phase-description span[data-s-fiveelementsflow] {
+    font-size: 21px;
+    letter-spacing: 3px;
+  }
+  .phase-description > p[data-s-fiveelementsflow] {
+    font-size: 10px;
+    max-width: 300px;
+  }
+  .five-flow[data-s-fiveelementsflow] {
+    padding-bottom: 60px;
+  }
+}

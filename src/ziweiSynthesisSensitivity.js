@@ -83,7 +83,7 @@ export function compareSynthesizedReadings(records){
   return {id,title,methodId,methodName,values,hasProductOrganization:values.some(v=>v.productOrganization),knownDifferences,sourceDifferences,hasDifferences:different,status:known.length!==values.length?'held':different?'different':'same'};
  });
 }
-export async function compareZiweiSynthesis(packet,topicId,date,timeIndex=0,{shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function compareZiweiSynthesis(packet,topicId,date,timeIndex=0,{shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  parseZiweiWallTime(date+'T12:00');
  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12)throw new Error('请选择有效查询时辰。');
  if(!PROFESSIONAL_TOPICS.some(t=>t.id===topicId))throw new Error('请选择有效主题。');

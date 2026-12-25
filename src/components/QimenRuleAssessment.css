@@ -1,0 +1,30 @@
+.qm-rule-assessment[data-s-qimenruleassessment] {
+  border: 0;
+  border-top: 1px solid #a1824438;
+  padding: 15px 0 0;
+}
+.qm-rule-assessment summary[data-s-qimenruleassessment] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-rule-assessment p[data-s-qimenruleassessment] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-rule-assessment h4[data-s-qimenruleassessment] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+}
+.qm-rule-assessment small[data-s-qimenruleassessment] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}

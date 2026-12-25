@@ -1,0 +1,106 @@
+.zmm details[data-s-ziweimigrationmatrix] {
+  margin: 12px 0;
+  border: 1px solid #b699c435;
+  border-radius: 6px;
+  padding: 0 12px;
+}
+.zmm summary[data-s-ziweimigrationmatrix] {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #d5b6df;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zmm-row[data-s-ziweimigrationmatrix] {
+  border-top: 1px solid #b699c42e;
+  padding: 12px 0;
+}
+.zmm h5[data-s-ziweimigrationmatrix] {
+  color: #dec08f;
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 12px;
+  line-height: 1.8;
+}
+.zmm h5 small[data-s-ziweimigrationmatrix] {
+  display: block;
+  color: #bba1c8;
+  font-size: 12px;
+  font-weight: 400;
+}
+.zmm-value[data-s-ziweimigrationmatrix] {
+  border: 1px solid #b699c42a;
+  padding: 12px;
+}
+.zmm h6[data-s-ziweimigrationmatrix] {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d9bce1;
+  margin: 0 0 8px;
+}
+.zmm p[data-s-ziweimigrationmatrix],
+.zmm li[data-s-ziweimigrationmatrix] {
+  color: #c2aacd;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zmm p[data-s-ziweimigrationmatrix] {
+  margin: 8px 0;
+}
+.zmm ul[data-s-ziweimigrationmatrix] {
+  padding-left: 18px;
+  margin: 8px 0;
+}
+.zmm strong[data-s-ziweimigrationmatrix] {
+  font-weight: 500;
+  color: #dec08f;
+}
+.zmm .zmm-note[data-s-ziweimigrationmatrix] {
+  font-size: 12px;
+  color: #a88eb4;
+}
+.zmm .zmm-held[data-s-ziweimigrationmatrix] {
+  color: #d5b6c2;
+}
+.zmm a[data-s-ziweimigrationmatrix] {
+  color: #ceb0d8;
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zmm summary[data-s-ziweimigrationmatrix]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .zmm-values[data-s-ziweimigrationmatrix] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zmm details[data-s-ziweimigrationmatrix] {
+    padding: 0 9px;
+  }
+}
+.zmm button[data-s-ziweimigrationmatrix] {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #b699c44a;
+  border-radius: 4px;
+  background: #2b2033;
+  color: #dec4e6;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.zmm button[data-s-ziweimigrationmatrix]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

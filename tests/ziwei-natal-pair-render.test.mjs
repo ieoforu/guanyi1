@@ -1,10 +1,11 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp,markRaw} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView,markRaw} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';import {compareZiweiTimeBases} from '../src/ziweiTimeBasisComparison.js';
-let server,Pair,Main,Bases,Navigation;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});Pair=(await server.ssrLoadModule('/src/components/ZiweiNatalPairComparison.vue')).default;Main=(await server.ssrLoadModule('/src/components/ZiweiProfessional.vue')).default;Bases=(await server.ssrLoadModule('/src/components/ZiweiTimeBasisComparison.vue')).default;Navigation=await server.ssrLoadModule('/src/ziweiNatalPairNavigation.js');});after(async()=>{await server?.close();});
+let Pair,Main,Bases,Navigation;before(async()=>{Pair=(await loadView('/src/components/ZiweiNatalPairComparison.tsx')).default;Main=(await loadView('/src/components/ZiweiProfessional.tsx')).default;Bases=(await loadView('/src/components/ZiweiTimeBasisComparison.tsx')).default;Navigation=await loadView('/src/ziweiNatalPairNavigation.js');});
 const input={date:'2000-01-01',time:'10:59',rangeEnd:'2000-01-01T13:01',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'};
 const packet=extra=>buildProfessionalChart({...input,...extra});
-async function render(p,{open=true,left=0,right=1,filter='all',allowOpen=false,alignment='branch'}={}){const App={...Pair,setup(props,context){const s=Pair.setup(props,context);s.expanded.value=open;s.leftId.value=p.candidates[left].id;s.rightId.value=p.candidates[right].id;s.alignment.value=alignment;s.state.value=filter;return s;}};return load(await renderToString(createSSRApp(App,{packet:p,allowOpen})));}
+async function render(p,{open=true,left=0,right=1,filter='all',allowOpen=false,alignment='branch'}={}){const App={...Pair,setup(props,context){const s=Pair.setup(props,context);s.expanded.value=open;s.leftId.value=p.candidates[left].id;s.rightId.value=p.candidates[right].id;s.alignment.value=alignment;s.state.value=filter;return s;}};return load(await renderMarkup(scenario(App,{packet:p,allowOpen})));}
 test('新入口默认折叠，不预先铺开候选资料或逐宫清单',async()=>{
  const $=await render(packet(),{open:false});assert.equal($('[aria-label="两份候选本命逐宫复查"]').length,1);assert.equal($('.znp[open]').length,0);assert.equal($('.znp select,.znp article,.znp-branch').length,0);
 });
@@ -17,15 +18,15 @@ test('筛选待核保留实际缺口，筛选无条目时仍给恢复全部地�
  const same=packet({date:'1991-09-15',time:'01:30',rangeEnd:'',recordBasis:'legal-clock',calculationBasis:'local-clock'});$=await render(same,{filter:'changed'});assert.equal($('.znp-branch').length,0);assert.match($('.znp [role="status"]').text(),/当前筛选下没有地支条目/);assert.equal($('.znp-filter option[value="all"]').length,1);
 });
 test('主盘尚未选定出生候选时已有折叠逐宫入口，旧查星与单盘渲染条件保持各自作用',async()=>{
- const p=packet(),App={...Main,setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';return s;}},$=load(await renderToString(createSSRApp(App)));
+ const p=packet(),App={...Main,setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';return s;}},$=load(await renderMarkup(scenario(App)));
  assert.equal($('.zp-candidates').length,1);assert.equal($('[aria-label="两份候选本命逐宫复查"]').length,1);assert.equal($('.zp-board').length,0);assert.equal($('.znp select').length,0);
 });
 test('四种时间基准结果也接入同一任选两候选入口，原有分组与主题比较仍在',async()=>{
- const p=packet({rangeEnd:'',longitude:104.065735}),result=await compareZiweiTimeBases({...input,rangeEnd:'',longitude:104.065735},{yieldControl:()=>Promise.resolve()}),App={...Bases,setup(props,context){const s=Bases.setup(props,context);s.result.value=markRaw(result);return s;}},$=load(await renderToString(createSSRApp(App,{packet:p,topicId:'career',date:'2027-06-15',timeIndex:0,interpretation:null})));
+ const p=packet({rangeEnd:'',longitude:104.065735}),result=await compareZiweiTimeBases({...input,rangeEnd:'',longitude:104.065735},{yieldControl:()=>Promise.resolve()}),App={...Bases,setup(props,context){const s=Bases.setup(props,context);s.result.value=markRaw(result);return s;}},$=load(await renderMarkup(scenario(App,{packet:p,topicId:'career',date:'2027-06-15',timeIndex:0,interpretation:null})));
  assert.equal($('[aria-label="两份候选本命逐宫复查"]').length,1);assert.equal($('.ztb-groups article').length,4);assert.ok($('.ztb-reading').length);assert.match($('.ztb').text(),/盘面第1组/);
 });
 test('主盘的夏令时同钟表候选也使用序号与UTC偏移区分，不再有两条相同选择名称',async()=>{
- const p=packet({date:'1991-09-15',time:'01:30',rangeEnd:'',recordBasis:'legal-clock',calculationBasis:'local-clock'}),App={...Main,setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';return s;}},$=load(await renderToString(createSSRApp(App))),labels=$('.zp-candidates option:not([disabled])').map((_,e)=>$(e).text()).get();
+ const p=packet({date:'1991-09-15',time:'01:30',rangeEnd:'',recordBasis:'legal-clock',calculationBasis:'local-clock'}),App={...Main,setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';return s;}},$=load(await renderMarkup(scenario(App))),labels=$('.zp-candidates option:not([disabled])').map((_,e)=>$(e).text()).get();
  assert.equal(labels.length,2);assert.notEqual(labels[0],labels[1]);assert.match(labels[0],/^候选1.*UTC\+09:00/);assert.match(labels[1],/^候选2.*UTC\+08:00/);
 });
 test('普通候选显式启用逐地支主盘入口，一侧资料缺失只停用该侧；只读对照没有替换入口',async()=>{
@@ -33,7 +34,7 @@ test('普通候选显式启用逐地支主盘入口，一侧资料缺失只停�
  delete p.candidates[0].chart.palaces[0].adjectiveStars;$=await render(p,{allowOpen:true});assert.equal($('.znp-actions button[disabled]').length,12);assert.equal($('.znp-actions button:not([disabled])').length,12);assert.match($('.znp-actions button[disabled]').first().text(),/本命资料待核/);
 });
 test('实际主盘打开后标明当前候选同一地支的细读并提供返回原对照入口',async()=>{
- const p=packet(),App={...Main,async setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';s.scope.value='yearly';s.palaceReadingElement.value={isConnected:true,focus(){},scrollIntoView(){}};const request=Navigation.createZiweiNatalPairNavigation(p,p.candidates[2].id,p.candidates[1].id);await s.openNatalPairPalace({request,row:request.review.rows[0],index:0,returnElement:{isConnected:true,matches:()=>true}});return s;}},$=load(await renderToString(createSSRApp(App)));
+ const p=packet(),App={...Main,async setup(props,context){const s=Main.setup(props,context);s.packet.value=markRaw(p);s.selectedId.value='';s.scope.value='yearly';s.palaceReadingElement.value={isConnected:true,focus(){},scrollIntoView(){}};const request=Navigation.createZiweiNatalPairNavigation(p,p.candidates[2].id,p.candidates[1].id);await s.openNatalPairPalace({request,row:request.review.rows[0],index:0,returnElement:{isConnected:true,matches:()=>true}});return s;}},$=load(await renderMarkup(scenario(App)));
  assert.equal($('.zp-palace[data-branch-index="0"][aria-pressed="true"]').length,1);assert.equal($('.zp-reading-target[tabindex="-1"]').length,1);assert.match($('.zp-reading-target').attr('aria-label'),/流年.*本命.*细读/);assert.equal($('.zp-detail>.zp-period-return').text(),'返回双候选对照');
 });
 test('同宫名模板明确列出两侧实际地支与独立主盘入口，不出现共用子宫名称',async()=>{

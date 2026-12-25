@@ -1,0 +1,39 @@
+.zcf[data-s-ziweicandidatefacet] {
+  border-top: 1px solid #ae8fbe30;
+  padding: 8px 0;
+}
+.zcf summary[data-s-ziweicandidatefacet] {
+  font-size: 15px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 9px 0;
+  color: #cbb0d5;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zcf p[data-s-ziweicandidatefacet],
+.zcf li[data-s-ziweicandidatefacet] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b6a2c4;
+  overflow-wrap: anywhere;
+}
+.zcf .zcf-note[data-s-ziweicandidatefacet] {
+  font-size: 13px;
+  color: #cbb189;
+}
+.zcf-pairs[data-s-ziweicandidatefacet] {
+  border-block: 1px solid #ae8fbe25;
+  padding: 8px 0;
+  margin: 12px 0;
+}
+.zcf-pairs summary[data-s-ziweicandidatefacet] {
+  font-size: 13px;
+}
+.zcf ul[data-s-ziweicandidatefacet] {
+  padding-left: 22px;
+}
+.zcf summary[data-s-ziweicandidatefacet]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

@@ -1,7 +1,7 @@
 import {buildZiweiMonthCalendarAsync,snapshotZiweiMonthCalendarCandidate} from './ziweiMonthCalendar.js';
 import {assertZiweiQuery,firstZiweiQueryDate} from './ziweiPeriodBasis.js';
 const next=d=>new Date(Date.parse(d+'T00:00:00Z')+86400000).toISOString().slice(0,10);
-export async function buildZiweiMonthNavigation(candidate,date,timeIndex=0,{shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function buildZiweiMonthNavigation(candidate,date,timeIndex=0,{shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  assertZiweiQuery(candidate?.options,date,timeIndex);
  const birth=firstZiweiQueryDate(candidate.options,timeIndex);
  const snapshot=snapshotZiweiMonthCalendarCandidate(candidate),center=Number(date.slice(0,4)),rows=[];

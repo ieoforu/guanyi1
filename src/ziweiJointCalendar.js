@@ -2,7 +2,7 @@ import {compareZiweiCandidates} from './ziweiDynamics.js';
 import {buildZiweiMonthCalendarAsync} from './ziweiMonthCalendar.js';
 import {snapshotZiweiComparisonCandidate} from './ziweiCandidateSnapshot.js';
 const DAY=86400000,ms=d=>Date.parse(d+'T00:00:00Z'),ymd=t=>new Date(t).toISOString().slice(0,10);
-export async function buildZiweiJointCalendar(packet,topicId,year,timeIndex=0,{onProgress=()=>{},shouldCancel=()=>false,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+export async function buildZiweiJointCalendar(packet,topicId,year,timeIndex=0,{onProgress=(_value)=>{},shouldCancel=()=>Boolean(false),yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
  if(!Number.isInteger(year)||year<1950||year>2099)throw new Error('共同分段年份须在1950—2099年内。');
  if(!Number.isInteger(timeIndex)||timeIndex<0||timeIndex>12)throw new Error('请指定有效的运限时辰。');
  const submitted=packet?.candidates;

@@ -1,0 +1,113 @@
+.zpmethod[data-s-ziweimethodperiodcomparison] {
+  border-block: 1px solid #ae8dbe35;
+  margin: 24px 0;
+  padding: 20px 0;
+}
+.zpmethod h4[data-s-ziweimethodperiodcomparison],
+.zpmethod h5[data-s-ziweimethodperiodcomparison],
+.zpmethod h6[data-s-ziweimethodperiodcomparison] {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dfc18f;
+  margin: 12px 0;
+}
+.zpmethod h5[data-s-ziweimethodperiodcomparison] {
+  font-size: 15px;
+}
+.zpmethod h6[data-s-ziweimethodperiodcomparison] {
+  font-size: 14px;
+  color: #d2b4db;
+}
+.zpmethod p[data-s-ziweimethodperiodcomparison],
+.zpmethod dt[data-s-ziweimethodperiodcomparison],
+.zpmethod dd[data-s-ziweimethodperiodcomparison],
+.zpmethod li[data-s-ziweimethodperiodcomparison] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bca4c8;
+  overflow-wrap: anywhere;
+}
+.zpmethod dd[data-s-ziweimethodperiodcomparison] {
+  margin: 0 0 9px;
+}
+.zpmethod dt[data-s-ziweimethodperiodcomparison],
+.zpmethod b[data-s-ziweimethodperiodcomparison] {
+  color: #d5b6dd;
+  font-weight: 400;
+}
+.zpmethod b[data-s-ziweimethodperiodcomparison] {
+  display: block;
+}
+.zpmethod label[data-s-ziweimethodperiodcomparison] {
+  display: grid;
+  gap: 8px;
+  max-width: 380px;
+  min-width: 0;
+  font-size: 14px;
+  color: #d1b4db;
+  margin: 16px 0;
+}
+.zpmethod select[data-s-ziweimethodperiodcomparison] {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  background: #17111e;
+  color: #e0c9e6;
+  font: inherit;
+  font-size: 16px;
+}
+.zpmethod button[data-s-ziweimethodperiodcomparison] {
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  background: #2c2034;
+  color: #e2cae8;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.zpmethod select[data-s-ziweimethodperiodcomparison]:focus-visible,
+.zpmethod button[data-s-ziweimethodperiodcomparison]:focus-visible,
+.zpmethod summary[data-s-ziweimethodperiodcomparison]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zpmethod details[data-s-ziweimethodperiodcomparison] {
+  min-width: 0;
+  border-top: 1px solid #b49ac02b;
+  padding-top: 5px;
+  margin-top: 12px;
+}
+.zpmethod summary[data-s-ziweimethodperiodcomparison] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d4b6dd;
+  font-size: 14px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zpmethod article[data-s-ziweimethodperiodcomparison] {
+  min-width: 0;
+}
+.zpmethod section[data-s-ziweimethodperiodcomparison] {
+  border-top: 1px solid #b49ac026;
+  margin-top: 12px;
+}
+.zpmethod ul[data-s-ziweimethodperiodcomparison] {
+  padding-left: 20px;
+}
+.zpmethod .zpmethod-query[data-s-ziweimethodperiodcomparison] {
+  color: #dbc08d;
+}
+@media (max-width: 600px) {
+  .zpmethod-values[data-s-ziweimethodperiodcomparison] {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

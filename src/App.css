@@ -1,0 +1,11 @@
+.nav-right[data-s-app]:has(.desk-trigger) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.desk-trigger[data-s-app] {
+  border: 1px solid #c8a46b66;
+  padding: 6px 12px;
+  background: #dfb7750d;
+  font: 13px var(--serif);
+}

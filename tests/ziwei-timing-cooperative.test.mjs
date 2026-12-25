@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';
 import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
 const pending=rows=>(...args)=>new Promise((resolve,reject)=>rows.push({args,resolve,reject}));
 async function start(h){const task=h.state.loadCalendar();await nextTick();h.flushFrames();h.flushTimers();return {task};}

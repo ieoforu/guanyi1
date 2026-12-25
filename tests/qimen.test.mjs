@@ -1,7 +1,8 @@
+import {reactive} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import lunar from 'lunar-javascript';
-import {reactive} from 'vue';
+
 import {buildQimenPlate,castQimen,makeQimenReport,RING} from '../src/qimen.js';
 
 test('《遁甲演义》时家奇门：阳一阴九六旬值符值使及三奇本位',()=>{

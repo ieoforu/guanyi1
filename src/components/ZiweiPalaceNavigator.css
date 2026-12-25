@@ -1,0 +1,79 @@
+.zpn[data-s-ziweipalacenavigator] {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #b49ac03a;
+  background: #21182855;
+}
+.zpn label[data-s-ziweipalacenavigator] {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #cdb2d8;
+  min-width: 0;
+}
+.zpn select[data-s-ziweipalacenavigator] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  color: #e1cde8;
+  background: #17111e;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.zpn p[data-s-ziweipalacenavigator] {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #baa3c9;
+  overflow-wrap: anywhere;
+}
+.zpn .zpn-hint[data-s-ziweipalacenavigator] {
+  margin-top: 0;
+  color: #d6ba90;
+}
+.zpn-selected strong[data-s-ziweipalacenavigator],
+.zpn-selected span[data-s-ziweipalacenavigator] {
+  display: block;
+  font-weight: 400;
+}
+.zpn-selected strong[data-s-ziweipalacenavigator] {
+  color: #dfc18e;
+}
+.zpn button[data-s-ziweipalacenavigator] {
+  max-width: 100%;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.9;
+  background: #2c2034;
+  color: #ddc6e6;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.zpn button[data-s-ziweipalacenavigator]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zpn button[data-s-ziweipalacenavigator]:focus-visible,
+.zpn select[data-s-ziweipalacenavigator]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zpn .zpn-note[data-s-ziweipalacenavigator] {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+@media (max-width: 380px) {
+  .zpn-actions[data-s-ziweipalacenavigator] {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

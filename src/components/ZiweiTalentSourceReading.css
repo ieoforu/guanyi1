@@ -1,0 +1,63 @@
+.zt-source[data-s-ziweitalentsourcereading] {
+  border-top: 1px solid #ae8fbe35;
+  margin: 24px 0;
+  padding: 9px 0;
+}
+.zt-source summary[data-s-ziweitalentsourcereading] {
+  font-size: 15px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 9px 0;
+  color: #d2b5dd;
+  cursor: pointer;
+}
+.zt-source p[data-s-ziweitalentsourcereading],
+.zt-source li[data-s-ziweitalentsourcereading] {
+  font-size: 14px;
+  line-height: 2;
+  color: #baa2c7;
+  overflow-wrap: anywhere;
+}
+.zt-source ul[data-s-ziweitalentsourcereading] {
+  padding-left: 22px;
+}
+.zt-bodies[data-s-ziweitalentsourcereading] {
+  margin: 18px 0;
+}
+.zt-bodies button[data-s-ziweitalentsourcereading] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #a88bb64a;
+  background: #281d31;
+  color: #cbb0d5;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zt-bodies button[aria-pressed="true"][data-s-ziweitalentsourcereading] {
+  color: #e3c18d;
+  border-color: #c7a570;
+}
+.zt-source h4[data-s-ziweitalentsourcereading],
+.zt-source h5[data-s-ziweitalentsourcereading] {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08e;
+}
+.zt-source article[data-s-ziweitalentsourcereading],
+.zt-source details[data-s-ziweitalentsourcereading] {
+  border-top: 1px solid #aa8bbb25;
+  margin: 16px 0;
+  padding: 7px 0;
+}
+.zt-source .zt-note[data-s-ziweitalentsourcereading] {
+  font-size: 12px;
+  color: #a48bad;
+}
+.zt-source a[data-s-ziweitalentsourcereading] {
+  color: #d1b3db;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

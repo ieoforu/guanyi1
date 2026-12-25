@@ -1,0 +1,65 @@
+import * as stylex from "@stylexjs/stylex";
+const styles = stylex.create({
+  genesisJourney: {
+    position: "relative",
+    height: "540svh",
+    minHeight: "3900px",
+  },
+  genesisStage: {
+    position: "sticky",
+    top: "0",
+    height: "100svh",
+    minHeight: "620px",
+  },
+  genesisCanvas: {
+    position: "absolute",
+    display: "block",
+    width: "100%",
+    height: "100%",
+  },
+  genesisGrain: {
+    position: "absolute",
+    pointerEvents: "none",
+    opacity: "0.19",
+  },
+  genesisActions: {
+    display: "flex",
+    alignItems: "center",
+    gap: "24px",
+    marginTop: "34px",
+  },
+  genesisDown: { marginTop: "30px" },
+  genesisNav: {
+    position: "absolute",
+    zIndex: "3",
+    right: "30px",
+    top: "50%",
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: "15px",
+  },
+  genesisFooter: {
+    position: "absolute",
+    zIndex: "2",
+    left: "7vw",
+    right: "7vw",
+    bottom: "28px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    color: "#555e67",
+    fontSize: "7px",
+    letterSpacing: "2px",
+  },
+});
+export const sx = {
+  genesisJourney: stylex.attrs(styles.genesisJourney).class,
+  genesisStage: stylex.attrs(styles.genesisStage).class,
+  genesisCanvas: stylex.attrs(styles.genesisCanvas).class,
+  genesisGrain: stylex.attrs(styles.genesisGrain).class,
+  genesisActions: stylex.attrs(styles.genesisActions).class,
+  genesisDown: stylex.attrs(styles.genesisDown).class,
+  genesisNav: stylex.attrs(styles.genesisNav).class,
+  genesisFooter: stylex.attrs(styles.genesisFooter).class,
+};

@@ -1,12 +1,13 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';import {load} from 'cheerio';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessionalChart.js';import {PROFESSIONAL_TOPICS} from '../src/ziweiTopicCatalog.js';import {buildTopicReading} from '../src/ziweiTopicReading.js';import {analyzeZiweiLayers} from '../src/ziweiDynamics.js';import {synthesizeZiweiTopic} from '../src/ziweiTopicSynthesis.js';import {reviewZiweiStructureReadings} from '../src/ziweiStructureReview.js';
-let server,Overview,Main;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});Overview=(await server.ssrLoadModule('/src/components/ZiweiMethodOverview.vue')).default;Main=(await server.ssrLoadModule('/src/components/ZiweiTopicSynthesis.vue')).default;});after(async()=>{await server?.close();});
+let Overview,Main;before(async()=>{Overview=(await loadView('/src/components/ZiweiMethodOverview.tsx')).default;Main=(await loadView('/src/components/ZiweiTopicSynthesis.tsx')).default;});
 function props(topic='career',birth='1990-06-15'){
  const packet=buildProfessionalChart({date:birth,time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'}),candidate=packet.candidates[0],date='2026-12-15',timeIndex=0,periods=professionalPeriods(candidate,date,timeIndex),report=buildTopicReading(candidate,topic,periods,{date,timeIndex});
  return {candidate,packet,date,timeIndex,periods,report};
 }
 const synthesis=p=>synthesizeZiweiTopic(p.report,analyzeZiweiLayers(p.candidate,p.report.topic.id,p.periods,{date:p.date,timeIndex:p.timeIndex}));
-const render=async(methods,reviews)=>load(await renderToString(createSSRApp(Overview,{methods,reviews})));
+const render=async(methods,reviews)=>load(await renderMarkup(scenario(Overview,{methods,reviews})));
 
 test('十四主题按实际视图保留有限条件与通用覆盖，目录不提升成完整作者或事件结论',async()=>{
  for(const topic of PROFESSIONAL_TOPICS){
@@ -29,13 +30,13 @@ test('未接入、仅产品衔接、未知状态及尚未进入层次分别呈�
 });
 
 test('实际主题综合模板在折叠外展示覆盖目录，目标视图可聚焦并展开当前限制',async()=>{
- const p=props('health'),$=load(await renderToString(createSSRApp(Main,p))),overview=$('.zmo');
+ const p=props('health'),$=load(await renderMarkup(scenario(Main,p))),overview=$('.zmo');
  assert.equal(overview.length,1);assert.equal(overview.parents('details').length,0);assert.equal($('.zsy').attr('open'),undefined);assert.equal(overview.find('button').length,2);
  for(const m of synthesis(p).methods){const section=$('.zsy-method').filter((_,el)=>$(el).attr('aria-label')===m.title);assert.equal(section.length,1);assert.equal(section.attr('tabindex'),'-1');assert.match(section.text(),/本资料当前覆盖与待核范围/);}
 });
 
 test('实际定位操作只打开当前视图及祖先折叠，移除或过期节点不抢焦点',async()=>{
- const p=props(),calls=[];let state;const Wrapped={...Main,setup(props,ctx){state=Main.setup(props,ctx);return state;}};await renderToString(createSSRApp(Wrapped,p));
+ const p=props(),calls=[];let state;const Wrapped={...Main,setup(props,ctx){state=Main.setup(props,ctx);return state;}};await renderMarkup(scenario(Wrapped,p));
  const outer={tagName:'DETAILS',open:false,parentElement:null},coverage={open:false},target={isConnected:true,tagName:'SECTION',parentElement:outer,querySelector:()=>coverage,focus:o=>calls.push(['focus',o]),scrollIntoView:o=>calls.push(['scroll',o])};
  state.setMethodNode('wang-reference',target);state.locateMethod('wang-reference');assert.equal(outer.open,true);assert.equal(coverage.open,true);assert.deepEqual(calls,[['focus',{preventScroll:true}],['scroll',{block:'start',behavior:'auto'}]]);
  calls.length=0;state.setMethodNode('old-source',target);state.locateMethod('old-source');assert.equal(calls.length,0);state.setMethodNode('wang-reference',null);state.locateMethod('wang-reference');assert.equal(calls.length,0);target.isConnected=false;state.setMethodNode('wang-reference',target);state.locateMethod('wang-reference');assert.equal(calls.length,0);

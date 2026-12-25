@@ -1,21 +1,18 @@
-import test,{before,after} from 'node:test';
+import {scenario,renderMarkup,loadView,fixture,lifecycle,nextTick,shallowReactive} from './solid-harness.mjs';
+import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {parse,compileScript} from '@vue/compiler-sfc';
-import * as Vue from 'vue';
-import * as comparison from '../src/ziweiDecisionComparison.js';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';
-import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
-let server;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true},appType:'custom'});});
-after(async()=>{await server?.close();});
 
-// Real component setup and Vue watchers; no browser or stored user data.
+import * as comparison from '../src/ziweiDecisionComparison.js';
+
+import {load} from 'cheerio';
+
+before(async()=>{});
+
+// Real component setup and Solid effects; no browser or stored user data.
 function mount(){
- const script=compileScript(parse(readFileSync(new URL('../src/components/ZiweiDecisionComparison.vue',import.meta.url),'utf8')).descriptor,{id:'decision-recheck-test',genDefaultAs:'Component'}).content;
- const code=script.replace(/^import\s+\{([^}]+)\}\s+from ['"]vue['"];?\r?$/gm,'const {$1}=Vue;').replace(/^import\s+\{([^}]+)\}\s+from ['"]\.\.\/ziweiDecisionComparison\.js['"];?\r?$/gm,'const {$1}=comparison;');
- const Component=new Function('Vue','comparison',code+'\nreturn Component;')(Vue,comparison),props=Vue.shallowReactive({question:'选择A公司还是B公司？',realContext:''}),emitted=[];let state;
- const renderer=Vue.createRenderer({insert(){},remove(){},createElement:()=>({}),createText:()=>({}),createComment:()=>({}),setText(){},setElementText(){},parentNode:()=>null,nextSibling:()=>null,patchProp(){}});
+
+ const Component=fixture('ZiweiDecisionComparison',Object.assign({},comparison)),props=shallowReactive({question:'选择A公司还是B公司？',realContext:''}),emitted=[];let state;
+ const renderer=lifecycle();
  const app=renderer.createApp({setup(){state=Component.setup(props,{expose(){},emit:(name,value)=>emitted.push({name,value})});return ()=>null;}});app.mount({});
  return {state,props,emitted,unmount:()=>app.unmount()};
 }
@@ -80,8 +77,8 @@ test('条件复核标记使旧标注保持待核，模型只读且不生成排�
 
 test('更换问题或离开组件后，旧现实选项与复核标记不进入下一次比较',async()=>{
  const f=mount();try{
-  fill(f.state);f.state.draft.value.constraints[0].text='改写条件';await Vue.nextTick();
-  f.props.question='要不要租新住所？';await Vue.nextTick();
+  fill(f.state);f.state.draft.value.constraints[0].text='改写条件';await nextTick();
+  f.props.question='要不要租新住所？';await nextTick();
   assert.deepEqual(JSON.parse(JSON.stringify(f.state.draft.value)),comparison.createZiweiDecisionDraft());
   assert.deepEqual(f.emitted.at(-1),{name:'context-ready',value:false});
  }finally{f.unmount();}
@@ -92,11 +89,11 @@ test('更换问题或离开组件后，旧现实选项与复核标记不进入�
 async function renderChanged(confirm=false){
  const live=mount();let snapshot;
  try{fill(live.state);live.state.draft.value.constraints[0].text='无需出差';if(confirm)live.state.setAssessment(live.state.draft.value.options[0],'condition-1','status','met');snapshot=JSON.parse(JSON.stringify(live.state.draft.value));}finally{live.unmount();}
- const Component=(await server.ssrLoadModule('/src/components/ZiweiDecisionComparison.vue')).default;
+ const Component=(await loadView('/src/components/ZiweiDecisionComparison.tsx')).default;
  // Render the separately mounted lifecycle's final state. Establish the
  // conditions before filling options, so seeding does not imitate a new edit.
  const Wrapped={...Component,setup(props,context){const state=Component.setup(props,context);state.draft.value.constraints=snapshot.constraints;state.draft.value.options=snapshot.options;return state;}};
- return load(await renderToString(Vue.createSSRApp(Wrapped,{question:'选择A公司还是B公司？'})));
+ return load(await renderMarkup(scenario(Wrapped,{question:'选择A公司还是B公司？'})));
 }
 
 test('实际模板把原依据与新条件分开说明，结果不再沿用旧符合或不符合',async()=>{

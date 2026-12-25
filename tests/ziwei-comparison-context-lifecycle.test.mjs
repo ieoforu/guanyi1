@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';
 import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
 import {synthesisLifecycle} from './ziwei-synthesis-lifecycle-fixture.mjs';
 const packet=()=>({candidates:[{id:'a',recordRangeStart:'1990-06-15T23:30',recordRangeEnd:'1990-06-15T23:59',time:{calculationTime:'1990-06-15T23:30',calculationBasis:'standard-beijing',recordOffset:'+08:00'},options:{timeIndex:12,config:{dayDivide:'current'}}},{id:'b',time:{calculationTime:'1990-06-16T00:00'},options:{config:{dayDivide:'forward'}}}]});

@@ -1,0 +1,147 @@
+.later-heaven[data-s-laterheavenbagua] {
+  padding-bottom: 100px;
+}
+.later-art[data-s-laterheavenbagua] {
+  margin: 10px auto 25px;
+}
+.later-art svg[data-s-laterheavenbagua] {
+  width: 100%;
+  position: relative;
+}
+.later-aura[data-s-laterheavenbagua] {
+  inset: 13%;
+  background: radial-gradient(ellipse, var(--gua-color), transparent 65%);
+  filter: blur(45px);
+  transition: background 1.5s;
+}
+.later-ring[data-s-laterheavenbagua] {
+  stroke: #bbad852c;
+  fill: none;
+  stroke-width: 0.5;
+}
+.later-ring.inner[data-s-laterheavenbagua] {
+  stroke-dasharray: 1 8;
+}
+.later-tick[data-s-laterheavenbagua] {
+  stroke: #b7a88250;
+  stroke-width: 0.7;
+}
+.later-pointer[data-s-laterheavenbagua] {
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.later-gua > g[data-s-laterheavenbagua] {
+  stroke: currentColor;
+  stroke-width: 4;
+  fill: none;
+  opacity: 0.38;
+  transition:
+    opacity 1s,
+    filter 1s;
+}
+.later-node-glow[data-s-laterheavenbagua] {
+  filter: blur(14px);
+  transition: opacity 1s;
+}
+.later-node-border[data-s-laterheavenbagua] {
+  stroke-width: 0.6;
+  transition: opacity 1s;
+}
+.later-gua > text[data-s-laterheavenbagua] {
+  font:
+    13px "SimSun",
+    serif;
+  letter-spacing: 2px;
+  fill: currentColor;
+  opacity: 0.5;
+  transition: opacity 1s;
+}
+.later-gua > .later-direction[data-s-laterheavenbagua] {
+  font: 10px sans-serif;
+  letter-spacing: 2px;
+  fill: #9c9a90;
+}
+.later-gua.is-lit > g[data-s-laterheavenbagua] {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.is-lit .later-node-glow[data-s-laterheavenbagua] {
+  opacity: 0.21;
+}
+.is-lit .later-node-border[data-s-laterheavenbagua],
+.later-gua.is-lit > text[data-s-laterheavenbagua] {
+  opacity: 1;
+}
+.later-center > text[data-s-laterheavenbagua] {
+  font:
+    52px "SimSun",
+    serif;
+  transition: fill 1s;
+}
+.later-center .later-center-sub[data-s-laterheavenbagua] {
+  font: 11px sans-serif;
+  fill: #a6a99d;
+  letter-spacing: 3px;
+}
+.later-center .later-center-caption[data-s-laterheavenbagua] {
+  font:
+    12px "SimSun",
+    serif;
+  fill: #d0c7ab;
+  letter-spacing: 3px;
+}
+.later-steps[data-s-laterheavenbagua] {
+  margin: 0 20px;
+}
+.later-steps button[data-s-laterheavenbagua] {
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 0;
+  color: #80877f;
+  font-size: 11px;
+  border-bottom: 1px solid transparent;
+}
+.later-steps i[data-s-laterheavenbagua] {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--step-color);
+  opacity: 0.4;
+}
+.later-steps button[aria-pressed="true"][data-s-laterheavenbagua] {
+  color: var(--step-color);
+  border-color: var(--step-color);
+}
+.later-steps button[aria-pressed="true"] i[data-s-laterheavenbagua] {
+  opacity: 1;
+  box-shadow: 0 0 8px var(--step-color);
+}
+.later-steps .later-pause[data-s-laterheavenbagua] {
+  padding: 12px 7px;
+}
+@media (max-width: 760px) {
+  .later-steps[data-s-laterheavenbagua] {
+    gap: 14px;
+    margin: 0 10px;
+  }
+  .later-steps button[data-s-laterheavenbagua] {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .later-steps i[data-s-laterheavenbagua] {
+    width: 3px;
+    height: 3px;
+  }
+  .later-art[data-s-laterheavenbagua] {
+    width: 98vw;
+  }
+  .later-aura[data-s-laterheavenbagua] {
+    filter: blur(25px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .later-pointer[data-s-laterheavenbagua] {
+    transition: none;
+  }
+}

@@ -1,0 +1,33 @@
+.zpsm[data-s-ziweiperiodsourcemonth] {
+  border-top: 1px solid #ad8cbd25;
+}
+.zpsm summary[data-s-ziweiperiodsourcemonth] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zpsm p[data-s-ziweiperiodsourcemonth] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #c2a9cd;
+  overflow-wrap: anywhere;
+}
+.zpsm h6[data-s-ziweiperiodsourcemonth] {
+  font-size: 14px;
+  font-weight: 500;
+  color: #dfc18f;
+  margin: 12px 0 8px;
+}
+.zpsm article[data-s-ziweiperiodsourcemonth] {
+  border-top: 1px solid #ad8cbd20;
+  padding-top: 10px;
+}
+.zpsm a[data-s-ziweiperiodsourcemonth] {
+  font-size: 13px;
+  color: #ceb0d8;
+  text-decoration: underline;
+}

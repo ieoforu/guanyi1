@@ -1,9 +1,10 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessional.js';
-let server,Component;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});Component=(await server.ssrLoadModule('/src/components/ZiweiPeriodBasis.vue')).default;});after(async()=>{await server?.close();});
+let Component;before(async()=>{Component=(await loadView('/src/components/ZiweiPeriodBasis.tsx')).default;});
 const candidate=()=>buildProfessionalChart({date:'2020-06-01',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'zi-start'}).candidates[0];
-const render=async(c,date,h,periods)=>load(await renderToString(createSSRApp(Component,{candidate:c,date,timeIndex:h,periods})));
+const render=async(c,date,h,periods)=>load(await renderMarkup(scenario(Component,{candidate:c,date,timeIndex:h,periods})));
 test('实际采用日待核时不继续展示核算对应或拼接的年月结果',async()=>{
  const c=candidate(),date='2025-07-01',old=professionalPeriods(c,date,0),$=await render(c,date,12,old);
  assert.match($('.zpb [role="status"]').text(),/农历日期.*采用日.*不对应/);assert.equal($('.zpb dl').length,0);assert.doesNotMatch($('.zpb').text(),/核算对应|乙巳流年/);

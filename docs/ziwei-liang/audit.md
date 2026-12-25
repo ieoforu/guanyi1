@@ -15,7 +15,7 @@
 | `e6f5222` | 盘面引用、四化分层与解盘输出检查 |
 | `79a695c` | 本命宫干参考接入职责和薪酬问答 |
 
-[规则矩阵](rules.md)逐项关联全部 `src/ziweiFeixing*.js` 34 个模块与 `tests/ziwei-feixing*.test.mjs` 28 个测试文件。下文补齐 18 个 `ZiweiFeixing*.vue`、非同名前后端入口、文献与集成测试。`node scripts/audit-ziwei-liang.mjs --json` 可从仓库根导出文件全名、六套体用、118 条具名落宫规则和定位。脚本离线执行，不读取档案或 API 密钥。
+[规则矩阵](rules.md)逐项关联全部 `src/ziweiFeixing*.js` 34 个模块与 `tests/ziwei-feixing*.test.mjs` 28 个测试文件。下文补齐 18 个 `ZiweiFeixing*.tsx`、非同名前后端入口、文献与集成测试。`node scripts/audit-ziwei-liang.mjs --json` 可从仓库根导出文件全名、六套体用、118 条具名落宫规则和定位。脚本离线执行，不读取档案或 API 密钥。
 
 ## 从排盘到解释
 
@@ -59,7 +59,7 @@
 
 ## 前端可达性
 
-下面省略组件名的 `ZiweiFeixing` 前缀与 `.vue` 后缀。18 个组件均为研习路径。`ziweiPanelLoaders.js` 为 `flight` 指向 `Review`。`ZiweiTopicContent.vue` 在置产、事业、学业、家庭、收入主题传入对应配置。
+下面省略组件名的 `ZiweiFeixing` 前缀与 `.tsx` 后缀。18 个组件均为研习路径。`ziweiPanelLoaders.js` 为 `flight` 指向 `Review`。`ZiweiTopicContent.tsx` 在置产、事业、学业、家庭、收入主题传入对应配置。
 
 | 组件 | 入口和实际职责 |
 | --- | --- |
@@ -67,7 +67,7 @@
 | Roles、ContactKinds、OppositeSides | 手选或预设体用、五组接触检查、两侧实际入边及共同前缀 |
 | Confluence、SourceTransfer、BacktrackExample | 原始身份去重、同宫承接后的运输、壬年七步例 |
 | JiContinuation、ConditionalContact | 分起点推进与停止、已采用和未采用的位置 |
-| Childhood、Decade、Year、DynamicBody | `ZiweiTiming.vue` 下的少小限、大限、年度和动盘取舍 |
+| Childhood、Decade、Year、DynamicBody | `ZiweiTiming.tsx` 下的少小限、大限、年度和动盘取舍 |
 | Timing、YearComparison | 月日时公式，年和跨层的候选对比 |
 
 另有 `ZiweiCareerSourceReading`、`ZiweiCareerLuReading`、`ZiweiRomanceSourceReading`、`ZiweiTalentSourceReading`、`ZiweiPartnershipSourceReading` 的专题展示。`ZiweiComparisonContent`、`ZiweiExplanationReview` 和 `ziweiSynthesisSensitivity` 处理口径、出处或候选分歧。公开构建的 [分包检查](../../scripts/ziwei-chunk-graph.mjs) 排除独立研习入口。`ZiweiWorkbench → ZiweiReader → ZiweiPlainReading → PrivateDesk` 走摘要路径。研习组件做了源码与既有测试审查，未逐个手动点击。
@@ -98,7 +98,7 @@
 | 步骤 | 实际载荷和控制点 |
 | --- | --- |
 | 生成预览 | [chartSummary](../../src/ziweiPrivateFacts.js) 先写本命、选中宫位或所选运限、软件四化和本地规则，再尝试追加 [careerFlightFacts](../../src/ziweiFeixingCareerFacts.js)。合并超过 18,000 字节回退到基础摘要。无有效图则不追加 |
-| 前端 | [PrivateDesk](../../src/components/PrivateDesk.vue) 检测标题后显示两个预填按钮。空白首问使用通用问题，通常不触发飞星选材 |
+| 前端 | [PrivateDesk](../../src/components/PrivateDesk.tsx) 检测标题后显示两个预填按钮。空白首问使用通用问题，通常不触发飞星选材 |
 | 选择 | [careerContext](../../server/career.go) 从档案剥离两类附录。职责选官禄权，薪酬按禄权科忌取官禄到财帛首条，缺时取反向首条。同边合并。无边、争议和表差另列。附录上限 2,000 字节，选中行合计最多 195 字符，异常则整组省略 |
 | 模型请求 | [analyze](../../server/readings.go) 将基础摘要放入首条用户消息，当前选材只附到末条。十二支引用索引不全则停用。追问复用档案，旧回答的飞星前缀从请求副本剥离，正文历史仍在。初问缓存键含指引、模型、完整摘要和问题 |
 | 输出 | [guide.go](../../server/guide.go) 配合固定飞星指引。两表分歧时由程序列位置，模型限现实核实点。[evidence.go](../../server/evidence.go) 过滤部分冲突句，第一段有效正文才带前缀。首问 450 字符、追问 230 字符，含引用。空回答不保存 |

@@ -17,7 +17,7 @@ function difference(left,right){
  const palaces=a.palaces.flatMap(p=>{const q=b.palaces.find(q=>q.branchIndex===p.branchIndex);return JSON.stringify(canonical(p))===JSON.stringify(canonical(q))?[]:[{branch:p.branch,left:describe(p),right:describe(q)}];});
  return {summary,palaces};
 }
-export async function compareZiweiTimeBases(input,{shouldCancel=()=>false,onProgress=()=>{},onDetail=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function compareZiweiTimeBases(input,{shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},onDetail=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  // Freeze the submitted snapshot before yielding. Form edits must neither
  // change a running comparison nor supply values from a newer birth record.
  const snapshot=structuredClone(input),groups=[],candidates=[];

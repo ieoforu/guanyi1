@@ -1,0 +1,40 @@
+.zdir[data-s-ziweidocumentidentityreview] {
+  border-top: 1px solid #ad8cbd25;
+}
+.zdir summary[data-s-ziweidocumentidentityreview] {
+  min-height: 44px;
+  padding: 9px 0;
+  color: #d0b3da;
+  font-size: 14px;
+  line-height: 1.9;
+  cursor: pointer;
+}
+.zdir p[data-s-ziweidocumentidentityreview],
+.zdir dl[data-s-ziweidocumentidentityreview],
+.zdir li[data-s-ziweidocumentidentityreview] {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #bda5c9;
+}
+.zdir dt[data-s-ziweidocumentidentityreview] {
+  font-weight: 600;
+  color: #d0b3da;
+  margin-top: 12px;
+}
+.zdir dd[data-s-ziweidocumentidentityreview] {
+  margin: 3px 0 0 12px;
+  min-width: 0;
+}
+.zdir small[data-s-ziweidocumentidentityreview] {
+  display: block;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #a48bad;
+}
+.zdir ul[data-s-ziweidocumentidentityreview] {
+  padding-left: 18px;
+}
+.zdir summary[data-s-ziweidocumentidentityreview]:focus-visible {
+  outline: 2px solid #deb98b;
+  outline-offset: 3px;
+}

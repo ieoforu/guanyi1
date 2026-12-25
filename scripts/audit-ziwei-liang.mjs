@@ -54,7 +54,7 @@ const sources = matrixRows('sources').map(([id, citation, locator, next]) => ({
 const sourceIds = new Set(sources.map(source => source.id));
 const byUrl = new Map(sources.filter(s => s.url).map(s => [s.url, s.id]));
 const sourcesOnDisk = list('src', /^ziweiFeixing.*\.js$/);
-const panels = list('src/components', /^ZiweiFeixing.*\.vue$/);
+const panels = list('src/components', /^ZiweiFeixing.*\.tsx$/);
 const tests = list('tests', /^ziwei-feixing.*\.test\.mjs$/);
 
 function resolvePath(value, isTest) {
@@ -81,7 +81,7 @@ for (const file of sourcesOnDisk) assert.ok(rules.some(rule => rule.module === f
 for (const file of tests) assert.ok(rules.some(rule => rule.testFiles.includes(file)), file);
 const reportText = read('docs/ziwei-liang/audit.md');
 for (const file of panels) {
-  const name = file.slice('src/components/ZiweiFeixing'.length, -'.vue'.length);
+  const name = file.slice('src/components/ZiweiFeixing'.length, -'.tsx'.length);
   assert.match(reportText, new RegExp('\\b' + name + '\\b'), file);
 }
 const urls = new Set();

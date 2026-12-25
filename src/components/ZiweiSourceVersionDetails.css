@@ -1,0 +1,18 @@
+.zsv[data-s-ziweisourceversiondetails] {
+  border-top: 1px solid #ad8cbd25;
+}
+.zsv summary[data-s-ziweisourceversiondetails] {
+  min-height: 44px;
+  padding: 9px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d0b3da;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zsv p[data-s-ziweisourceversiondetails] {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}

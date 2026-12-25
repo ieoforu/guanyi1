@@ -1,0 +1,116 @@
+.z-sky[data-s-ziweiskyfilm] {
+  margin: 0;
+}
+.z-sky-aura[data-s-ziweiskyfilm] {
+  inset: 10% -9%;
+  background:
+    radial-gradient(ellipse at 51% 53%, #8653b232, transparent 58%),
+    radial-gradient(ellipse at 43% 53%, #ae85471a, transparent 42%);
+  filter: blur(20px);
+}
+.z-sky-canvas[data-s-ziweiskyfilm] {
+  inset: 0;
+}
+.z-sky-canvas[data-s-ziweiskyfilm] canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.z-sky-heading > span[data-s-ziweiskyfilm] {
+  font: 22px var(--serif);
+  letter-spacing: 0.45em;
+  color: #e8d7bd;
+}
+.z-sky-heading small[data-s-ziweiskyfilm] {
+  display: block;
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: #8f7e9c;
+}
+.z-sky figcaption[data-s-ziweiskyfilm] {
+  position: absolute;
+  bottom: 4%;
+  left: 12%;
+  right: 12%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #8f829e;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+}
+.z-film-controls button[data-s-ziweiskyfilm] {
+  border: 0;
+  background: none;
+  color: #cbb6d8;
+  width: 34px;
+  height: 36px;
+  cursor: pointer;
+  font-size: 18px;
+}
+.z-film-controls button[data-s-ziweiskyfilm]:focus-visible {
+  outline: 1px solid #e6c98f;
+}
+.z-film-track[data-s-ziweiskyfilm] {
+  background: #b593c11c;
+}
+.z-film-track i[data-s-ziweiskyfilm] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #725d88, #e7cba0);
+}
+.z-sky-poster[data-s-ziweiskyfilm] {
+  inset: 18%;
+  perspective: 600px;
+}
+.z-sky-poster i[data-s-ziweiskyfilm] {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c0a37b55;
+  border-radius: 50%;
+  transform: rotateX(45deg) rotateY(30deg);
+}
+.z-sky-poster i[data-s-ziweiskyfilm]:nth-child(2) {
+  transform: rotateX(-45deg) rotateY(55deg);
+}
+.z-sky-poster i[data-s-ziweiskyfilm]:nth-child(3) {
+  transform: rotateX(65deg) rotateY(-22deg);
+}
+.z-sky-poster b[data-s-ziweiskyfilm] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #edd7af;
+  font-size: 45px;
+  text-shadow: 0 0 35px #c9a5e1;
+  font-weight: 400;
+}
+@media (max-width: 760px) {
+  .z-sky-heading > span[data-s-ziweiskyfilm] {
+    font-size: 19px;
+  }
+  .z-sky-heading[data-s-ziweiskyfilm] {
+    top: 1%;
+  }
+  .z-sky figcaption[data-s-ziweiskyfilm] {
+    left: 10%;
+    right: 10%;
+  }
+  .z-film-controls button[data-s-ziweiskyfilm] {
+    width: 44px;
+    height: 44px;
+  }
+  .z-sky[data-s-ziweiskyfilm] {
+    aspect-ratio: 1.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .z-film-controls[data-s-ziweiskyfilm],
+  .z-film-track[data-s-ziweiskyfilm] {
+    display: none;
+  }
+}

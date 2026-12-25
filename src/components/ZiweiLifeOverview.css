@@ -1,0 +1,154 @@
+header[data-s-ziweilifeoverview] {
+  max-width: 56em;
+}
+.zlife h3[data-s-ziweilifeoverview] {
+  margin: 0.25em 0;
+  font-size: clamp(24px, 4vw, 35px);
+  font-weight: 500;
+  color: #f3d9a4;
+}
+.zlife small[data-s-ziweilifeoverview] {
+  display: inline-block;
+  font-size: 13px;
+  color: #cfb9d9;
+  font-weight: 400;
+}
+h3 small[data-s-ziweilifeoverview] {
+  margin-left: 10px;
+}
+.zlife h4[data-s-ziweilifeoverview] {
+  color: #f2e2ef;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 500;
+}
+.zlife p[data-s-ziweilifeoverview],
+li[data-s-ziweilifeoverview] {
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 0.55em 0;
+}
+.zlife .zlife-kicker[data-s-ziweilifeoverview],
+.zlife .zlife-fact[data-s-ziweilifeoverview],
+b[data-s-ziweilifeoverview] {
+  color: #e2be85;
+}
+.zlife-axis[data-s-ziweilifeoverview],
+.zlife-grid[data-s-ziweilifeoverview] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+.zlife button[data-s-ziweilifeoverview],
+.zlife summary[data-s-ziweilifeoverview] {
+  cursor: pointer;
+  color: #e7c994;
+  min-height: 44px;
+  background: none;
+  font: inherit;
+  border: none;
+  text-align: left;
+}
+.zlife button[data-s-ziweilifeoverview]:focus-visible,
+.zlife summary[data-s-ziweilifeoverview]:focus-visible {
+  outline: 2px solid #f7d7a4;
+  outline-offset: 3px;
+}
+.zlife-axis button[data-s-ziweilifeoverview],
+.zlife article[data-s-ziweilifeoverview] {
+  min-width: 0;
+  border: 1px solid #9d82ae50;
+  border-radius: 10px;
+  background: linear-gradient(130deg, #291e30, #17141f);
+  padding: 18px;
+}
+.zlife-axis button[data-s-ziweilifeoverview] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zlife-axis button[data-s-ziweilifeoverview]:hover {
+  border-color: #c49c66;
+}
+.zlife-axis strong[data-s-ziweilifeoverview] {
+  font-size: 18px;
+  font-weight: 500;
+}
+.zlife-axis span[data-s-ziweilifeoverview] {
+  font-size: 14px;
+  color: #dfd3e6;
+  line-height: 1.8;
+}
+.zlife .zlife-note[data-s-ziweilifeoverview] {
+  font-size: 14px;
+  color: #c4b1ce;
+}
+.zlife-line button[data-s-ziweilifeoverview] {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 3px;
+  padding: 14px 0;
+  border-bottom: 1px solid #9279a146;
+  line-height: 1.65;
+}
+.zlife-line b[data-s-ziweilifeoverview] {
+  font-weight: 500;
+}
+.zlife-line span[data-s-ziweilifeoverview] {
+  color: #e6dcea;
+}
+.zlife-line button:hover small[data-s-ziweilifeoverview] {
+  color: #f7d7a4;
+}
+.zlife .zlife-title[data-s-ziweilifeoverview] {
+  margin-top: 30px;
+  font-size: 23px;
+  color: #f0d5a2;
+}
+.zlife-check[data-s-ziweilifeoverview] {
+  border-left: 2px solid #aa8a58;
+  padding-left: 12px;
+}
+.zlife-check b[data-s-ziweilifeoverview] {
+  margin-right: 0.8em;
+  font-weight: 500;
+}
+.zlife details[data-s-ziweilifeoverview] {
+  border-top: 1px solid #977da940;
+  margin-top: 15px;
+  padding-top: 8px;
+}
+.zlife summary[data-s-ziweilifeoverview] {
+  line-height: 44px;
+  font-size: 14px;
+}
+.zlife li[data-s-ziweilifeoverview] {
+  font-size: 14px;
+}
+.zlife ul[data-s-ziweilifeoverview] {
+  padding-left: 1.2em;
+}
+@media (max-width: 850px) {
+  .zlife-axis[data-s-ziweilifeoverview] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .zlife-grid[data-s-ziweilifeoverview] {
+    grid-template-columns: 1fr;
+  }
+  .zlife-axis[data-s-ziweilifeoverview] {
+    gap: 8px;
+  }
+  .zlife-axis button[data-s-ziweilifeoverview] {
+    padding: 12px;
+  }
+  .zlife-axis strong[data-s-ziweilifeoverview] {
+    font-size: 16px;
+  }
+  .zlife-line[data-s-ziweilifeoverview] {
+    gap: 6px 16px;
+  }
+}

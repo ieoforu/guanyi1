@@ -1,0 +1,95 @@
+.ztb[data-s-ziweitimebasiscomparison] {
+  margin: 26px 0;
+  border-top: 1px solid #ae8dbe35;
+}
+.ztb h4[data-s-ziweitimebasiscomparison] {
+  font-size: 17px;
+  font-weight: 500;
+  color: #dfc28f;
+  line-height: 1.9;
+}
+.ztb h5[data-s-ziweitimebasiscomparison] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d4b9df;
+  line-height: 1.9;
+  margin: 0;
+}
+.ztb p[data-s-ziweitimebasiscomparison],
+.ztb li[data-s-ziweitimebasiscomparison] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}
+.ztb button[data-s-ziweitimebasiscomparison] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  border: 1px solid #a98db54a;
+  border-radius: 4px;
+  background: #2c2034;
+  color: #dec6e6;
+  padding: 8px 15px;
+  margin: 5px 12px 5px 0;
+  cursor: pointer;
+}
+.ztb button[data-s-ziweitimebasiscomparison]:disabled {
+  opacity: 0.5;
+}
+.ztb article[data-s-ziweitimebasiscomparison],
+.ztb section section[data-s-ziweitimebasiscomparison] {
+  min-width: 0;
+  border-top: 1px solid #ae8dbe25;
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.ztb small[data-s-ziweitimebasiscomparison] {
+  display: block;
+  font-size: 12px;
+  color: #d7b787;
+}
+.ztb summary[data-s-ziweitimebasiscomparison] {
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d2b7dd;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ztb details[data-s-ziweitimebasiscomparison] {
+  min-width: 0;
+}
+.ztb .ztb-time[data-s-ziweitimebasiscomparison] {
+  color: #dfc28f;
+}
+.ztb label[data-s-ziweitimebasiscomparison] {
+  max-width: 360px;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  color: #d1b5dc;
+}
+.ztb select[data-s-ziweitimebasiscomparison] {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  min-height: 44px;
+  padding: 9px;
+  background: #1b1422;
+  color: #d9c3e2;
+  border: 1px solid #ac8fbc4a;
+  border-radius: 4px;
+}
+.ztb ul[data-s-ziweitimebasiscomparison] {
+  padding-left: 20px;
+}
+@media (max-width: 600px) {
+  .ztb-groups[data-s-ziweitimebasiscomparison] {
+    grid-template-columns: 1fr;
+  }
+  .ztb h4[data-s-ziweitimebasiscomparison] {
+    font-size: 16px;
+  }
+}

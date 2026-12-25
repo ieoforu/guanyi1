@@ -66,7 +66,7 @@ function readSegment(candidate,segment,request){
     from:segment.start<request.from?request.from:segment.start,to:segment.end>request.to?request.to:segment.end};
 }
 
-export async function traceObservationWindow(input,{cancelled=()=>false,progress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function traceObservationWindow(input,{cancelled=()=>Boolean(false),progress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
   const stop=()=>({status:'cancelled',segments:[]});
   if(cancelled())return stop();
   const request=observationRequest(input);

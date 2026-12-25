@@ -1,0 +1,48 @@
+.zfy-compare[data-s-ziweifeixingyearcomparison] {
+  border-top: 1px solid #ae8fbe30;
+  padding: 17px 0;
+  margin: 16px 0;
+}
+.zfy-compare h5[data-s-ziweifeixingyearcomparison] {
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 500;
+  color: #d5b88e;
+  margin: 0 0 14px;
+}
+.zfy-compare p[data-s-ziweifeixingyearcomparison] {
+  font-size: 13px;
+  line-height: 2;
+  color: #a18bad;
+  overflow-wrap: anywhere;
+}
+.zfy-compare article > p[data-s-ziweifeixingyearcomparison] {
+  font-size: 14px;
+  color: #b6a2c4;
+}
+.zfy-compare strong[data-s-ziweifeixingyearcomparison] {
+  font-weight: 400;
+  color: #d4bddf;
+}
+.zfy-compare summary[data-s-ziweifeixingyearcomparison] {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #cbb0d5;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zfy-compare details[data-s-ziweifeixingyearcomparison] {
+  border-top: 1px solid #ae8fbe20;
+  padding: 8px 0;
+}
+.zfy-compare summary[data-s-ziweifeixingyearcomparison]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfy-compare a[data-s-ziweifeixingyearcomparison] {
+  color: #ceb0da;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

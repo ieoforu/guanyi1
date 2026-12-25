@@ -1,0 +1,88 @@
+.zf-review .zf-frame[data-s-ziweifeixingreview] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 8px 16px;
+}
+.zf-review .zf-frame li[data-s-ziweifeixingreview] {
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zf-review summary[data-s-ziweifeixingreview]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zf-review[data-s-ziweifeixingreview] {
+  border-top: 1px solid #ad8bb936;
+  padding: 26px 0;
+}
+.zf-review header > p[data-s-ziweifeixingreview] {
+  font-size: 12px;
+  color: #a88ab9;
+  letter-spacing: 0.1em;
+}
+.zf-review h4[data-s-ziweifeixingreview] {
+  font: 400 24px/1.7 var(--serif);
+  color: #e2c7e7;
+  margin: 10px 0;
+}
+.zf-review p[data-s-ziweifeixingreview] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b9a3c8;
+  overflow-wrap: anywhere;
+}
+.zf-review details[data-s-ziweifeixingreview] {
+  border-top: 1px solid #ad8bb930;
+  padding: 8px 0;
+  margin: 15px 0;
+}
+.zf-review summary[data-s-ziweifeixingreview] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d1b3db;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.zf-review ol[data-s-ziweifeixingreview] {
+  padding-left: 23px;
+}
+.zf-review li[data-s-ziweifeixingreview] {
+  padding: 10px 0;
+  color: #a88ab8;
+}
+.zf-review h5[data-s-ziweifeixingreview] {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 2;
+  color: #dfbd8c;
+  margin: 8px 0;
+}
+.zf-review .zf-note[data-s-ziweifeixingreview] {
+  font-size: 12px;
+  color: #a38aae;
+}
+.zf-review .zf-stop[data-s-ziweifeixingreview] {
+  color: #d1b186;
+}
+.zf-review a[data-s-ziweifeixingreview] {
+  color: #c5a5d5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-right: 12px;
+}
+@media (max-width: 650px) {
+  .zf-review h4[data-s-ziweifeixingreview] {
+    font-size: 22px;
+  }
+  .zf-review ol[data-s-ziweifeixingreview] {
+    padding-left: 18px;
+  }
+  .zf-review li[data-s-ziweifeixingreview] {
+    padding-left: 0;
+  }
+}

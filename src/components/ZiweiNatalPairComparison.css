@@ -1,0 +1,177 @@
+.znp-star-changes h6[data-s-ziweinatalpaircomparison] {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 2;
+  color: #dbc18f;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.znp-star-changes ul[data-s-ziweinatalpaircomparison] {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+.znp-star-changes li[data-s-ziweinatalpaircomparison] {
+  min-width: 0;
+  margin-top: 14px;
+}
+.znp-star-changes .znp-values > p[data-s-ziweinatalpaircomparison] {
+  min-width: 0;
+}
+
+.znp[data-s-ziweinatalpaircomparison] {
+  border-block: 1px solid #b49ac032;
+  margin: 22px 0;
+  padding: 8px 0;
+}
+.znp summary[data-s-ziweinatalpaircomparison] {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d4b8dd;
+  overflow-wrap: anywhere;
+}
+.znp p[data-s-ziweinatalpaircomparison],
+.znp li[data-s-ziweinatalpaircomparison],
+.znp dt[data-s-ziweinatalpaircomparison],
+.znp dd[data-s-ziweinatalpaircomparison] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bca5c9;
+  overflow-wrap: anywhere;
+}
+.znp h4[data-s-ziweinatalpaircomparison],
+.znp h5[data-s-ziweinatalpaircomparison] {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dcbf90;
+  margin: 18px 0 10px;
+}
+.znp h5[data-s-ziweinatalpaircomparison] {
+  font-size: 14px;
+  color: #d3b7dc;
+}
+.znp dl[data-s-ziweinatalpaircomparison] {
+  margin: 12px 0;
+}
+.znp dt[data-s-ziweinatalpaircomparison] {
+  color: #d1b3d9;
+}
+.znp dd[data-s-ziweinatalpaircomparison] {
+  margin: 0 0 9px;
+}
+.znp ul[data-s-ziweinatalpaircomparison] {
+  padding-left: 20px;
+}
+.znp-selects[data-s-ziweinatalpaircomparison],
+.znp-sides[data-s-ziweinatalpaircomparison],
+.znp-values[data-s-ziweinatalpaircomparison] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.znp label[data-s-ziweinatalpaircomparison] {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #cdb3d7;
+}
+.znp select[data-s-ziweinatalpaircomparison] {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  font: inherit;
+  font-size: 16px;
+  color: #e2d2e9;
+  background: #17111e;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  padding: 10px;
+}
+.znp select[data-s-ziweinatalpaircomparison]:focus-visible,
+.znp summary[data-s-ziweinatalpaircomparison]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.znp article[data-s-ziweinatalpaircomparison] {
+  min-width: 0;
+  padding: 12px 0;
+  border-top: 1px solid #b49ac02b;
+}
+.znp details details[data-s-ziweinatalpaircomparison] {
+  border-top: 1px solid #b49ac02b;
+  padding: 5px 0;
+  margin-top: 12px;
+}
+.znp-filter[data-s-ziweinatalpaircomparison] {
+  margin: 18px 0;
+}
+.znp-branch section[data-s-ziweinatalpaircomparison] {
+  border-top: 1px solid #b49ac026;
+  margin-top: 12px;
+}
+.znp-values p[data-s-ziweinatalpaircomparison] {
+  margin: 0 0 13px;
+}
+.znp-values b[data-s-ziweinatalpaircomparison] {
+  display: block;
+  font-weight: 400;
+  color: #d6b98d;
+}
+.znp .znp-note[data-s-ziweinatalpaircomparison] {
+  font-size: 12px;
+  color: #a990b6;
+}
+@media (max-width: 600px) {
+  .znp-selects[data-s-ziweinatalpaircomparison],
+  .znp-sides[data-s-ziweinatalpaircomparison],
+  .znp-values[data-s-ziweinatalpaircomparison],
+  .znp-summary[data-s-ziweinatalpaircomparison] {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .znp[data-s-ziweinatalpaircomparison] {
+    margin: 18px 0;
+  }
+  .znp h4[data-s-ziweinatalpaircomparison] {
+    font-size: 14px;
+  }
+}
+
+.znp-actions[data-s-ziweinatalpaircomparison] {
+  margin: 14px 0;
+}
+.znp-actions button[data-s-ziweinatalpaircomparison] {
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #dfc5e7;
+  background: #2c2034;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.znp-actions button[data-s-ziweinatalpaircomparison]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.znp-actions button[data-s-ziweinatalpaircomparison]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.znp-branch > summary[data-s-ziweinatalpaircomparison] {
+  scroll-margin-top: 90px;
+}
+@media (max-width: 600px) {
+  .znp-actions[data-s-ziweinatalpaircomparison] {
+    grid-template-columns: 1fr;
+  }
+}

@@ -9,5 +9,5 @@ export const ZIWEI_LEAP_SOFTWARE_SOURCE=Object.freeze({
   {file:'lib/astro/astro.js',method:'bySolar',role:'换日后的本命日期',sha256:'3868c6e6901d7f62e3f6dc8101194631b202cd6f325bc0d0798478ba9adf969a'},
   {file:'lib/astro/FunctionalAstrolabe.js',method:'_getHoroscopeBySolarDate',role:'流月公式中的出生月加项',sha256:'d2f8e8a31a9ffe92df24e62e699b60f3d461ce34287c33053784d28c0ede15d5'},
   {file:'lib/utils/date.js',method:'normalizeDayBoundary',role:'晚子换日与避免重复进日',sha256:'1bd5a9351a7d69288360d4ea3be035614997453e1d859add3462cdf44e816a9a'}
- ].map(Object.freeze))
+ ].map(item=>Object.freeze(item)))
 });

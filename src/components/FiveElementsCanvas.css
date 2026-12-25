@@ -1,0 +1,11 @@
+.five-elements-canvas.compact[data-s-fiveelementscanvas] {
+  height: 280px;
+}
+@media (max-width: 760px) {
+  .five-elements-canvas[data-s-fiveelementscanvas] {
+    height: 340px;
+  }
+  .five-elements-canvas.compact[data-s-fiveelementscanvas] {
+    height: 250px;
+  }
+}

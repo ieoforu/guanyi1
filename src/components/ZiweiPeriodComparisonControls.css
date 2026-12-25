@@ -1,0 +1,40 @@
+.ztp[data-s-ziweiperiodcomparisoncontrols] {
+  border-top: 1px solid #ae8dbe30;
+}
+.ztp summary[data-s-ziweiperiodcomparisoncontrols] {
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 9px 0;
+  color: #d2b7dd;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ztp p[data-s-ziweiperiodcomparisoncontrols] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}
+.ztp label[data-s-ziweiperiodcomparisoncontrols] {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  font-size: 14px;
+  color: #d1b5dc;
+}
+.ztp select[data-s-ziweiperiodcomparisoncontrols] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  padding: 9px;
+  background: #1b1422;
+  color: #d9c3e2;
+  border: 1px solid #ac8fbc4a;
+  border-radius: 4px;
+}
+.ztp details[data-s-ziweiperiodcomparisoncontrols] {
+  min-width: 0;
+}

@@ -1,0 +1,23 @@
+.zsl[data-s-ziweilusmalllimitreview] {
+  border-top: 1px solid #ad8bbd30;
+  padding: 10px 0;
+}
+.zsl summary[data-s-ziweilusmalllimitreview] {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.9;
+  padding: 9px 0;
+  color: #cdb1d9;
+  cursor: pointer;
+}
+.zsl p[data-s-ziweilusmalllimitreview] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zsl a[data-s-ziweilusmalllimitreview] {
+  color: #cdb1d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

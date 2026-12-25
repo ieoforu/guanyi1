@@ -1,0 +1,47 @@
+.zsr[data-s-ziweisynthesiscomparisonrow],
+.zsr details[data-s-ziweisynthesiscomparisonrow],
+.zsr article[data-s-ziweisynthesiscomparisonrow] {
+  border-top: 1px solid #ae8dbe25;
+  padding-top: 10px;
+  margin-top: 14px;
+  min-width: 0;
+}
+.zsr summary[data-s-ziweisynthesiscomparisonrow] {
+  font-size: 14px;
+  line-height: 2;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d1b4dc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zsr p[data-s-ziweisynthesiscomparisonrow],
+.zsr li[data-s-ziweisynthesiscomparisonrow] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zsr h5[data-s-ziweisynthesiscomparisonrow] {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d5bde1;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zsr ul[data-s-ziweisynthesiscomparisonrow] {
+  padding-left: 20px;
+}
+.zsr a[data-s-ziweisynthesiscomparisonrow] {
+  color: #d0b2d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+}
+.zsr .zsr-known[data-s-ziweisynthesiscomparisonrow] {
+  color: #d7ba8f;
+}
+.zsr small[data-s-ziweisynthesiscomparisonrow] {
+  display: block;
+  color: #a58bb3;
+}

@@ -1,0 +1,58 @@
+.pattern[data-s-ziweipatternframe] {
+  border-block: 1px solid #a88fb044;
+  margin: 20px 0;
+  padding: 18px 0;
+}
+.pattern header[data-s-ziweipatternframe] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pattern h4[data-s-ziweipatternframe] {
+  color: #ebd0a6;
+  font-size: 19px;
+  font-weight: 500;
+  margin: 0;
+}
+.pattern select[data-s-ziweipatternframe] {
+  background: #1c1723;
+  color: #f0dbb5;
+  border: 1px solid #a8836359;
+  border-radius: 6px;
+  min-height: 42px;
+  margin-left: 8px;
+  padding: 0 10px;
+}
+.pattern p[data-s-ziweipatternframe] {
+  margin: 8px 0;
+}
+.pattern b[data-s-ziweipatternframe],
+.pattern strong[data-s-ziweipatternframe],
+.met summary[data-s-ziweipatternframe] {
+  font-weight: 500;
+  color: #edcc93;
+}
+.pattern details[data-s-ziweipatternframe] {
+  border-top: 1px solid #98789538;
+  padding: 0;
+}
+.pattern small[data-s-ziweipatternframe],
+.unmet summary[data-s-ziweipatternframe] {
+  color: #c5b0cf;
+  font-size: 14px;
+}
+.pattern summary[data-s-ziweipatternframe] {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.6;
+  padding: 11px 2px;
+}
+.met[open][data-s-ziweipatternframe] {
+  padding-bottom: 12px;
+}
+.pattern[data-s-ziweipatternframe] :focus-visible {
+  outline: 2px solid #eed6a1;
+  outline-offset: 2px;
+}

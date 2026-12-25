@@ -1,0 +1,34 @@
+.ztrs[data-s-ziweitopicreadingsection] {
+  padding: 22px 0 12px;
+  border-top: 1px solid #ae8dbe30;
+}
+.ztrs h3[data-s-ziweitopicreadingsection] {
+  font: 400 23px/1.8 var(--serif);
+  color: #e2c991;
+  margin: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 90px;
+}
+.ztrs h3[data-s-ziweitopicreadingsection]:focus {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 4px;
+}
+.ztrs button[data-s-ziweitopicreadingsection] {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: #dac1e3;
+  background: #2c2034;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ztrs button[data-s-ziweitopicreadingsection]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

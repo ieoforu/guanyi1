@@ -1,0 +1,62 @@
+.zmoc[data-s-ziweimigrationorigincontext] {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #c6a46d65;
+  background: #30233733;
+  scroll-margin-top: 90px;
+}
+.zmoc h4[data-s-ziweimigrationorigincontext] {
+  font-size: 17px;
+  font-weight: 500;
+  color: #e1c18c;
+  margin: 0 0 10px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.zmoc p[data-s-ziweimigrationorigincontext],
+.zmoc dt[data-s-ziweimigrationorigincontext],
+.zmoc dd[data-s-ziweimigrationorigincontext] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #c6b0d0;
+  overflow-wrap: anywhere;
+}
+.zmoc dl[data-s-ziweimigrationorigincontext] {
+  margin: 16px 0;
+}
+.zmoc dt[data-s-ziweimigrationorigincontext] {
+  font-size: 12px;
+  color: #a88fb4;
+  margin-top: 12px;
+}
+.zmoc dd[data-s-ziweimigrationorigincontext] {
+  margin: 0;
+}
+.zmoc .zmoc-note[data-s-ziweimigrationorigincontext] {
+  font-size: 12px;
+  color: #ad95b8;
+}
+.zmoc a[data-s-ziweimigrationorigincontext] {
+  color: #d1b7dc;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.zmoc button[data-s-ziweimigrationorigincontext] {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #b99cc44a;
+  border-radius: 4px;
+  background: #2c2034;
+  color: #dfc6e7;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.zmoc[data-s-ziweimigrationorigincontext]:focus,
+.zmoc button[data-s-ziweimigrationorigincontext]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

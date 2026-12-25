@@ -1,0 +1,52 @@
+.qm-job-synthesis[data-s-qimenjobsynthesis] {
+  border-top: 1px solid #a1824438;
+  margin: 22px 0;
+}
+.qm-job-synthesis summary[data-s-qimenjobsynthesis] {
+  font-size: 12px;
+  line-height: 2.5;
+  color: #c1a572;
+  cursor: pointer;
+  min-height: 36px;
+}
+.qm-job-synthesis article[data-s-qimenjobsynthesis] {
+  padding: 12px 0;
+  border-bottom: 1px solid #9c7c432b;
+}
+.qm-job-synthesis h4[data-s-qimenjobsynthesis] {
+  font:
+    400 17px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  margin: 12px 0;
+}
+.qm-job-synthesis h5[data-s-qimenjobsynthesis] {
+  font:
+    400 14px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+}
+.qm-job-synthesis section[data-s-qimenjobsynthesis] {
+  border-left: 1px solid #9c7c4355;
+  padding-left: 14px;
+  margin: 20px 0;
+}
+.qm-job-synthesis p[data-s-qimenjobsynthesis],
+.qm-job-synthesis li[data-s-qimenjobsynthesis] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-job-synthesis strong[data-s-qimenjobsynthesis] {
+  font-weight: 400;
+  color: #bda77f;
+}
+.qm-job-synthesis ul[data-s-qimenjobsynthesis] {
+  padding-left: 18px;
+}
+.qm-job-synthesis small[data-s-qimenjobsynthesis] {
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}

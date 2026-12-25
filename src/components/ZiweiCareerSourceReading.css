@@ -1,0 +1,70 @@
+.zc-source[data-s-ziweicareersourcereading] {
+  border-block: 1px solid #ae8dbe30;
+  padding: 9px 0;
+  margin: 26px 0;
+}
+.zc-source summary[data-s-ziweicareersourcereading] {
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  font-size: 15px;
+  color: #d1b5dd;
+}
+.zc-source p[data-s-ziweicareersourcereading] {
+  font-size: 15px;
+  line-height: 2;
+  color: #bea7cc;
+  overflow-wrap: anywhere;
+}
+.zc-source .zc-path[data-s-ziweicareersourcereading] {
+  font-size: 17px;
+  color: #e1bf90;
+}
+.zc-source .zc-note[data-s-ziweicareersourcereading] {
+  font-size: 13px;
+  color: #a58aaf;
+}
+.zc-source details[data-s-ziweicareersourcereading] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 8px 0;
+  margin-top: 19px;
+}
+.zc-source ul[data-s-ziweicareersourcereading] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #bba3c8;
+  padding-left: 22px;
+}
+.zc-source li[data-s-ziweicareersourcereading] {
+  margin: 9px 0;
+}
+.zc-source a[data-s-ziweicareersourcereading] {
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zc-sensitivity[data-s-ziweicareersourcereading] {
+  padding: 20px 0;
+  border-top: 1px solid #ae8dbe30;
+}
+.zc-sensitivity h5[data-s-ziweicareersourcereading] {
+  font-size: 16px;
+  font-weight: 500;
+  color: #d8bbdf;
+  margin: 0;
+}
+.zc-sensitivity button[data-s-ziweicareersourcereading] {
+  font: inherit;
+  font-size: 14px;
+  color: #e2c7ed;
+  background: #302038;
+  border: 1px solid #af8dbb55;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+.zc-sensitivity button[data-s-ziweicareersourcereading]:focus-visible {
+  outline: 2px solid #dfbf8f;
+  outline-offset: 3px;
+}

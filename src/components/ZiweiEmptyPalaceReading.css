@@ -1,0 +1,52 @@
+.zep[data-s-ziweiemptypalacereading] {
+  border-top: 1px solid #b494c535;
+}
+.zep h4[data-s-ziweiemptypalacereading] {
+  font-size: 18px;
+  font-weight: 400;
+  color: #dbc4e3;
+  margin: 0 0 18px;
+}
+.zep h5[data-s-ziweiemptypalacereading] {
+  font-size: 16px;
+  font-weight: 500;
+  color: #dfbd8c;
+  margin: 18px 0 10px;
+}
+.zep h6[data-s-ziweiemptypalacereading] {
+  font-size: 14px;
+  font-weight: 500;
+  color: #cbb0d7;
+  margin: 13px 0 8px;
+}
+.zep p[data-s-ziweiemptypalacereading] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #baa5c9;
+  overflow-wrap: anywhere;
+}
+.zep article[data-s-ziweiemptypalacereading] {
+  padding: 10px 0;
+  border-top: 1px solid #ad8bb925;
+}
+.zep summary[data-s-ziweiemptypalacereading] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zep .zep-note[data-s-ziweiemptypalacereading] {
+  font-size: 13px;
+  color: #a88bb7;
+}
+.zep .zep-origin[data-s-ziweiemptypalacereading] {
+  color: #d5b78d;
+}
+.zep a[data-s-ziweiemptypalacereading] {
+  color: #ceb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

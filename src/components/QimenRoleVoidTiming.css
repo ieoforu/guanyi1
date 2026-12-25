@@ -1,0 +1,33 @@
+.qm-role-void[data-s-qimenrolevoidtiming] {
+  border-top: 1px solid #a1824438;
+  margin: 22px 0;
+}
+.qm-role-void summary[data-s-qimenrolevoidtiming] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-role-void p[data-s-qimenrolevoidtiming] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-role-void article[data-s-qimenrolevoidtiming] {
+  border-bottom: 1px solid #9c7c4326;
+  padding: 12px 0;
+}
+.qm-role-void h4[data-s-qimenrolevoidtiming] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+}
+.qm-role-void small[data-s-qimenrolevoidtiming] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,24 @@
+.zlazy[data-s-ziweilazypanel] {
+  padding: 16px 0;
+}
+.zlazy p[data-s-ziweilazypanel] {
+  font-size: 14px;
+  line-height: 2;
+  color: #c0a7cd;
+  overflow-wrap: anywhere;
+}
+.zlazy button[data-s-ziweilazypanel] {
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  background: #2c2034;
+  color: #e0c5e7;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.zlazy button[data-s-ziweilazypanel]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

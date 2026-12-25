@@ -1,0 +1,41 @@
+.zfo-sides[data-s-ziweifeixingoppositesides] {
+  margin: 14px 0;
+}
+.zfo-sides h6[data-s-ziweifeixingoppositesides] {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.9;
+  color: #dec18e;
+  margin: 12px 0;
+}
+.zfo-sides article[data-s-ziweifeixingoppositesides] {
+  border-top: 1px solid #ad8bb92b;
+  padding: 12px 0;
+}
+.zfo-sides p[data-s-ziweifeixingoppositesides] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfo-sides summary[data-s-ziweifeixingoppositesides] {
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfo-sides summary[data-s-ziweifeixingoppositesides]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfo-sides details[data-s-ziweifeixingoppositesides] {
+  border-top: 1px solid #ad8bb92b;
+  padding: 6px 0;
+}
+.zfo-sides .zfo-boundary[data-s-ziweifeixingoppositesides] {
+  font-size: 12px;
+  color: #a68cb2;
+}

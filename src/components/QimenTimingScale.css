@@ -1,0 +1,44 @@
+.qm-timing-scale[data-s-qimentimingscale] {
+  border: 1px solid #9c7c4333;
+  padding: 18px;
+  margin: 20px 0;
+}
+.qm-timing-scale h4[data-s-qimentimingscale] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c6ae82;
+  margin: 0 0 12px;
+}
+.qm-timing-scale h5[data-s-qimentimingscale] {
+  font:
+    400 14px/2 "SimSun",
+    serif;
+  color: #c6ae82;
+  margin: 4px 0;
+}
+.qm-timing-scale p[data-s-qimentimingscale] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.qm-timing-scale small[data-s-qimentimingscale] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+}
+.qm-timing-scale article[data-s-qimentimingscale] {
+  border-bottom: 1px solid #9c7c4326;
+  padding: 12px 0;
+}
+.qm-scale-note[data-s-qimentimingscale] {
+  border-left: 1px solid #9c7c4355;
+  padding-left: 12px;
+}
+@media (max-width: 760px) {
+  .qm-timing-scale[data-s-qimentimingscale] {
+    padding: 14px;
+  }
+}

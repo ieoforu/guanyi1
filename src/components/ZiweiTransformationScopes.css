@@ -1,0 +1,58 @@
+.zts[data-s-ziweitransformationscopes] {
+  margin: 24px 0;
+  border-block: 1px solid #b699c435;
+  padding: 8px 0;
+}
+.zts summary[data-s-ziweitransformationscopes] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zts p[data-s-ziweitransformationscopes],
+.zts dt[data-s-ziweitransformationscopes] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #c2aacd;
+  overflow-wrap: anywhere;
+}
+.zts details[data-s-ziweitransformationscopes],
+.zts article[data-s-ziweitransformationscopes] {
+  border-top: 1px solid #ad8cbd28;
+  margin-top: 14px;
+  padding-top: 9px;
+}
+.zts h5[data-s-ziweitransformationscopes] {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dfc18e;
+  margin: 10px 0;
+}
+.zts dd[data-s-ziweitransformationscopes] {
+  margin: 0 0 15px;
+}
+.zts dt[data-s-ziweitransformationscopes] {
+  color: #d3b8dd;
+  margin-top: 15px;
+}
+.zts .zts-note[data-s-ziweitransformationscopes],
+.zts small[data-s-ziweitransformationscopes] {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #a58bb2;
+}
+.zts small[data-s-ziweitransformationscopes] {
+  overflow-wrap: anywhere;
+}
+.zts a[data-s-ziweitransformationscopes] {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #ceb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}

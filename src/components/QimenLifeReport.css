@@ -1,0 +1,56 @@
+.positions button[data-s-qimenlifereport] {
+  min-height: 44px;
+}
+header[data-s-qimenlifereport] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h2[data-s-qimenlifereport],
+h3[data-s-qimenlifereport],
+.lead[data-s-qimenlifereport] {
+  font: 400 clamp(25px, 3.2vw, 42px)/1.55 var(--serif);
+  color: #e3ca99;
+  margin: 18px 0 10px;
+}
+h3[data-s-qimenlifereport] {
+  font-size: 24px;
+  margin: 0;
+}
+.context[data-s-qimenlifereport],
+.boundary[data-s-qimenlifereport] {
+  font-size: 13px;
+  color: #ada38f;
+}
+.columns[data-s-qimenlifereport],
+footer[data-s-qimenlifereport] {
+  margin-top: 30px;
+  padding-top: 28px;
+  border-top: 1px solid #b2995f47;
+}
+h4[data-s-qimenlifereport] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d6b77e;
+  margin: 18px 0 6px;
+}
+p[data-s-qimenlifereport] {
+  margin: 0 0 10px;
+}
+small[data-s-qimenlifereport] {
+  color: #d1b786;
+}
+footer h4[data-s-qimenlifereport] {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .columns[data-s-qimenlifereport] {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .life-report[data-s-qimenlifereport] {
+    font-size: 14px;
+  }
+}

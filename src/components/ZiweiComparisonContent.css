@@ -1,0 +1,73 @@
+p[data-s-ziweicomparisoncontent],
+li[data-s-ziweicomparisoncontent] {
+  font-size: 15px;
+  line-height: 2.05;
+  color: #baa8c6;
+  max-width: 1000px;
+  overflow-wrap: anywhere;
+}
+h4[data-s-ziweicomparisoncontent] {
+  font-size: 18px;
+  font-weight: 500;
+  color: #dfc18f;
+  line-height: 1.9;
+}
+details[data-s-ziweicomparisoncontent] {
+  border-top: 1px solid #a689b52b;
+  padding-top: 8px;
+  margin-top: 22px;
+  min-width: 0;
+}
+summary[data-s-ziweicomparisoncontent] {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #ccb0d5;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+summary[data-s-ziweicomparisoncontent]:focus-visible,
+button[data-s-ziweicomparisoncontent]:focus-visible {
+  outline: 2px solid #deb98b;
+  outline-offset: 3px;
+}
+a[data-s-ziweicomparisoncontent] {
+  color: #d3b3df;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zp-note[data-s-ziweicomparisoncontent] {
+  font-size: 13px;
+}
+.zp-lead[data-s-ziweicomparisoncontent] {
+  font-size: 17px;
+  color: #dbc9e4;
+}
+.zp-message[data-s-ziweicomparisoncontent] {
+  padding: 24px;
+  border-left: 2px solid #d6b386;
+  background: #251b2133;
+  margin-top: 24px;
+}
+.zp-config > div[data-s-ziweicomparisoncontent] {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  font-size: 14px;
+  margin: 12px 0;
+  line-height: 1.9;
+}
+.zp-config dt[data-s-ziweicomparisoncontent] {
+  color: #a58cb4;
+}
+.zp-config dd[data-s-ziweicomparisoncontent] {
+  margin: 0;
+  color: #d1bcdf;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .zp-config > div[data-s-ziweicomparisoncontent] {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}

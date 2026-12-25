@@ -1,0 +1,38 @@
+.znmr[data-s-ziweinatalmetadatareview] {
+  margin: 20px 0;
+  border-block: 1px solid #b699c435;
+  padding: 6px 0;
+}
+.znmr summary[data-s-ziweinatalmetadatareview] {
+  min-height: 44px;
+  padding: 10px 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d2b5dc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.znmr p[data-s-ziweinatalmetadatareview],
+.znmr li[data-s-ziweinatalmetadatareview] {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #bca5c8;
+  overflow-wrap: anywhere;
+}
+.znmr ul[data-s-ziweinatalmetadatareview] {
+  padding-left: 22px;
+}
+.znmr li[data-s-ziweinatalmetadatareview] {
+  margin: 18px 0;
+}
+.znmr strong[data-s-ziweinatalmetadatareview] {
+  font-weight: 500;
+  color: #ddc08e;
+}
+.znmr p[data-s-ziweinatalmetadatareview] {
+  margin: 8px 0;
+}
+.znmr summary[data-s-ziweinatalmetadatareview]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

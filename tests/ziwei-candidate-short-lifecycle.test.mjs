@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';
 import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
 test('实际年月组件要求日时查询点比较，日期、时辰、主题、候选组变更均清理旧结果',async()=>{
  const calls=[],h=timingLifecycle({candidateCompare:(packet,topic,date,hour,options)=>{calls.push({packet,topic,date,hour,options});return {rows:[],tag:date+hour};}});

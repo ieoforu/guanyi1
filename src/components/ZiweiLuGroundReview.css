@@ -1,0 +1,73 @@
+.zlg[data-s-ziweilugroundreview] {
+  border-block: 1px solid #ae8dbe30;
+  padding: 9px 0;
+  margin: 26px 0;
+}
+.zlg summary[data-s-ziweilugroundreview] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d1b4dc;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.zlg p[data-s-ziweilugroundreview] {
+  font-size: 14px;
+  line-height: 2;
+  color: #bea6cb;
+  overflow-wrap: anywhere;
+}
+.zlg .zlg-note[data-s-ziweilugroundreview] {
+  font-size: 13px;
+  color: #a58aaf;
+}
+.zlg-basis[data-s-ziweilugroundreview] {
+  margin: 20px 0;
+}
+.zlg-basis dt[data-s-ziweilugroundreview] {
+  color: #a88cb6;
+}
+.zlg-basis dd[data-s-ziweilugroundreview] {
+  margin: 7px 0 0;
+  color: #e0c091;
+}
+.zlg-rows[data-s-ziweilugroundreview] {
+  background: #a88cb52b;
+  border: 1px solid #a88cb52b;
+  margin: 20px 0;
+}
+.zlg-rows article[data-s-ziweilugroundreview] {
+  padding: 17px;
+  background: #17111d;
+}
+.zlg-rows h5[data-s-ziweilugroundreview] {
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 500;
+  color: #d6b9e1;
+  margin: 0;
+}
+.zlg-rows h5 small[data-s-ziweilugroundreview] {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #a28bae;
+}
+.zlg-different h5 small[data-s-ziweilugroundreview] {
+  color: #d7b991;
+}
+.zlg-rows p[data-s-ziweilugroundreview] {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.zlg a[data-s-ziweilugroundreview] {
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .zlg-basis[data-s-ziweilugroundreview],
+  .zlg-rows[data-s-ziweilugroundreview] {
+    grid-template-columns: 1fr;
+  }
+}

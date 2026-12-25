@@ -30,7 +30,7 @@ export function ziweiQuestionPeriodTargets(candidate,interpretation,topicId,date
 // Every civil day is calculated at the same selected query hour. Only natal,
 // decade, year and month software structures are merged, never day/hour rules.
 // year='all' retains all navigable target ranges, including gaps and clipping.
-export async function buildZiweiQuestionPeriodReading(candidate,interpretation,topicId,targetId,year,timeIndex,date,{includeSourceMonths=false,shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function buildZiweiQuestionPeriodReading(candidate,interpretation,topicId,targetId,year,timeIndex,date,{includeSourceMonths=false,shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  const cancelled=()=>({status:'cancelled',segments:[]});
  if(shouldCancel())return cancelled();
  // Retain the submitted chart and question together before the first yield.

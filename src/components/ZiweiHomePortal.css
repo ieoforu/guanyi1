@@ -1,0 +1,79 @@
+.zw-home-portal[data-s-ziweihomeportal] {
+  margin: auto;
+  padding: 100px 7%;
+}
+.zw-home-portal[data-s-ziweihomeportal]:before {
+  content: "";
+  position: absolute;
+  inset: 0 -8%;
+  background: radial-gradient(ellipse at 30% 55%, #6b38851a, transparent 60%);
+  z-index: -1;
+}
+.zw-home-art[data-s-ziweihomeportal] {
+  width: 118%;
+  margin-left: -9%;
+}
+.zw-home-copy h2[data-s-ziweihomeportal] {
+  font-family: var(--serif);
+  font-weight: 400;
+  color: #e4d5e7;
+  font-size: clamp(30px, 3vw, 47px);
+  line-height: 1.65;
+  letter-spacing: 2px;
+  margin: 26px 0;
+}
+.zw-home-copy p[data-s-ziweihomeportal] {
+  color: #a89bad;
+  font-size: 16px;
+  line-height: 2;
+  margin: 0;
+}
+.zw-home-copy button[data-s-ziweihomeportal] {
+  display: block;
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 11px 24px;
+  border: 1px solid #b69bc059;
+  border-radius: 30px;
+  color: #e5cfe7;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  background: #a578bc12;
+  cursor: pointer;
+}
+.zw-home-copy button[data-s-ziweihomeportal]:hover {
+  background: #c6a6d2;
+  color: #1e1423;
+}
+.zw-home-copy small[data-s-ziweihomeportal] {
+  display: block;
+  font-size: 12px;
+  color: #8f7f9b;
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .zw-home-portal[data-s-ziweihomeportal] {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 55px 8% 80px;
+    min-height: 0;
+    text-align: center;
+  }
+  .zw-home-art[data-s-ziweihomeportal] {
+    width: 112%;
+    margin: -25px -6% -5px;
+  }
+  .zw-home-copy h2[data-s-ziweihomeportal] {
+    font-size: 30px;
+    margin: 20px 0;
+  }
+  .zw-home-copy p[data-s-ziweihomeportal] {
+    font-size: 15px;
+  }
+  .zw-home-copy button[data-s-ziweihomeportal] {
+    margin-inline: auto;
+  }
+  .zw-home-copy small[data-s-ziweihomeportal] {
+    margin-top: 16px;
+  }
+}

@@ -1,0 +1,171 @@
+.zdc[data-s-ziweidecisioncomparison] {
+  margin: 28px 0;
+  padding: 24px 0;
+  border-block: 1px solid #b799c338;
+}
+.zdc h4[data-s-ziweidecisioncomparison] {
+  font-size: 18px;
+  color: #e0c28f;
+}
+.zdc h5[data-s-ziweidecisioncomparison],
+.zdc h6[data-s-ziweidecisioncomparison] {
+  font-size: 16px;
+  color: #d8bfdf;
+  font-weight: 500;
+  margin: 0;
+}
+.zdc h6[data-s-ziweidecisioncomparison] {
+  color: #e0c28f;
+}
+.zdc p[data-s-ziweidecisioncomparison] {
+  font-size: 14px;
+  color: #bfa7ca;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.zdc fieldset[data-s-ziweidecisioncomparison] {
+  min-width: 0;
+  border: 1px solid #af8cba35;
+  border-radius: 6px;
+  padding: 18px;
+  margin: 18px 0;
+}
+.zdc legend[data-s-ziweidecisioncomparison] {
+  font-size: 14px;
+  color: #d3b9dc;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 0 7px;
+}
+.zdc label[data-s-ziweidecisioncomparison] {
+  font-size: 14px;
+  display: grid;
+  gap: 8px;
+  color: #c7b4d2;
+  margin: 15px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zdc input[data-s-ziweidecisioncomparison],
+.zdc textarea[data-s-ziweidecisioncomparison],
+.zdc select[data-s-ziweidecisioncomparison] {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  background: #0c0b12;
+  color: #ede5f0;
+  border: 1px solid #a88db23d;
+  border-radius: 5px;
+  padding: 10px 12px;
+  min-height: 46px;
+  color-scheme: dark;
+}
+.zdc textarea[data-s-ziweidecisioncomparison] {
+  resize: vertical;
+}
+.zdc button[data-s-ziweidecisioncomparison] {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: #d7c0df;
+  background: #302137;
+  border: 1px solid #b49cc83c;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zdc button[data-s-ziweidecisioncomparison]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.zdc button[data-s-ziweidecisioncomparison]:focus-visible,
+.zdc input[data-s-ziweidecisioncomparison]:focus,
+.zdc select[data-s-ziweidecisioncomparison]:focus,
+.zdc textarea[data-s-ziweidecisioncomparison]:focus {
+  outline: 2px solid #d1acd4;
+  outline-offset: 2px;
+}
+.zdc-condition > div[data-s-ziweidecisioncomparison] {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.zdc-condition button[data-s-ziweidecisioncomparison] {
+  flex: 0 0 auto;
+}
+.zdc-options[data-s-ziweidecisioncomparison] {
+  margin: 22px 0;
+}
+.zdc-options > article[data-s-ziweidecisioncomparison] {
+  min-width: 0;
+  border: 1px solid #b49cc82d;
+  border-radius: 6px;
+  padding: 20px;
+}
+.zdc-options header[data-s-ziweidecisioncomparison] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.zdc-review > article[data-s-ziweidecisioncomparison] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 20px 0;
+}
+.zdc-review li[data-s-ziweidecisioncomparison] {
+  font-size: 14px;
+  color: #bfa7ca;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  margin: 10px 0;
+}
+.zdc-review ul[data-s-ziweidecisioncomparison] {
+  padding-left: 22px;
+}
+.zdc summary[data-s-ziweidecisioncomparison] {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  color: #cdb2d8;
+}
+.zdc dl[data-s-ziweidecisioncomparison] {
+  margin: 10px 0;
+}
+.zdc dt[data-s-ziweidecisioncomparison] {
+  font-size: 13px;
+  color: #a990b5;
+}
+.zdc dd[data-s-ziweidecisioncomparison] {
+  margin: 6px 0 16px;
+  font-size: 14px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #c7b4d2;
+}
+.zdc .zdc-note[data-s-ziweidecisioncomparison] {
+  font-size: 13px;
+  color: #a78bb6;
+}
+@media (max-width: 700px) {
+  .zdc-options[data-s-ziweidecisioncomparison] {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .zdc-options > article[data-s-ziweidecisioncomparison] {
+    padding: 16px;
+  }
+  .zdc fieldset[data-s-ziweidecisioncomparison] {
+    padding: 14px;
+  }
+  .zdc-condition > div[data-s-ziweidecisioncomparison] {
+    flex-wrap: wrap;
+  }
+  .zdc-condition input[data-s-ziweidecisioncomparison] {
+    flex-basis: 100%;
+  }
+}

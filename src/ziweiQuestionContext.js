@@ -10,7 +10,7 @@ function parseDate(value){
  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?{y,m,d}:null;
 }
 const pad=n=>String(n).padStart(2,'0');
-export function reviewZiweiQuestionContext({result,topicId='',date='',birthDate=''}={}){
+export function reviewZiweiQuestionContext({result=undefined,topicId='',date='',birthDate=''}={}){
  if(result?.isExplanationReview)return {eventContexts:[],stageContexts:[],studyStageContexts:[],moveStageContexts:[],homeStageContexts:[],productStageContexts:[],productStageGroups:[],window:{status:'unclassified',hasConstraint:false},navigation:{status:'held',reason:'解释复查不把上次原话中的日期当作新事件入口。',actions:[],ranges:[]},precise:false,unmatched:[],suggestedTopics:[],currentDate:parseDate(date)?date:null,hasYears:false,yearMatches:false,blocked:false,targets:[],wideRange:false,caption:'当前只展示本次候选和日期的依据；它不自动等于上次输入、版本或判断时的依据。'};
  // An explicit empty requested set is not permission to reuse background
  // events. Older callers without this field retain their existing event set.

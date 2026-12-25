@@ -1,6 +1,7 @@
+import {reactive} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reactive} from 'vue';
+
 import {castQimen,makeQimenReport} from '../src/qimen.js';
 import {sealQimenRecord,verifyQimenRecord,appendQimenFeedback} from '../src/qimenAudit.js';
 import {buildResultMaskedPacket,prepareQimenImport,reviewReadiness} from '../src/qimenValidation.js';
@@ -35,6 +36,6 @@ test('反馈前后解读分别标记，重新遮蔽不泄露原解读或回访�
  packet.cases[0].independentReading.id='reader-after';packet.cases[0].independentReading.resultUnknown=false;r=(await prepareIndependentImport(JSON.stringify(packet),[r])).records[0];assert.equal(r.readings[1].afterFeedback,true);assert.equal((await verifyQimenRecord(r)).status,'valid');
  const masked=await buildResultMaskedPacket([r]);assert.doesNotMatch(JSON.stringify(masked),/FEEDBACK_SECRET|测试解读人|仅作流程测试|reader-after/);assert.equal(masked.cases[0].independentReading.reader,'');assert.equal(reviewReadiness(r).predictionCount,0);
 });
-test('Vue代理在异步核验前固定快照，导入中变更源档案不改写本次解读',async()=>{
+test('Solid代理在异步核验前固定快照，导入中变更源档案不改写本次解读',async()=>{
  const {record,packet}=await setup(),records=reactive([record]);const pending=prepareIndependentImport(JSON.stringify(packet),records);records[0].report.caseInfo.success='后续编辑';const result=await pending;assert.equal(result.records[0].report.caseInfo.success,'全部到账');assert.equal((await verifyQimenRecord(result.records[0])).status,'valid');
 });

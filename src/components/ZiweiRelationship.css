@@ -1,0 +1,198 @@
+.zr[data-s-ziweirelationship] {
+  padding: 28px 0;
+  border-top: 1px solid #af8ebe36;
+}
+.zr-overline[data-s-ziweirelationship] {
+  margin: 0 0 12px;
+}
+.zr h3[data-s-ziweirelationship] {
+  font: 400 28px/1.7 var(--serif);
+  color: #e7cfe8;
+  margin: 0;
+}
+.zr h4[data-s-ziweirelationship] {
+  font-size: 18px;
+  font-weight: 400;
+  color: #d9b88c;
+  margin: 0;
+}
+.zr p[data-s-ziweirelationship] {
+  font-size: 15px;
+  line-height: 2;
+  color: #b7a0c5;
+}
+.zr form[data-s-ziweirelationship] {
+  padding: 22px;
+  background: #1c142366;
+  border: 1px solid #b99ac52a;
+  margin: 25px 0;
+}
+.zr label[data-s-ziweirelationship] {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #c3a8d1;
+  min-width: 0;
+}
+.zr input[data-s-ziweirelationship],
+.zr select[data-s-ziweirelationship] {
+  font: inherit;
+  font-size: 16px;
+  min-height: 46px;
+  padding: 9px 12px;
+  background: #0d0b12;
+  border: 1px solid #ab8bbd49;
+  border-radius: 4px;
+  color: #e5d5ed;
+  width: 100%;
+  min-width: 0;
+  color-scheme: dark;
+}
+.zr button[data-s-ziweirelationship] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px 18px;
+  cursor: pointer;
+  border: 1px solid #b79bc648;
+  background: #2b2034;
+  color: #dfcae7;
+  border-radius: 4px;
+}
+.zr button[data-s-ziweirelationship]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.zr-actions button[data-s-ziweirelationship]:first-child {
+  color: #281c2e;
+  background: #ddc29c;
+  border-color: #ddc29c;
+}
+.zr details[data-s-ziweirelationship] {
+  margin: 18px 0;
+}
+.zr summary[data-s-ziweirelationship] {
+  min-height: 44px;
+  padding: 9px 0;
+  font-size: 14px;
+  color: #c5a7d4;
+  cursor: pointer;
+}
+.zr-check[data-s-ziweirelationship] {
+  display: flex !important;
+  grid-column: 1/-1;
+}
+.zr-check input[data-s-ziweirelationship] {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+}
+.zr-identities[data-s-ziweirelationship] {
+  border-block: 1px solid #b99ac531;
+  padding: 22px 0;
+  margin: 30px 0;
+}
+.zr-identities h4[data-s-ziweirelationship] {
+  font-size: 16px;
+}
+.zr-identities p[data-s-ziweirelationship] {
+  font-size: 14px;
+  margin-bottom: 0;
+}
+.zr-row[data-s-ziweirelationship] {
+  border-bottom: 1px solid #b99ac52a;
+  padding: 24px 0;
+}
+.zr-row h4 small[data-s-ziweirelationship] {
+  display: block;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #a78ab7;
+  margin-top: 8px;
+}
+.zr h5[data-s-ziweirelationship] {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ceb3dc;
+  margin: 0;
+}
+.zr h5 span[data-s-ziweirelationship] {
+  display: block;
+  font-size: 14px;
+  color: #d9b88c;
+  margin-top: 9px;
+}
+.zr .zr-facts[data-s-ziweirelationship] {
+  font-size: 13px;
+  color: #a98bb9;
+}
+.zr-periods[data-s-ziweirelationship] {
+  padding: 28px 0;
+}
+.zr .zr-note[data-s-ziweirelationship] {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #a78cb6;
+}
+.zr a[data-s-ziweirelationship] {
+  color: #cdb0db;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zr .zr-error[data-s-ziweirelationship] {
+  color: #e8b29c;
+}
+.zr[data-s-ziweirelationship] :focus-visible {
+  outline: 2px solid #e0bf8c;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .zr form[data-s-ziweirelationship] {
+    padding: 20px 15px;
+  }
+  .zr-fields[data-s-ziweirelationship],
+  .zr-pair[data-s-ziweirelationship],
+  .zr-identities[data-s-ziweirelationship] {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .zr h3[data-s-ziweirelationship] {
+    font-size: 25px;
+  }
+  .zr-pair > section + section[data-s-ziweirelationship] {
+    border-top: 1px solid #b296c12a;
+    padding-top: 20px;
+  }
+  .zr-lunar[data-s-ziweirelationship] {
+    grid-template-columns: 1fr 1fr;
+  }
+  .zr-identities[data-s-ziweirelationship] {
+    padding-block: 20px;
+  }
+}
+.zr-pair > section[data-s-ziweirelationship] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zr-star-notes > article[data-s-ziweirelationship] {
+  border-top: 1px solid #b99ac52a;
+  padding: 16px 0;
+}
+.zr h6[data-s-ziweirelationship] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d9b88c;
+  margin: 0 0 9px;
+}
+.zr-empty-reading > .zr-note[data-s-ziweirelationship] {
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+  .zr-empty-reading[data-s-ziweirelationship] .zep details,
+  .zr-star-notes[data-s-ziweirelationship] .zsnb {
+    padding-inline: 0;
+    border-inline: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}

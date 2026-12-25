@@ -1,0 +1,124 @@
+.zguide[data-s-ziweitopicguide] {
+  border-block: 1px solid #9b805552;
+  padding: 24px 0;
+  margin: 18px 0 26px;
+}
+.zguide header[data-s-ziweitopicguide] {
+  max-width: 55em;
+}
+.zguide h4[data-s-ziweitopicguide] {
+  font-size: clamp(21px, 3vw, 27px);
+  line-height: 1.6;
+  font-weight: 500;
+  color: #edd5ab;
+  margin: 0.32em 0;
+}
+.zguide h5[data-s-ziweitopicguide] {
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  color: #edd5ab;
+  margin: 0 0 10px;
+}
+.zguide p[data-s-ziweitopicguide],
+.group[data-s-ziweitopicguide] {
+  line-height: 1.9;
+  font-size: 15px;
+  margin: 0.55em 0;
+}
+.zguide b[data-s-ziweitopicguide] {
+  font-weight: 500;
+  color: #edd6b4;
+}
+.zguide small[data-s-ziweitopicguide],
+.zguide .note[data-s-ziweitopicguide] {
+  color: #c2adcc;
+  font-size: 14px;
+}
+.order[data-s-ziweitopicguide] {
+  margin: 20px 0 10px;
+  padding-block: 16px;
+  border-block: 1px solid #ad93be40;
+}
+.order small[data-s-ziweitopicguide] {
+  color: #efd5a4;
+}
+.order p[data-s-ziweitopicguide] {
+  margin: 0.3em 0;
+  font-size: 14px;
+}
+.columns[data-s-ziweitopicguide],
+.links[data-s-ziweitopicguide] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.columns > div[data-s-ziweitopicguide] {
+  padding: 18px 21px;
+  background: #2e20334d;
+  border: 1px solid #b194bb38;
+  border-radius: 9px;
+}
+.columns > div + div[data-s-ziweitopicguide] {
+  background: #50463529;
+  border-color: #bd955531;
+}
+.links[data-s-ziweitopicguide] {
+  margin: 14px 0;
+}
+.links p[data-s-ziweitopicguide] {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+.zguide .caution[data-s-ziweitopicguide] {
+  border-left: 2px solid #d2a46b;
+  padding-left: 12px;
+}
+.prompts[data-s-ziweitopicguide],
+.evidence[data-s-ziweitopicguide] {
+  margin-top: 14px;
+  padding: 12px 0 0;
+  border-top: 1px solid #ad93be40;
+}
+.prompts h5[data-s-ziweitopicguide] {
+  letter-spacing: normal;
+}
+.evidence summary[data-s-ziweitopicguide] {
+  font-size: 15px;
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.8;
+  color: #dbbf8e;
+  padding: 10px 0;
+}
+.evidence summary[data-s-ziweitopicguide]:focus-visible {
+  outline: 2px solid #dbc18d;
+}
+.group[data-s-ziweitopicguide] {
+  border-bottom: 1px solid #b294bc28;
+  padding: 8px 0;
+}
+.group span[data-s-ziweitopicguide] {
+  font-size: 14px;
+}
+@media (max-width: 700px) {
+  .columns[data-s-ziweitopicguide],
+  .links[data-s-ziweitopicguide] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .links p[data-s-ziweitopicguide] {
+    grid-template-columns: auto 1fr;
+    gap: 2px 12px;
+  }
+  .links span[data-s-ziweitopicguide] {
+    grid-column: 1/-1;
+  }
+  .columns > div[data-s-ziweitopicguide] {
+    padding: 15px;
+  }
+}

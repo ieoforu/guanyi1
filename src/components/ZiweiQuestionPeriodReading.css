@@ -1,0 +1,75 @@
+.zqp[data-s-ziweiquestionperiodreading] {
+  border-block: 1px solid #ad8cbd30;
+  margin: 20px 0;
+  padding: 8px 0;
+}
+.zqp > summary[data-s-ziweiquestionperiodreading] {
+  scroll-margin-block: 90px;
+}
+.zqp summary[data-s-ziweiquestionperiodreading] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zqp p[data-s-ziweiquestionperiodreading],
+.zqp li[data-s-ziweiquestionperiodreading] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #c2a9cd;
+  overflow-wrap: anywhere;
+}
+.zqp h5[data-s-ziweiquestionperiodreading] {
+  font-size: 15px;
+  color: #dfc18f;
+  font-weight: 500;
+  margin: 14px 0 8px;
+}
+.zqp label[data-s-ziweiquestionperiodreading] {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #bea1cd;
+  margin: 15px 0;
+}
+.zqp select[data-s-ziweiquestionperiodreading] {
+  font: inherit;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  background: #17101e;
+  color: #d8c1e4;
+  border: 1px solid #b69ac04a;
+  border-radius: 4px;
+}
+.zqp button[data-s-ziweiquestionperiodreading] {
+  font: inherit;
+  font-size: 14px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 15px;
+  background: #2c2034;
+  color: #ddc6e6;
+  border: 1px solid #b69ac04a;
+  border-radius: 4px;
+  margin: 6px 12px 6px 0;
+  cursor: pointer;
+}
+.zqp button[data-s-ziweiquestionperiodreading]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zqp details[data-s-ziweiquestionperiodreading] {
+  border-top: 1px solid #ad8cbd25;
+  margin-top: 12px;
+}
+.zqp a[data-s-ziweiquestionperiodreading] {
+  color: #ceb0d8;
+  text-decoration: underline;
+}
+.zqp ul[data-s-ziweiquestionperiodreading] {
+  padding-left: 20px;
+}

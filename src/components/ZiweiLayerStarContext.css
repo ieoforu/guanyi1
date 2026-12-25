@@ -1,0 +1,43 @@
+.zlsc[data-s-ziweilayerstarcontext] {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #c6a46d65;
+  background: #30233733;
+}
+.zlsc h4[data-s-ziweilayerstarcontext] {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dfc18e;
+}
+.zlsc p[data-s-ziweilayerstarcontext],
+.zlsc dt[data-s-ziweilayerstarcontext],
+.zlsc dd[data-s-ziweilayerstarcontext] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bda4c9;
+  overflow-wrap: anywhere;
+}
+.zlsc dt[data-s-ziweilayerstarcontext] {
+  color: #cdb4d7;
+}
+.zlsc dd[data-s-ziweilayerstarcontext] {
+  margin: 0 0 12px;
+}
+.zlsc button[data-s-ziweilayerstarcontext] {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #b69ac04a;
+  background: #2c2034;
+  color: #ddc6e6;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+}
+.zlsc button[data-s-ziweilayerstarcontext]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

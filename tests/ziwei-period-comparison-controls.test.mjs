@@ -1,18 +1,19 @@
-import test,{before,after} from 'node:test';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';
-import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+
+import {load} from 'cheerio';
 import {selectZiweiPeriodComparisonTarget as select,ziweiQuestionPeriodComparisonTargets} from '../src/ziweiQuestionPeriodComparisonTargets.js';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';
 import {interpretZiweiQuestion} from '../src/ziweiQuestion.js';
 import {buildZiweiQuestionPeriodComparison} from '../src/ziweiQuestionPeriodComparison.js';
-let server;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true},appType:'custom'});});
-after(async()=>{await server?.close();});
+
+before(async()=>{});
+
 const packet=()=>buildProfessionalChart({date:'1999-12-31',time:'23:50',rangeEnd:'2000-01-01T00:10',gender:'女',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'});
 const interpretation=(question='1999年12月31日能正式晋升吗',criterion='1999年12月31日收到正式晋升通知')=>interpretZiweiQuestion({question,criterion,referenceDate:'1999-12-01',task:'event'});
 const props=()=>{const p=packet();return {packet:p,candidate:p.candidates.at(-1),interpretation:interpretation(),topicId:'career',date:'2000-01-02',timeIndex:0};};
-async function render(name,p){const Component=(await server.ssrLoadModule('/src/components/'+name+'.vue')).default;return load(await renderToString(createSSRApp(Component,p)));}
+async function render(name,p){const Component=(await loadView('/src/components/'+name+'.tsx')).default;return load(await renderMarkup(scenario(Component,p)));}
 const comparisonButtons=$=>$('button').filter((_,e)=>/比较本项期限内的候选联系|比较期限内三种流月定位的候选差异/.test($(e).text()));
 
 test('普通主题页选中盘没有本项日期时，全部候选的比较入口仍开放，单份阅读保持待核',async()=>{

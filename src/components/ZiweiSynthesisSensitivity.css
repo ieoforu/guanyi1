@@ -1,0 +1,71 @@
+.zss[data-s-ziweisynthesissensitivity] {
+  margin: 26px 0;
+  border-top: 1px solid #ae8fbe30;
+  padding: 22px 0;
+}
+.zss h4[data-s-ziweisynthesissensitivity] {
+  font-size: 16px;
+  color: #dabe8c;
+  font-weight: 500;
+}
+.zss p[data-s-ziweisynthesissensitivity],
+.zss li[data-s-ziweisynthesissensitivity] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zss button[data-s-ziweisynthesissensitivity] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  background: #2c2034;
+  color: #ddc6e6;
+  border: 1px solid #b69ac04a;
+  border-radius: 4px;
+  padding: 8px 15px;
+  margin: 5px 12px 5px 0;
+  cursor: pointer;
+}
+.zss button[data-s-ziweisynthesissensitivity]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zss summary[data-s-ziweisynthesissensitivity] {
+  font-size: 14px;
+  line-height: 2;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d1b4dc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zss details[data-s-ziweisynthesissensitivity],
+.zss article[data-s-ziweisynthesissensitivity] {
+  border-top: 1px solid #ae8dbe25;
+  padding-top: 10px;
+  margin-top: 14px;
+}
+.zss h5[data-s-ziweisynthesissensitivity] {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d5bde1;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zss ul[data-s-ziweisynthesissensitivity] {
+  padding-left: 20px;
+}
+.zss a[data-s-ziweisynthesissensitivity] {
+  color: #d0b2d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+}
+.zss .zss-known[data-s-ziweisynthesissensitivity] {
+  color: #d7ba8f;
+}
+.zss small[data-s-ziweisynthesissensitivity] {
+  display: block;
+  color: #a58bb3;
+}

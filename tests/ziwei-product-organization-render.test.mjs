@@ -1,11 +1,12 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {buildProfessionalChart,professionalPeriods,buildTopicReading} from '../src/ziweiProfessional.js';import {analyzeZiweiLayers} from '../src/ziweiDynamics.js';import {synthesizeZiweiTopic} from '../src/ziweiTopicSynthesis.js';import {interpretZiweiQuestion} from '../src/ziweiQuestion.js';import {compareSynthesizedReadings} from '../src/ziweiSynthesisSensitivity.js';
-let server;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});});
-after(async()=>{await server?.close();});
+
+before(async()=>{});
+
 const date='2027-06-15',c=buildProfessionalChart({date:'1990-06-15',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'}).candidates[0],periods=professionalPeriods(c,date),query={date,timeIndex:0};
-async function render(name,props){const Component=(await server.ssrLoadModule('/src/components/'+name+'.vue')).default;return load(await renderToString(createSSRApp(Component,props)));}
+async function render(name,props){const Component=(await loadView('/src/components/'+name+'.tsx')).default;return load(await renderMarkup(scenario(Component,props)));}
 
 test('结构阅读、事件逐条及独立作者步骤一致区分观易衔接，同时保留事实',async()=>{
  const interpretation=interpretZiweiQuestion({question:'2027年能正式晋升吗？',criterion:'2027年收到正式职级提升的书面通知',referenceDate:'2026-12-10',task:'event'});

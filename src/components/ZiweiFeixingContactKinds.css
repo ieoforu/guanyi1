@@ -1,0 +1,54 @@
+.zfc-kinds[data-s-ziweifeixingcontactkinds] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zfc-kinds summary[data-s-ziweifeixingcontactkinds] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfc-kinds summary[data-s-ziweifeixingcontactkinds]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfc-kinds p[data-s-ziweifeixingcontactkinds] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfc-kinds h5[data-s-ziweifeixingcontactkinds] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zfc-kinds h5 span[data-s-ziweifeixingcontactkinds] {
+  display: block;
+  font-size: 13px;
+  color: #b39ac2;
+  margin-top: 5px;
+}
+.zfc-kinds details[data-s-ziweifeixingcontactkinds] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zfc-kinds article[data-s-ziweifeixingcontactkinds] {
+  border-top: 1px solid #ac89b822;
+  padding: 10px 0;
+}
+.zfc-kinds .zfc-note[data-s-ziweifeixingcontactkinds] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zfc-kinds a[data-s-ziweifeixingcontactkinds] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

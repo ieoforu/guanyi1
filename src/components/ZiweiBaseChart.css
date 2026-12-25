@@ -1,0 +1,436 @@
+.zb-form input[type="number"][data-s-ziweibasechart] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 16px;
+  background: #100e16;
+  border-color: #c4a9d426;
+  min-height: 48px;
+}
+.zb-chart.has-major-stars[data-s-ziweibasechart] {
+  aspect-ratio: auto;
+  grid-template-rows: repeat(4, minmax(120px, auto));
+}
+.zb-chart > button > .zb-stars[data-s-ziweibasechart] {
+  font-size: 14px;
+  color: #d8c1e3;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.45;
+}
+.zb-stars i[data-s-ziweibasechart] {
+  font-style: normal;
+}
+.zb-stars .zb-no-major[data-s-ziweibasechart] {
+  font-size: 11px;
+  color: #7d6b89;
+}
+.zb-source-link[data-s-ziweibasechart] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.zb-chart.has-major-stars .zb-chart-center b[data-s-ziweibasechart] {
+  font-size: 20px;
+}
+@media (max-width: 760px) {
+  .zb-chart.has-major-stars[data-s-ziweibasechart] {
+    grid-template-rows: repeat(4, minmax(112px, auto));
+  }
+  .zb-chart.has-major-stars > button > b[data-s-ziweibasechart] {
+    font-size: 15px;
+  }
+  .zb-chart > button > .zb-stars[data-s-ziweibasechart] {
+    font-size: 13px;
+  }
+  .zb-chart.has-major-stars .zb-chart-center b[data-s-ziweibasechart] {
+    font-size: 18px;
+  }
+}
+.zb-section[data-s-ziweibasechart] {
+  margin: auto;
+  padding: 100px 5%;
+  border-top: 1px solid #b296c118;
+  scroll-margin-top: 92px;
+}
+.zb-eyebrow[data-s-ziweibasechart] {
+  margin: 0 0 20px;
+}
+.zb-heading h2[data-s-ziweibasechart] {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: #e7daec;
+  margin: 0 0 20px;
+}
+.zb-heading > p[data-s-ziweibasechart]:last-child {
+  font-size: 16px;
+  line-height: 2;
+  color: #a99ab3;
+}
+.zb-examples[data-s-ziweibasechart] {
+  margin: 0 0 35px;
+}
+.zb-examples > span[data-s-ziweibasechart] {
+  font-size: 13px;
+  color: #9e8baa;
+}
+.zb-examples button[data-s-ziweibasechart],
+.zb-text[data-s-ziweibasechart] {
+  border: 0;
+  background: none;
+  color: #cbb0da;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.zb-examples button[data-s-ziweibasechart]:hover,
+.zb-text[data-s-ziweibasechart]:hover {
+  color: #f2d8f2;
+}
+.zb-note[data-s-ziweibasechart] {
+  margin: 0;
+}
+.zb-form-row > label[data-s-ziweibasechart] {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  min-width: 0;
+}
+.zb-form select[data-s-ziweibasechart] {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  background: #100e16;
+  border-color: #c4a9d426;
+  font-size: 16px;
+}
+.zb-form fieldset[data-s-ziweibasechart] {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.zb-form legend[data-s-ziweibasechart] {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.zb-hour-grid[data-s-ziweibasechart] {
+  margin: 18px 0 7px;
+}
+.zb-hour-grid label[data-s-ziweibasechart] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 4px;
+  border: 1px solid #b296c126;
+  font-size: 14px;
+  cursor: pointer;
+  background: #100d15;
+}
+.zb-hour-grid label[data-s-ziweibasechart]:has(input:checked) {
+  border-color: #ba94ce6b;
+  background: #271a31;
+  color: #eed7f3;
+}
+.zb-hour-grid input[data-s-ziweibasechart] {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  min-height: 0;
+  accent-color: #bb99cd;
+}
+.zb-form .zb-text[data-s-ziweibasechart] {
+  font-size: 14px;
+}
+.zb-primary[data-s-ziweibasechart] {
+  padding: 11px 23px;
+  background: linear-gradient(115deg, #e2cfae, #c5adcd);
+  border: 1px solid #d6bed0;
+}
+.zb-primary[data-s-ziweibasechart]:hover {
+  filter: brightness(1.1);
+}
+.zb-error[data-s-ziweibasechart] {
+  margin: 0;
+}
+.zb-empty[data-s-ziweibasechart],
+.zb-held[data-s-ziweibasechart] {
+  min-height: 350px;
+  padding: 45px 28px;
+  background: radial-gradient(ellipse at 50% 30%, #63417815, transparent 75%);
+  border: 1px solid #b296c11b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.zb-empty-symbol[data-s-ziweibasechart] {
+  font: 44px var(--serif);
+}
+.zb-empty h3[data-s-ziweibasechart],
+.zb-held h3[data-s-ziweibasechart] {
+  font: 400 24px/1.8 var(--serif);
+  margin: 0 0 17px;
+  color: #d4bddf;
+}
+.zb-empty p[data-s-ziweibasechart],
+.zb-held p[data-s-ziweibasechart]:not(.zb-note) {
+  font-size: 14px;
+  line-height: 2;
+  color: #a897b1;
+  max-width: 320px;
+}
+.zb-output-heading > span[data-s-ziweibasechart] {
+  display: block;
+  font: 400 24px/1.8 var(--serif);
+  color: #dfc5e8;
+}
+.zb-output-heading small[data-s-ziweibasechart] {
+  font-size: 12px;
+  color: #a38daf;
+  line-height: 1.8;
+}
+.zb-candidates > p[data-s-ziweibasechart]:first-child {
+  font-size: 15px;
+  color: #cfb5db;
+  margin: 0 0 7px;
+}
+.zb-candidates > div[data-s-ziweibasechart] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+.zb-candidates button[data-s-ziweibasechart] {
+  background: #18101e;
+  border: 1px solid #b296c12e;
+  min-height: 44px;
+  padding: 8px 13px;
+  color: #a891b5;
+  font-size: 13px;
+  cursor: pointer;
+}
+.zb-candidates button[aria-pressed="true"][data-s-ziweibasechart] {
+  border-color: #c7a0db88;
+  color: #e9c9f3;
+  background: #2c1b38;
+}
+.zb-chart > button[data-s-ziweibasechart] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #110e17;
+  border: 1px solid #b296c126;
+  color: #c2aece;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 3px;
+}
+.zb-chart > button > span[data-s-ziweibasechart] {
+  font-size: 12px;
+  color: #8d799b;
+  line-height: 1.3;
+}
+.zb-chart > button > b[data-s-ziweibasechart] {
+  font: 400 17px/1.6 var(--serif);
+}
+.zb-chart > button > small[data-s-ziweibasechart] {
+  font-size: 11px;
+  color: #d8b4ed;
+  line-height: 1.3;
+}
+.zb-chart > button.is-life[data-s-ziweibasechart] {
+  background: #2a2117;
+  color: #edce95;
+  border-color: #c29f526b;
+}
+.zb-chart > button.is-body[data-s-ziweibasechart] {
+  box-shadow: inset 0 0 0 1px #ba8bd19c;
+}
+.zb-chart > button[aria-pressed="true"][data-s-ziweibasechart] {
+  outline: 1px solid #e0c7eb;
+  outline-offset: -4px;
+}
+.zb-chart-center[data-s-ziweibasechart] {
+  grid-area: 2 / 2 / 4 / 4;
+  background: radial-gradient(ellipse, #7e4b9d1a, transparent 72%);
+}
+.zb-chart-center span[data-s-ziweibasechart] {
+  font-size: 13px;
+  color: #b393c4;
+}
+.zb-chart-center b[data-s-ziweibasechart] {
+  font: 400 22px/1.7 var(--serif);
+  color: #e2c8ed;
+}
+.zb-chart-center small[data-s-ziweibasechart] {
+  font-size: 12px;
+  color: #917b9f;
+}
+.zb-chart-key[data-s-ziweibasechart] {
+  margin: 15px 0;
+}
+.zb-chart-key span[data-s-ziweibasechart]:first-child {
+  color: #c2a46a;
+}
+.zb-focused[data-s-ziweibasechart] {
+  margin: 20px 0 25px;
+}
+.zb-detail[data-s-ziweibasechart] {
+  border-top: 1px solid #b296c126;
+  padding: 7px 0;
+}
+.zb-detail summary[data-s-ziweibasechart] {
+  font-size: 14px;
+  min-height: 44px;
+  line-height: 1.9;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #c8acd6;
+}
+.zb-detail ol[data-s-ziweibasechart] {
+  padding-left: 22px;
+  margin: 12px 0 20px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.zb-detail li[data-s-ziweibasechart] {
+  padding-left: 5px;
+  margin: 0 0 15px;
+}
+.zb-detail li p[data-s-ziweibasechart] {
+  margin: 0;
+}
+.zb-detail li small[data-s-ziweibasechart] {
+  display: block;
+  font-size: 12px;
+  color: #8b729b;
+  margin-top: 5px;
+}
+.zb-detail .zb-note[data-s-ziweibasechart] {
+  margin: 12px 0;
+}
+.zb-table-wrap[data-s-ziweibasechart] {
+  overflow-x: auto;
+}
+.zb-detail table[data-s-ziweibasechart] {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin: 10px 0 15px;
+  text-align: left;
+}
+.zb-detail caption[data-s-ziweibasechart] {
+  font-size: 12px;
+  color: #9680a3;
+  text-align: left;
+  padding-bottom: 10px;
+}
+.zb-detail th[data-s-ziweibasechart],
+.zb-detail td[data-s-ziweibasechart] {
+  padding: 9px 6px;
+  border-bottom: 1px solid #b296c121;
+  font-weight: 400;
+}
+.zb-detail thead th[data-s-ziweibasechart] {
+  color: #947b9f;
+  font-size: 13px;
+}
+.zb-boundary[data-s-ziweibasechart] {
+  margin-top: 25px !important;
+}
+.zb-section[data-s-ziweibasechart] :focus-visible {
+  outline: 2px solid #d0acdf;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .zb-section[data-s-ziweibasechart] {
+    padding-inline: 6%;
+  }
+  .zb-layout[data-s-ziweibasechart] {
+    gap: 6%;
+  }
+  .zb-form-row[data-s-ziweibasechart] {
+    grid-template-columns: 1fr;
+  }
+  .zb-chart[data-s-ziweibasechart] {
+    grid-template-rows: repeat(4, minmax(66px, 1fr));
+  }
+  .zb-chart-center b[data-s-ziweibasechart] {
+    font-size: 19px;
+  }
+}
+@media (max-width: 760px) {
+  .zb-section[data-s-ziweibasechart] {
+    padding: 70px 7%;
+  }
+  .zb-heading h2[data-s-ziweibasechart] {
+    font-size: 30px;
+  }
+  .zb-heading > p[data-s-ziweibasechart]:last-child {
+    font-size: 15px;
+  }
+  .zb-layout[data-s-ziweibasechart] {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .zb-examples[data-s-ziweibasechart] {
+    gap: 5px 18px;
+  }
+  .zb-examples > span[data-s-ziweibasechart] {
+    flex-basis: 100%;
+  }
+  .zb-form-row[data-s-ziweibasechart] {
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  .zb-hour-grid[data-s-ziweibasechart] {
+    gap: 8px;
+  }
+  .zb-form-actions[data-s-ziweibasechart] {
+    gap: 25px;
+  }
+  .zb-chart[data-s-ziweibasechart] {
+    grid-template-rows: repeat(4, minmax(62px, 1fr));
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+  }
+  .zb-chart > button > b[data-s-ziweibasechart] {
+    font-size: 16px;
+  }
+  .zb-chart-center b[data-s-ziweibasechart] {
+    font-size: 20px;
+  }
+  .zb-output-heading > span[data-s-ziweibasechart] {
+    font-size: 24px;
+  }
+  .zb-empty[data-s-ziweibasechart],
+  .zb-held[data-s-ziweibasechart] {
+    min-height: 270px;
+    padding: 32px 20px;
+  }
+}
+@media (max-width: 350px) {
+  .zb-form-row[data-s-ziweibasechart] {
+    grid-template-columns: 1fr;
+  }
+  .zb-hour-grid[data-s-ziweibasechart] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .zb-chart-center b[data-s-ziweibasechart] {
+    font-size: 17px;
+  }
+  .zb-chart > button > b[data-s-ziweibasechart] {
+    font-size: 15px;
+  }
+}

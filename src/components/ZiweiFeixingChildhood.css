@@ -1,0 +1,39 @@
+.zfc-child[data-s-ziweifeixingchildhood] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zfc-child summary[data-s-ziweifeixingchildhood] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfc-child summary[data-s-ziweifeixingchildhood]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfc-child p[data-s-ziweifeixingchildhood] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfc-child h5[data-s-ziweifeixingchildhood] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zfc-child .zfc-note[data-s-ziweifeixingchildhood] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zfc-child a[data-s-ziweifeixingchildhood] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,46 @@
+.qm-question-reading[data-s-qimenquestionreading] {
+  border: 0;
+  border-top: 1px solid #a1824438;
+  margin: 22px 0 5px;
+  padding: 16px 0 0;
+}
+.qm-question-reading > summary[data-s-qimenquestionreading] {
+  font-size: 12px;
+  line-height: 2.5;
+  color: #c1a572;
+  cursor: pointer;
+  min-height: 36px;
+}
+.qm-question-reading article[data-s-qimenquestionreading] {
+  border-bottom: 1px solid #9c7c432b;
+  padding: 18px 0;
+}
+.qm-question-reading h4[data-s-qimenquestionreading] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  margin: 10px 0;
+}
+.qm-question-reading p[data-s-qimenquestionreading],
+.qm-question-reading li[data-s-qimenquestionreading] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  margin: 10px 0;
+}
+.qm-question-reading small[data-s-qimenquestionreading] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}
+.qm-question-reading ul[data-s-qimenquestionreading] {
+  padding-left: 17px;
+  margin: 12px 0;
+}
+.qm-question-timing[data-s-qimenquestionreading] {
+  border-left: 1px solid #9c7c4355;
+  padding-left: 14px;
+  margin: 22px 0;
+}

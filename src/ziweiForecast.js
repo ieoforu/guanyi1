@@ -23,7 +23,7 @@ export const experiments=Object.freeze([
   {id:'payment',title:'应收款到账',palace:'财帛',kind:'禄',
     eligible:'本人有已约定下月到期、尚未收取的款项。取最早到期的一笔，同日取最早签约的一笔。',
     outcome:'下月内该笔款项全额到账。只开票、口头承诺或部分到账不计。',proof:'对应的入账流水'},
-].map(Object.freeze));
+].map(item=>Object.freeze(item)));
 const tables={software:ZIWEI_SOFTWARE_TRANSFORMATIONS,transcription:ZIWEI_REPRODUCTION_TRANSFORMATIONS};
 const choices={
   version:[...supportedVersions.keys()],engine:[...supportedVersions.values()],
@@ -92,7 +92,7 @@ export function canRegister({candidate,candidateCount,incomplete,demo,records,ev
 
 // Use every civil day at noon, so late-Zi day changes and arbitrary query
 // dates never determine the window. Adjacent identical facts are compressed.
-export async function registerForecast(input,{clock=shanghaiDay,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),cancelled=()=>false}={}){
+export async function registerForecast(input,{clock=shanghaiDay,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0)),cancelled=()=>Boolean(false)}={}){
   const {candidate:c,event,baseline,confirmed}=input;
   const registered=clock(),{start,end}=nextWindow(registered),spec=experiment(event);
   canRegister({...input,today:registered});

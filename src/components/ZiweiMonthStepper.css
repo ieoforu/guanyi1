@@ -1,0 +1,40 @@
+.zms[data-s-ziweimonthstepper] {
+  border-top: 1px solid #ad8bbd30;
+  margin: 25px 0;
+  padding: 24px 0;
+}
+.zms h4[data-s-ziweimonthstepper] {
+  font-size: 16px;
+  color: #d7bce0;
+  font-weight: 500;
+}
+.zms p[data-s-ziweimonthstepper] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zms button[data-s-ziweimonthstepper] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  background: #2c2034;
+  color: #ddc6e6;
+  border: 1px solid #b69ac04a;
+  border-radius: 4px;
+  padding: 8px 15px;
+  margin: 5px 12px 5px 0;
+  cursor: pointer;
+}
+.zms button[data-s-ziweimonthstepper]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zms summary[data-s-ziweimonthstepper] {
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 2;
+  padding: 10px 0;
+  color: #b99cc7;
+  cursor: pointer;
+}

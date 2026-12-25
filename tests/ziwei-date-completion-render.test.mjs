@@ -1,6 +1,7 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
-let server,Answer,Main;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});Answer=(await server.ssrLoadModule('/src/components/ZiweiQuestionAnswer.vue')).default;Main=(await server.ssrLoadModule('/src/components/ZiweiProfessional.vue')).default;});after(async()=>{await server?.close();});
-const render=async(extra={})=>load(await renderToString(createSSRApp(Answer,{question:'2027年3月能开业吗？',criterion:'2027年3月开始考虑是否开业',task:'event',topicId:'business',topicName:'创业与合伙',referenceDate:'2026-12-19',date:'2027-03-15',...extra})));
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';import {load} from 'cheerio';
+let Answer,Main;before(async()=>{Answer=(await loadView('/src/components/ZiweiQuestionAnswer.tsx')).default;Main=(await loadView('/src/components/ZiweiProfessional.tsx')).default;});
+const render=async(extra={})=>load(await renderMarkup(scenario(Answer,{question:'2027年3月能开业吗？',criterion:'2027年3月开始考虑是否开业',task:'event',topicId:'business',topicName:'创业与合伙',referenceDate:'2026-12-19',date:'2027-03-15',...extra})));
 test('真实模板区分思考动作日期与开业完成标准，日期已识别但标准不对应时不开放事件入口',async()=>{
  const $=await render(),scope=$('[aria-label="问题与当前盘面核对"]');assert.match($('.zq-answer-text').text(),/问题与发生标准尚未对应/);assert.match(scope.text(),/2027-03-15符合已识别的时间条件/);assert.match(scope.text(),/2027-03-01 至 2027-03-31/);assert.equal(scope.text().includes('终点未给出'),false);assert.ok(scope.find('.zq-window-wording').length);assert.match($('.zq-answer').text(),/考虑、计划、准备/);assert.equal($('.zq-navigation button:not([disabled])').length,0);
 });
@@ -15,5 +16,5 @@ test('明确开始至结束呈现一个完整范围，保留前后方向待核�
 });
 test('实际专业页保留原题、完整起止及计划标准的不同结果',async()=>{
  const q='从2027年3月开始到2027年5月结束能开业吗？',c='2027年3月开始到5月结束实际开业',Wrapped={...Main,setup(p,ctx){const s=Main.setup(p,ctx);s.tab.value='topic';s.topic.value='business';s.task.value='event';s.question.value=q;s.criterion.value=c;s.periodDate.value='2027-04-15';return s;}};
- const $=load(await renderToString(createSSRApp(Wrapped)));assert.equal($('.zp-question textarea').eq(0).text(),q);assert.equal($('.zp-question textarea').eq(1).text(),c);assert.match($('[aria-label="问题与当前盘面核对"]').text(),/2027-03-01 至 2027-05-31/);assert.match($('[aria-label="问题与当前盘面核对"]').text(),/2027-04-15符合/);
+ const $=load(await renderMarkup(scenario(Wrapped)));assert.equal($('.zp-question textarea').eq(0).text(),q);assert.equal($('.zp-question textarea').eq(1).text(),c);assert.match($('[aria-label="问题与当前盘面核对"]').text(),/2027-03-01 至 2027-05-31/);assert.match($('[aria-label="问题与当前盘面核对"]').text(),/2027-04-15符合/);
 });

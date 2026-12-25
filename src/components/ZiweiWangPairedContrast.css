@@ -1,0 +1,43 @@
+.zw-paired[data-s-ziweiwangpairedcontrast] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zw-paired summary[data-s-ziweiwangpairedcontrast] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zw-paired summary[data-s-ziweiwangpairedcontrast]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zw-paired p[data-s-ziweiwangpairedcontrast] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zw-paired h5[data-s-ziweiwangpairedcontrast] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zw-paired article[data-s-ziweiwangpairedcontrast] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+}
+.zw-paired .zw-paired-note[data-s-ziweiwangpairedcontrast] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zw-paired a[data-s-ziweiwangpairedcontrast] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

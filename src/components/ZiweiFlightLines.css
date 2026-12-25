@@ -1,0 +1,11 @@
+.zp-flight-svg[data-s-ziweiflightlines] {
+  inset: 0;
+  overflow: visible;
+}
+.zp-flight-svg text[data-s-ziweiflightlines] {
+  font: 600 12px sans-serif;
+  paint-order: stroke;
+  stroke: #100b17;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}

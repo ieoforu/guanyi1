@@ -1,0 +1,59 @@
+.zlb[data-s-ziweileapmonthbasis] {
+  margin: 18px 0;
+  border-block: 1px solid #b49ac032;
+  padding: 7px 0;
+}
+.zlb summary[data-s-ziweileapmonthbasis] {
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d1b4dc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zlb p[data-s-ziweileapmonthbasis],
+.zlb li[data-s-ziweileapmonthbasis],
+.zlb dt[data-s-ziweileapmonthbasis],
+.zlb dd[data-s-ziweileapmonthbasis] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bca5c9;
+  overflow-wrap: anywhere;
+}
+.zlb dl[data-s-ziweileapmonthbasis] {
+  margin: 15px 0;
+  display: grid;
+  gap: 12px;
+}
+.zlb dt[data-s-ziweileapmonthbasis] {
+  color: #d8bb91;
+}
+.zlb dd[data-s-ziweileapmonthbasis] {
+  margin: 0;
+}
+.zlb ul[data-s-ziweileapmonthbasis] {
+  padding-left: 21px;
+}
+.zlb small[data-s-ziweileapmonthbasis] {
+  display: block;
+  color: #a991b7;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.zlb a[data-s-ziweileapmonthbasis] {
+  color: #d9b8e3;
+  text-decoration: underline;
+}
+.zlb .zlb-difference[data-s-ziweileapmonthbasis] {
+  color: #d8bb91;
+}
+.zlb details[data-s-ziweileapmonthbasis] {
+  border-top: 1px solid #b49ac029;
+  margin-top: 16px;
+  padding-top: 7px;
+}
+.zlb summary[data-s-ziweileapmonthbasis]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

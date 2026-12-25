@@ -1,0 +1,54 @@
+.fx-reader[data-s-ziweiliangreading] {
+  padding: 0 clamp(12px, 3vw, 24px) 18px;
+}
+label[data-s-ziweiliangreading],
+small[data-s-ziweiliangreading] {
+  display: block;
+  color: #cbb5d1;
+  font-size: 14px;
+}
+select[data-s-ziweiliangreading] {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  font-size: 16px;
+  min-height: 44px;
+  border: 1px solid #bfa47966;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #241d2b;
+  color: #f5d9ab;
+  color-scheme: dark;
+}
+summary[data-s-ziweiliangreading],
+a[data-s-ziweiliangreading],
+strong[data-s-ziweiliangreading],
+h4[data-s-ziweiliangreading] {
+  color: #efd0a4;
+  font-weight: 500;
+}
+h4[data-s-ziweiliangreading] {
+  font: 20px/1.5 var(--serif);
+  margin: 22px 0 6px;
+}
+summary[data-s-ziweiliangreading] {
+  cursor: pointer;
+  padding: 12px 0;
+}
+details[data-s-ziweiliangreading],
+article[data-s-ziweiliangreading] {
+  border-top: 1px solid #c5a6d126;
+}
+article[data-s-ziweiliangreading] {
+  padding: 12px 0;
+}
+p[data-s-ziweiliangreading] {
+  margin: 4px 0 12px;
+}
+a[data-s-ziweiliangreading] {
+  font-size: 14px;
+  text-underline-offset: 3px;
+}
+details[data-s-ziweiliangreading]:last-of-type {
+  margin-bottom: 10px;
+}

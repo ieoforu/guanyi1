@@ -1,13 +1,14 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp,onServerPrefetch} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,beforeRender,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessionalChart.js';
 import {reviewZiweiPeriodBasis} from '../src/ziweiPeriodBasis.js';
 const input={date:'2020-06-01',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight',algorithm:'zhongzhou',leapRule:'split',transformationTable:'software',yearDivide:'normal',horoscopeDivide:'normal',ageDivide:'normal'};
-let server,C,Basis;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});C=(await server.ssrLoadModule('/src/components/ZiweiRelationship.vue')).default;Basis=(await server.ssrLoadModule('/src/components/ZiweiPeriodBasis.vue')).default;});after(async()=>{await server?.close();});
+let C,Basis;before(async()=>{C=(await loadView('/src/components/ZiweiRelationship.tsx')).default;Basis=(await loadView('/src/components/ZiweiPeriodBasis.tsx')).default;});
 async function render({aExtra={},secondExtra={},date='2024-02-09',timeIndex=12,mutate=()=>{}}={}){
  const primaryInput={...input,...aExtra},primary=buildProfessionalChart(primaryInput).candidates[0];let state;
- const Wrapped={...C,setup(p,ctx){state=C.setup(p,ctx);state.form.value={...state.form.value,...input,gender:'女',dayBoundary:'zi-start',...secondExtra};onServerPrefetch(async()=>{await state.create();mutate(state.candidate.value);});return state;}};
- const $=load(await renderToString(createSSRApp(Wrapped,{primary,primaryInput,date,timeIndex})));return {$,state};
+ const Wrapped={...C,setup(p,ctx){state=C.setup(p,ctx);state.form.value={...state.form.value,...input,gender:'女',dayBoundary:'zi-start',...secondExtra};beforeRender(async()=>{await state.create();mutate(state.candidate.value);});return state;}};
+ const $=load(await renderMarkup(scenario(Wrapped,{primary,primaryInput,date,timeIndex})));return {$,state};
 }
 const side=($,person)=>$('.zr-periods article[aria-label="'+person+'的运限阅读"]');
 
@@ -34,7 +35,7 @@ test('查询早于乙方出生只暂停乙方，日期或时辰变化后使用�
 });
 
 test('共用日期依据组件兼容原有单人调用，预核结果模式保留按人命名及差异状态',async()=>{
- const c=buildProfessionalChart(input).candidates[0],date='2025-07-01',p=professionalPeriods(c,date,0);let $=load(await renderToString(createSSRApp(Basis,{candidate:c,date,timeIndex:0,periods:p})));
+ const c=buildProfessionalChart(input).candidates[0],date='2025-07-01',p=professionalPeriods(c,date,0);let $=load(await renderMarkup(scenario(Basis,{candidate:c,date,timeIndex:0,periods:p})));
  assert.equal($('.zpb').attr('aria-label'),'运限日期与虚岁明细');assert.equal($('.zpb summary').text(),'核对查询采用日与虚岁算法');assert.match($('.zpb').text(),/核算对应/);
- p.age.nominalAge++;const reading=reviewZiweiPeriodBasis(c,date,0,p),before=JSON.stringify(reading);$=load(await renderToString(createSSRApp(Basis,{reading,label:'乙方'})));assert.match($('.zpb').text(),/存在差异，保留待核/);assert.equal($('.zpb').attr('aria-label'),'乙方运限日期与虚岁明细');assert.equal(JSON.stringify(reading),before);
+ p.age.nominalAge++;const reading=reviewZiweiPeriodBasis(c,date,0,p),before=JSON.stringify(reading);$=load(await renderMarkup(scenario(Basis,{reading,label:'乙方'})));assert.match($('.zpb').text(),/存在差异，保留待核/);assert.equal($('.zpb').attr('aria-label'),'乙方运限日期与虚岁明细');assert.equal(JSON.stringify(reading),before);
 });

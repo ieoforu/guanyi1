@@ -1,0 +1,33 @@
+.zw-flank[data-s-ziweisourceflanking] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zw-flank summary[data-s-ziweisourceflanking] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #cbb0d7;
+  font-size: 15px;
+  line-height: 1.8;
+  cursor: pointer;
+}
+.zw-flank p[data-s-ziweisourceflanking] {
+  font-size: 14px;
+  color: #b6a0c3;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.zw-flank h5[data-s-ziweisourceflanking] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #dfc6e6;
+  margin: 0;
+  line-height: 1.9;
+}
+.zw-flank article[data-s-ziweisourceflanking] {
+  border-top: 1px solid #ad8bb925;
+  padding: 15px 0;
+}
+.zw-flank a[data-s-ziweisourceflanking] {
+  color: #cbb0d7;
+  text-decoration: underline;
+}

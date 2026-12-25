@@ -167,7 +167,7 @@ export function compareZiweiCandidates(packet,topicId,date,timeIndex=0,options={
  const steps=ziweiCandidateComparisonSteps(packet,topicId,date,timeIndex,options);
  for(;;){const next=steps.next();if(next.done)return next.value;}
 }
-export async function compareZiweiCandidatesAsync(packet,topicId,date,timeIndex=0,{includeShortPeriods=false,onProgress=()=>{},shouldCancel=()=>false,yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+export async function compareZiweiCandidatesAsync(packet,topicId,date,timeIndex=0,{includeShortPeriods=false,onProgress=(_value)=>{},shouldCancel=()=>Boolean(false),yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
  const cancelled=()=>({status:'cancelled',comparison:null});
  if(shouldCancel())return cancelled();
  const submitted=packet?.candidates;

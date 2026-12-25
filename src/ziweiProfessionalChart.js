@@ -136,7 +136,7 @@ export function buildProfessionalChart(input){
 }
 // Engine/input failures are returned separately from control callback errors.
 // A cancelled request never publishes its partially constructed packet.
-export async function buildProfessionalChartAsync(input,{shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
+export async function buildProfessionalChartAsync(input,{shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(resolve=>setTimeout(resolve,0))}={}){
   const cancelled=()=>({status:'cancelled',packet:null});
   if(shouldCancel())return cancelled();
   const work=professionalChartSteps(structuredClone(input));

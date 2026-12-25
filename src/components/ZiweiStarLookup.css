@@ -1,0 +1,80 @@
+.zsl[data-s-ziweistarlookup] {
+  border-block: 1px solid #ad8cbd30;
+  margin: 18px 0;
+  padding: 8px 0;
+}
+.zsl summary[data-s-ziweistarlookup] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #cdb2d8;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.zsl p[data-s-ziweistarlookup],
+.zsl label[data-s-ziweistarlookup] {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #bca4c8;
+  overflow-wrap: anywhere;
+}
+.zsl label[data-s-ziweistarlookup] {
+  display: grid;
+  gap: 7px;
+  flex: 1 1 180px;
+  min-width: 0;
+  max-width: 100%;
+}
+.zsl input[data-s-ziweistarlookup],
+.zsl select[data-s-ziweistarlookup],
+.zsl button[data-s-ziweistarlookup] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  color: #dfcae7;
+  background: #201627;
+  border: 1px solid #ae8fbe49;
+  border-radius: 4px;
+  padding: 9px 12px;
+}
+.zsl input[data-s-ziweistarlookup],
+.zsl select[data-s-ziweistarlookup] {
+  width: 100%;
+}
+.zsl li button[data-s-ziweistarlookup] {
+  margin: 5px 10px 5px 0;
+}
+.zsl button[data-s-ziweistarlookup] {
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.zsl button[data-s-ziweistarlookup]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.zsl ul[data-s-ziweistarlookup] {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+}
+.zsl li[data-s-ziweistarlookup] {
+  min-width: 0;
+  border-top: 1px solid #ad8cbd25;
+  padding: 16px 0;
+}
+.zsl strong[data-s-ziweistarlookup] {
+  font-weight: 500;
+  color: #e0c28f;
+}
+.zsl summary[data-s-ziweistarlookup]:focus-visible,
+.zsl button[data-s-ziweistarlookup]:focus-visible,
+.zsl input[data-s-ziweistarlookup]:focus-visible,
+.zsl select[data-s-ziweistarlookup]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

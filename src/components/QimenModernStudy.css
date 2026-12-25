@@ -1,0 +1,134 @@
+.qm-modern[data-s-qimenmodernstudy] {
+  margin: 35px 0;
+  padding: 28px 25px;
+  border: 1px solid #a1824438;
+  background: linear-gradient(115deg, #14110b70, #080a0a);
+}
+.qm-modern h3[data-s-qimenmodernstudy] {
+  font:
+    400 25px/1.7 "SimSun",
+    serif;
+  color: #c7ad7b;
+  margin: 15px 0 20px;
+}
+.qm-modern h4[data-s-qimenmodernstudy] {
+  font-size: 12px;
+  line-height: 2;
+  font-weight: 400;
+  color: #c4a875;
+  margin: 18px 0 6px;
+}
+.qm-modern p[data-s-qimenmodernstudy],
+.qm-modern li[data-s-qimenmodernstudy] {
+  font-size: 12px;
+  line-height: 2.3;
+  margin: 12px 0;
+  color: #a09176;
+}
+.qm-modern ul[data-s-qimenmodernstudy] {
+  list-style: disc;
+  padding-left: 18px;
+}
+.qm-modern a[data-s-qimenmodernstudy] {
+  font-size: 10px;
+  color: #baa06e;
+  line-height: 2;
+}
+.qm-modern small[data-s-qimenmodernstudy] {
+  display: block;
+  font-size: 10px;
+  line-height: 2;
+  color: #88785d;
+}
+.qm-modern-status[data-s-qimenmodernstudy] {
+  border-left: 1px solid #967541;
+  padding-left: 14px;
+}
+.qm-modern-roles[data-s-qimenmodernstudy] {
+  margin: 25px 0;
+}
+.qm-modern-roles article[data-s-qimenmodernstudy] {
+  border: 1px solid #96773c2b;
+  padding: 17px 15px;
+  min-width: 0;
+}
+.qm-modern-roles article > span[data-s-qimenmodernstudy] {
+  font-size: 10px;
+  color: #8b7959;
+}
+.qm-modern-roles h4[data-s-qimenmodernstudy] {
+  font-size: 18px;
+  margin: 12px 0;
+}
+.qm-modern-roles p[data-s-qimenmodernstudy] {
+  font-size: 11px;
+}
+.qm-modern-details[data-s-qimenmodernstudy] {
+  border-top: 1px solid #a1824438;
+}
+.qm-modern-details > summary[data-s-qimenmodernstudy],
+.qm-modern-digest > summary[data-s-qimenmodernstudy] {
+  font-size: 11px;
+  color: #baa06e;
+  cursor: pointer;
+  line-height: 2.3;
+}
+.qm-modern-details > article[data-s-qimenmodernstudy] {
+  border-bottom: 1px solid #96773c24;
+  padding: 10px 0 18px;
+}
+.qm-modern-tags[data-s-qimenmodernstudy] {
+  margin: 15px 0 20px;
+}
+.qm-modern-tags span[data-s-qimenmodernstudy] {
+  font-size: 10px;
+  padding: 6px 10px;
+  border: 1px solid #96773c3b;
+  color: #ad946a;
+}
+.qm-modern-digest > summary[data-s-qimenmodernstudy] {
+  font-size: 9px;
+  color: #8b7959;
+}
+.qm-modern code[data-s-qimenmodernstudy] {
+  display: block;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  font: 9px/2 monospace;
+  color: #88785d;
+  padding: 10px 0;
+}
+.qm-modern-conflict[data-s-qimenmodernstudy] {
+  border-left: 1px solid #8f633b;
+  padding-left: 15px !important;
+}
+@media (max-width: 760px) {
+  .qm-modern[data-s-qimenmodernstudy] {
+    padding: 20px 17px;
+    margin: 25px 0;
+  }
+  .qm-modern h3[data-s-qimenmodernstudy] {
+    font-size: 23px;
+  }
+  .qm-modern-roles[data-s-qimenmodernstudy] {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .qm-modern-roles article[data-s-qimenmodernstudy] {
+    padding: 13px 15px;
+  }
+  .qm-modern-roles h4[data-s-qimenmodernstudy] {
+    margin: 7px 0;
+  }
+  .qm-modern-roles h4 small[data-s-qimenmodernstudy] {
+    display: inline;
+    margin-left: 8px;
+  }
+  .qm-modern h4[data-s-qimenmodernstudy] {
+    font-size: 12px;
+  }
+  .qm-modern p[data-s-qimenmodernstudy],
+  .qm-modern li[data-s-qimenmodernstudy] {
+    font-size: 12px;
+  }
+}

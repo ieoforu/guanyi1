@@ -1,0 +1,33 @@
+.zld[data-s-ziweiludecadereview] {
+  border-top: 1px solid #ad8bbd30;
+  padding: 10px 0;
+}
+.zld summary[data-s-ziweiludecadereview] {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.9;
+  padding: 9px 0;
+  color: #cdb1d9;
+  cursor: pointer;
+}
+.zld p[data-s-ziweiludecadereview] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zld article[data-s-ziweiludecadereview] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 16px 0;
+}
+.zld h5[data-s-ziweiludecadereview] {
+  font-size: 14px;
+  font-weight: 500;
+  color: #daba8c;
+  margin: 0;
+}
+.zld a[data-s-ziweiludecadereview] {
+  color: #cdb1d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

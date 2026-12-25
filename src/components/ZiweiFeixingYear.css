@@ -1,0 +1,64 @@
+.zfy[data-s-ziweifeixingyear] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zfy summary[data-s-ziweifeixingyear] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfy summary[data-s-ziweifeixingyear]:focus-visible,
+.zfy select[data-s-ziweifeixingyear]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfy p[data-s-ziweifeixingyear] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfy h5[data-s-ziweifeixingyear] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zfy article[data-s-ziweifeixingyear],
+.zfy details[data-s-ziweifeixingyear] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zfy label[data-s-ziweifeixingyear] {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #cbb0d5;
+  margin-top: 20px;
+}
+.zfy select[data-s-ziweifeixingyear] {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  width: 100%;
+  background: #17101f;
+  color: #e0cbe6;
+  border: 1px solid #b192bf50;
+  padding: 8px 10px;
+  border-radius: 4px;
+}
+.zfy .zfy-note[data-s-ziweifeixingyear] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zfy a[data-s-ziweifeixingyear] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

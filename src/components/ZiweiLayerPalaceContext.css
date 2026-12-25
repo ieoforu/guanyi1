@@ -1,0 +1,19 @@
+.zlpc[data-s-ziweilayerpalacecontext] {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #c6a46d65;
+  background: #30233733;
+}
+.zlpc h4[data-s-ziweilayerpalacecontext] {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dfc18e;
+  overflow-wrap: anywhere;
+}
+.zlpc p[data-s-ziweilayerpalacecontext] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bda4c9;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,70 @@
+.zcl-source[data-s-ziweicareerlureading] {
+  border-block: 1px solid #ae8dbe30;
+  padding: 9px 0;
+  margin: 26px 0;
+}
+.zcl-source summary[data-s-ziweicareerlureading] {
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d1b5dd;
+}
+.zcl-source p[data-s-ziweicareerlureading] {
+  font-size: 15px;
+  line-height: 2;
+  color: #bea7cc;
+  overflow-wrap: anywhere;
+}
+.zcl-source .zcl-path[data-s-ziweicareerlureading] {
+  font-size: 17px;
+  color: #e1bf90;
+}
+.zcl-source .zcl-note[data-s-ziweicareerlureading] {
+  font-size: 13px;
+  color: #a58aaf;
+}
+.zcl-source details[data-s-ziweicareerlureading],
+.zcl-source section[data-s-ziweicareerlureading] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 8px 0;
+  margin-top: 19px;
+}
+.zcl-source ul[data-s-ziweicareerlureading],
+.zcl-source ol[data-s-ziweicareerlureading] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #bba3c8;
+  padding-left: 22px;
+}
+.zcl-source li[data-s-ziweicareerlureading] {
+  margin: 15px 0;
+}
+.zcl-source h5[data-s-ziweicareerlureading] {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dec090;
+  overflow-wrap: anywhere;
+}
+.zcl-source a[data-s-ziweicareerlureading] {
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zcl-source button[data-s-ziweicareerlureading] {
+  font: inherit;
+  font-size: 14px;
+  color: #e2c7ed;
+  background: #302038;
+  border: 1px solid #af8dbb55;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+.zcl-source[data-s-ziweicareerlureading] :focus-visible {
+  outline: 2px solid #dfbf8f;
+  outline-offset: 3px;
+}

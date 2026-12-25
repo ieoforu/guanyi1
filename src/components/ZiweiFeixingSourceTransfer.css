@@ -1,0 +1,45 @@
+.zf-transfer[data-s-ziweifeixingsourcetransfer] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zf-transfer summary[data-s-ziweifeixingsourcetransfer] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zf-transfer summary[data-s-ziweifeixingsourcetransfer]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zf-transfer p[data-s-ziweifeixingsourcetransfer] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zf-transfer h5[data-s-ziweifeixingsourcetransfer] {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 15px 0 8px;
+}
+.zf-transfer article[data-s-ziweifeixingsourcetransfer],
+.zf-transfer details[data-s-ziweifeixingsourcetransfer] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zf-transfer .zf-transfer-note[data-s-ziweifeixingsourcetransfer] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zf-transfer a[data-s-ziweifeixingsourcetransfer] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

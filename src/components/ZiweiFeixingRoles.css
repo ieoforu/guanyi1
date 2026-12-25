@@ -1,0 +1,99 @@
+.zf-roles[data-s-ziweifeixingroles] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+  margin: 20px 0;
+}
+.zf-roles summary[data-s-ziweifeixingroles] {
+  font-size: 15px;
+  color: #d0b1dc;
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 1.9;
+  cursor: pointer;
+}
+.zf-roles p[data-s-ziweifeixingroles] {
+  font-size: 14px;
+  color: #b8a1c6;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.zf-role-controls[data-s-ziweifeixingroles] {
+  margin: 20px 0;
+}
+.zf-role-controls label[data-s-ziweifeixingroles] {
+  display: grid;
+  gap: 8px;
+  color: #c6abd2;
+  font-size: 13px;
+}
+.zf-role-controls select[data-s-ziweifeixingroles] {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #b192bf50;
+  background: #17101f;
+  color: #e0cbe6;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.zf-role-controls button[data-s-ziweifeixingroles] {
+  min-height: 44px;
+  font: inherit;
+  font-size: 13px;
+  color: #ddc18e;
+  background: #261b30;
+  border: 1px solid #ab8bb54a;
+  padding: 8px 15px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zf-roles fieldset[data-s-ziweifeixingroles] {
+  border: 1px solid #aa89b735;
+  padding: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 18px;
+}
+.zf-roles legend[data-s-ziweifeixingroles] {
+  font-size: 13px;
+  color: #c7acd2;
+  padding: 0 7px;
+}
+.zf-roles fieldset label[data-s-ziweifeixingroles] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  font-size: 14px;
+  color: #c4aad0;
+}
+.zf-roles input[data-s-ziweifeixingroles] {
+  width: 17px;
+  height: 17px;
+  accent-color: #d6b47c;
+}
+.zf-roles article[data-s-ziweifeixingroles] {
+  border-top: 1px solid #ab89ba30;
+  padding: 18px 0;
+}
+.zf-roles h5[data-s-ziweifeixingroles] {
+  font-weight: 400;
+  font-size: 15px;
+  color: #dfc08e;
+  line-height: 1.9;
+  margin: 0;
+}
+.zf-roles details[data-s-ziweifeixingroles] {
+  border-top: 1px solid #ac8bbb25;
+  margin: 14px 0;
+  padding: 6px 0;
+}
+.zf-roles .zf-role-note[data-s-ziweifeixingroles] {
+  font-size: 12px;
+  color: #a58ab2;
+}
+.zf-roles a[data-s-ziweifeixingroles] {
+  color: #c4a5d5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

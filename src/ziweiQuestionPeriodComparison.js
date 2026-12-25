@@ -48,7 +48,7 @@ export function compareZiweiQuestionPeriodRecords(records){
  }
  return {status:segments.length?'ready':'held',segments,reason:segments.length?'':'各候选均未形成可用日期段，不能把相同报错当作一致。'};
 }
-export async function buildZiweiQuestionPeriodComparison(packet,interpretation,topicId,targetId,year,timeIndex,date,{includeSourceMonths=false,shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function buildZiweiQuestionPeriodComparison(packet,interpretation,topicId,targetId,year,timeIndex,date,{includeSourceMonths=false,shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  const submitted=packet?.candidates;
  if(!Array.isArray(submitted)||submitted.length<2||submitted.some(c=>!c?.id)||new Set(submitted.map(c=>c.id)).size!==submitted.length)throw new Error('需要两份以上标识独立的出生候选。');
  if(typeof includeSourceMonths!=='boolean')throw new Error('请明确是否比较各来源的流月定位。');

@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';
 import {professionalLifecycle} from './ziwei-professional-lifecycle-fixture.mjs';
 const source=()=>{const calls=[],summary={focus:o=>calls.push(['focus',o]),scrollIntoView:o=>calls.push(['scroll',o])},element={isConnected:true,open:false,querySelector:selector=>{assert.equal(selector,'summary');return summary;}};return {element,calls};};
 const attachQuery=s=>s.periodDateElement.value={isConnected:true,focus(){},scrollIntoView(){}};

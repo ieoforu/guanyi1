@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // An artistic enclosure, not a reconstruction of the astronomical Ziwei enclosure.
-export function createZiweiSky(host,{onProgress=()=>{}}={}){
+export function createZiweiSky(host,{onProgress=(_value)=>{}}={}){
   const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,host.clientWidth<600?1.5:2));
   renderer.setClearColor(0x000000,0);host.appendChild(renderer.domElement);

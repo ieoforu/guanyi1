@@ -1,0 +1,61 @@
+.zss-results p[data-s-ziweisynthesiscomparisonresults] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zss-results summary[data-s-ziweisynthesiscomparisonresults] {
+  font-size: 14px;
+  line-height: 2;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d1b4dc;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zss-results details[data-s-ziweisynthesiscomparisonresults] {
+  border-top: 1px solid #ae8dbe25;
+  padding-top: 10px;
+  margin-top: 14px;
+}
+.zss-filters[data-s-ziweisynthesiscomparisonresults] {
+  margin: 18px 0;
+}
+.zss-filters label[data-s-ziweisynthesiscomparisonresults] {
+  display: grid;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+  font-size: 13px;
+  color: #c5abcf;
+}
+.zss-filters select[data-s-ziweisynthesiscomparisonresults],
+.zss-filters button[data-s-ziweisynthesiscomparisonresults] {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  color: #dfcae7;
+  background: #201627;
+  border: 1px solid #ae8fbe49;
+  border-radius: 4px;
+  padding: 9px 12px;
+}
+.zss-filters select[data-s-ziweisynthesiscomparisonresults] {
+  width: 100%;
+}
+.zss-filters button[data-s-ziweisynthesiscomparisonresults] {
+  cursor: pointer;
+}
+.zss-filters button[data-s-ziweisynthesiscomparisonresults]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zss-filters select[data-s-ziweisynthesiscomparisonresults]:focus-visible,
+.zss-filters button[data-s-ziweisynthesiscomparisonresults]:focus-visible,
+.zss-results summary[data-s-ziweisynthesiscomparisonresults]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

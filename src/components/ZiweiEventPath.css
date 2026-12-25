@@ -1,0 +1,88 @@
+.path[data-s-ziweieventpath] {
+  border: 1px solid #a081554f;
+  background: #2d241f47;
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+.path header[data-s-ziweieventpath],
+.path label[data-s-ziweieventpath] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.path header[data-s-ziweieventpath] {
+  justify-content: space-between;
+}
+.path h5[data-s-ziweieventpath] {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  color: #efd39d;
+}
+.path label[data-s-ziweieventpath] {
+  min-height: 44px;
+  font-size: 14px;
+}
+.path select[data-s-ziweieventpath] {
+  color: #eee0c7;
+  background: #1e1723;
+  font: inherit;
+  max-width: 100%;
+  border-radius: 6px;
+  border: 1px solid #c8a06e6b;
+  min-height: 42px;
+  padding: 6px 12px;
+}
+.path input[data-s-ziweieventpath] {
+  accent-color: #d4ba8d;
+  width: 17px;
+  height: 17px;
+}
+.path p[data-s-ziweieventpath] {
+  margin: 8px 0;
+}
+.path .note[data-s-ziweieventpath] {
+  font-size: 14px;
+  color: #c5b3cb;
+}
+.path dl[data-s-ziweieventpath] {
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: 6px 12px;
+  margin: 14px 0;
+}
+.path dd[data-s-ziweieventpath] {
+  margin: 0;
+}
+.path b[data-s-ziweieventpath],
+.path dt[data-s-ziweieventpath],
+.path summary[data-s-ziweieventpath] {
+  font-weight: 500;
+  color: #e4c794;
+}
+.path details[data-s-ziweieventpath] {
+  border-top: 1px solid #b3947844;
+  margin-top: 12px;
+  padding: 0;
+}
+.path summary[data-s-ziweieventpath] {
+  cursor: pointer;
+  min-height: 42px;
+  padding: 9px 0;
+}
+.outcome[data-s-ziweieventpath] {
+  border-left: 2px solid #d6ae79;
+  padding: 4px 12px;
+}
+.path[data-s-ziweieventpath] :focus-visible {
+  outline: 2px solid #eec995;
+}
+@media (max-width: 620px) {
+  .path[data-s-ziweieventpath] {
+    padding: 14px;
+  }
+  .path label[data-s-ziweieventpath] {
+    margin: 6px 0;
+  }
+}

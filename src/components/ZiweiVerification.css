@@ -1,0 +1,185 @@
+.zverify[data-s-ziweiverification] {
+  margin: 28px 0;
+}
+.zverify h3[data-s-ziweiverification] {
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.5;
+  color: #f0d8ab;
+  font-weight: 500;
+  margin: 8px 0;
+}
+.zverify h4[data-s-ziweiverification] {
+  font-size: 19px;
+  font-weight: 500;
+  color: #ebcda1;
+  margin: 24px 0 10px;
+}
+.zverify p[data-s-ziweiverification] {
+  margin: 0.7em 0;
+  max-width: 57em;
+}
+.zverify small[data-s-ziweiverification],
+.note[data-s-ziweiverification] {
+  color: #cbb6d6;
+  font-size: 14px;
+}
+.zverify b[data-s-ziweiverification],
+.gold[data-s-ziweiverification],
+.zverify summary[data-s-ziweiverification] {
+  font-weight: 500;
+  color: #e6c080;
+}
+.audit[data-s-ziweiverification] {
+  margin: 12px 0 22px;
+  border-left: 2px solid #a9865e;
+  padding: 0 16px;
+}
+.audit a[data-s-ziweiverification] {
+  color: #edcf96;
+  text-underline-offset: 4px;
+}
+.register[data-s-ziweiverification],
+.stats[data-s-ziweiverification] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.register[data-s-ziweiverification],
+.entry[data-s-ziweiverification] {
+  padding: 22px;
+  margin: 20px 0;
+  border: 1px solid #b495b34f;
+  background: #21182888;
+  border-radius: 10px;
+}
+.register h4[data-s-ziweiverification],
+.stats p[data-s-ziweiverification] {
+  margin: 0 0 10px;
+}
+.entry header[data-s-ziweiverification],
+.tools[data-s-ziweiverification],
+.feedback[data-s-ziweiverification] {
+  display: flex;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.entry header[data-s-ziweiverification] {
+  justify-content: space-between;
+}
+.zverify label[data-s-ziweiverification] {
+  display: block;
+  min-width: 0;
+}
+.zverify select[data-s-ziweiverification],
+.zverify input[type="date"][data-s-ziweiverification] {
+  display: block;
+  background: #16111f;
+  color: #f0e5f0;
+  border: 1px solid #987da686;
+  border-radius: 6px;
+  padding: 9px 14px;
+  max-width: 100%;
+  width: 100%;
+  min-height: 44px;
+  margin: 6px 0;
+  color-scheme: dark;
+}
+.zverify button[data-s-ziweiverification],
+.upload[data-s-ziweiverification] {
+  position: relative;
+  cursor: pointer;
+  background: #36253e;
+  border: 1px solid #977da9;
+  border-radius: 6px;
+  color: #f2dfc2;
+  min-height: 44px;
+  padding: 8px 16px;
+}
+.upload[data-s-ziweiverification] {
+  overflow: hidden;
+}
+.upload input[data-s-ziweiverification] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.zverify button.primary[data-s-ziweiverification] {
+  background: #e5c490;
+  color: #261b2a;
+  border-color: transparent;
+}
+.zverify button[data-s-ziweiverification]:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.zverify fieldset[data-s-ziweiverification] {
+  border: 0;
+  padding: 0;
+  margin: 14px 0;
+  min-width: 0;
+}
+.zverify fieldset label[data-s-ziweiverification] {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 1.6em;
+  min-height: 44px;
+  cursor: pointer;
+}
+.zverify .tick[data-s-ziweiverification] {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  cursor: pointer;
+  min-height: 38px;
+}
+.zverify input[type="checkbox"][data-s-ziweiverification],
+.zverify input[type="radio"][data-s-ziweiverification] {
+  width: 16px;
+  height: 16px;
+  margin: 0 10px 0 0;
+  flex: 0 0 auto;
+  accent-color: #c8aa7d;
+}
+.zverify summary[data-s-ziweiverification] {
+  min-height: 44px;
+  cursor: pointer;
+  line-height: 1.8;
+  padding: 8px 0;
+}
+.zverify[data-s-ziweiverification] :focus-visible,
+.upload[data-s-ziweiverification]:focus-within {
+  outline: 2px solid #f6d4a0;
+  outline-offset: 3px;
+}
+.error[data-s-ziweiverification],
+.notice[data-s-ziweiverification] {
+  border-left: 2px solid #e7827c;
+  padding-left: 14px;
+}
+.notice[data-s-ziweiverification] {
+  border-color: #d1ae72;
+}
+.stats p[data-s-ziweiverification] {
+  display: grid;
+  gap: 0;
+  padding: 10px 12px;
+  background: #19131f;
+}
+.stats b[data-s-ziweiverification] {
+  font-size: 21px;
+}
+@media (max-width: 720px) {
+  .register[data-s-ziweiverification] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .register[data-s-ziweiverification],
+  .entry[data-s-ziweiverification] {
+    padding: 16px;
+  }
+  .stats[data-s-ziweiverification] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

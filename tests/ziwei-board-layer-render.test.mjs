@@ -1,10 +1,11 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp,markRaw} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView,markRaw} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {buildProfessionalChart} from '../src/ziweiProfessional.js';
-let server,Component;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});Component=(await server.ssrLoadModule('/src/components/ZiweiProfessional.vue')).default;});after(async()=>{await server?.close();});
+let Component;before(async()=>{Component=(await loadView('/src/components/ZiweiProfessional.tsx')).default;});
 async function render(scope,{date='2026-12-13',birth='1990-06-15',ageDivide='normal',tab='reading'}={}){
  let state;const Wrapped={...Component,setup(props,context){state=Component.setup(props,context);state.packet.value=markRaw(buildProfessionalChart({date:birth,time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight',ageDivide}));state.selectedId.value=state.packet.value.candidates[0].id;state.periodDate.value=date;if(date===birth)state.periodTime.value=state.candidate.value.options.timeIndex;state.calculatePeriod();state.scope.value=scope;state.tab.value=tab;return state;}};
- return {$:load(await renderToString(createSSRApp(Wrapped))),state};
+ return {$:load(await renderMarkup(scenario(Wrapped))),state};
 }
 test('实际模板同时报当前层宫名与本命原位，细读和三方四正不冒充本层解释',async()=>{
  for(const scope of ['yearly','daily']){const {$,state:s}=await render(scope),label=s.scopeLabels.value[scope];

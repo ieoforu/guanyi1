@@ -59,7 +59,7 @@ export function buildZiweiMonthCalendar(candidate,year,timeIndex=0){
 
 // The same boundary algorithm also supports cooperative UI work. The local
 // engine retains its own configuration; no calculation-scope map spans awaits.
-export async function buildZiweiMonthCalendarAsync(candidate,year,timeIndex=0,{shouldCancel=()=>false,onProgress=()=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
+export async function buildZiweiMonthCalendarAsync(candidate,year,timeIndex=0,{shouldCancel=()=>Boolean(false),onProgress=(_value)=>{},yieldControl=()=>new Promise(r=>setTimeout(r,0))}={}){
  const snapshot=snapshotZiweiMonthCalendarCandidate(candidate),frames=monthCalendarFrames(snapshot,year,timeIndex),cancelled=()=>({status:'cancelled',segments:[]});
  try{
   await yieldControl();let batch=0;

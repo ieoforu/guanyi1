@@ -1,18 +1,12 @@
+import {loadView,scenario,renderMarkup} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import { createSSRApp } from 'vue';
-import { renderToString } from '@vue/server-renderer';
+
 import { load } from 'cheerio';
 
 test('公开命盘逐宫展示辅煞亮度和杂曜，未评亮度的星不补值', async t => {
-  const vite = await createServer({
-    configFile: false, plugins: [vue()], appType: 'custom',
-    server: { middlewareMode: true, hmr: false },
-  });
-  t.after(() => vite.close());
-  const Reader = (await vite.ssrLoadModule('/src/components/ZiweiReader.vue')).default;
+
+  const Reader = (await loadView('/src/components/ZiweiReader.tsx')).default;
   let chart;
   const wrapper = {
     ...Reader,
@@ -22,7 +16,7 @@ test('公开命盘逐宫展示辅煞亮度和杂曜，未评亮度的星不补�
       return state;
     },
   };
-  const $ = load(await renderToString(createSSRApp(wrapper)));
+  const $ = load(await renderMarkup(scenario(wrapper)));
   assert.equal($('.zp-palace').length, 12);
   for (const palace of chart.palaces) {
     const cell = $('.zp-palace[data-branch-index="' + palace.branchIndex + '"]');

@@ -1,0 +1,33 @@
+.zlf[data-s-ziweiluflowstemsreview] {
+  border-top: 1px solid #ad8bbd30;
+  padding: 10px 0;
+}
+.zlf summary[data-s-ziweiluflowstemsreview] {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.9;
+  padding: 9px 0;
+  color: #cdb1d9;
+  cursor: pointer;
+}
+.zlf p[data-s-ziweiluflowstemsreview] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b59cc3;
+  overflow-wrap: anywhere;
+}
+.zlf article[data-s-ziweiluflowstemsreview] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 16px 0;
+}
+.zlf h5[data-s-ziweiluflowstemsreview] {
+  font-size: 14px;
+  font-weight: 500;
+  color: #daba8c;
+  margin: 0;
+}
+.zlf a[data-s-ziweiluflowstemsreview] {
+  color: #cdb1d9;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

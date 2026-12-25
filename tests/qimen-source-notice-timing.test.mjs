@@ -23,5 +23,5 @@ test('研究审计可复算且快照独立，不新增通知方法或将书载�
  assert(MODERN_BOOK_EXAMPLE_AUDIT.some(c=>c.id==='SQ2011-NOTICE-04'));assert(!MODERN_CASES.some(c=>c.id==='notice-timing'));
  const r=makeQimenReport(castQimen('2024-12-24T22:00'),{asker:'研究隔离合成核验',purpose:'界面测试',category:'求职',methodCase:'civil-job-self',questions:'何时收到书面录用通知？',success:'收到所问工作正式通知',deadline:'2027-12-31'});
  assert.equal(r.questions[0].ruleAssessment.issued,false);assert.equal(r.questions[0].ruleAssessment.forecast,null);assert(!JSON.stringify(r).includes('SOURCE-NOTICE-TIMING-AUDIT'));
- for(const name of (await readdir(new URL('../src/',import.meta.url))).filter(n=>/\.(js|vue)$/.test(n)))assert.doesNotMatch(await readFile(new URL('../src/'+name,import.meta.url),'utf8'),/scripts\/research\/qimen-source-notice/);
+ for(const name of (await readdir(new URL('../src/',import.meta.url))).filter(n=>/\.(js|tsx)$/.test(n)))assert.doesNotMatch(await readFile(new URL('../src/'+name,import.meta.url),'utf8'),/scripts\/research\/qimen-source-notice/);
 });

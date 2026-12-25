@@ -1,8 +1,9 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';import {load} from 'cheerio';
 import {buildProfessionalChart,professionalPeriods} from '../src/ziweiProfessionalChart.js';import {buildTopicReading} from '../src/ziweiTopicReading.js';import {interpretZiweiQuestion} from '../src/ziweiQuestion.js';
-const date='2027-06-15',input={date:'1990-06-15',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'};let server,C;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});C=(await server.ssrLoadModule('/src/components/ZiweiTopicSynthesis.vue')).default;});after(async()=>{await server?.close();});
-async function render(damage=false){const candidate=buildProfessionalChart(input).candidates[0],periods=professionalPeriods(candidate,date);if(damage)periods.decadal.mutagen=[];const report=buildTopicReading(candidate,'move',periods,{date,timeIndex:0}),interpretation=interpretZiweiQuestion({question:'2027年6月能实际出发吗？',criterion:'2027年6月实际出发',task:'event',referenceDate:'2026-12-17'});return load(await renderToString(createSSRApp(C,{candidate,periods,report,date,timeIndex:0,interpretation})));}
+const date='2027-06-15',input={date:'1990-06-15',time:'12:00',gender:'男',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight'};let C;
+before(async()=>{C=(await loadView('/src/components/ZiweiTopicSynthesis.tsx')).default;});
+async function render(damage=false){const candidate=buildProfessionalChart(input).candidates[0],periods=professionalPeriods(candidate,date);if(damage)periods.decadal.mutagen=[];const report=buildTopicReading(candidate,'move',periods,{date,timeIndex:0}),interpretation=interpretZiweiQuestion({question:'2027年6月能实际出发吗？',criterion:'2027年6月实际出发',task:'event',referenceDate:'2026-12-17'});return load(await renderMarkup(scenario(C,{candidate,periods,report,date,timeIndex:0,interpretation})));}
 
 test('实际主题模板把原文观察范围与三组观易矩阵分开，表与原图出处可展开',async()=>{
  const $=await render(),scope=$('.zsy article[aria-label="迁移例题先分清本命、限年与借星身份"]');assert.equal(scope.length,1);assert.doesNotMatch(scope.find('header').text(),/观易衔接整理/);

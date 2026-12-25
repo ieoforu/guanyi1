@@ -1,0 +1,29 @@
+.hexagram-canvas[data-s-hexagramcanvas] {
+  flex: 0 0 auto;
+}
+.hexagram-canvas--tiny[data-s-hexagramcanvas] {
+  width: 34px;
+  height: 43px;
+}
+.hexagram-canvas--small[data-s-hexagramcanvas] {
+  width: 48px;
+  height: 58px;
+}
+.hexagram-canvas--medium[data-s-hexagramcanvas] {
+  width: 74px;
+  height: 86px;
+}
+.hexagram-canvas--large[data-s-hexagramcanvas] {
+  width: 102px;
+  height: 122px;
+}
+@media (max-width: 760px) {
+  .hexagram-canvas--medium[data-s-hexagramcanvas] {
+    width: 55px;
+    height: 68px;
+  }
+  .hexagram-canvas--large[data-s-hexagramcanvas] {
+    width: 69px;
+    height: 88px;
+  }
+}

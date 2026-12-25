@@ -1,6 +1,7 @@
+import {reactive} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reactive} from 'vue';
+
 import {castQimen,makeQimenReport} from '../src/qimen.js';
 import {sealQimenRecord,appendQimenFeedback} from '../src/qimenAudit.js';
 import {prepareQimenImport,buildResultMaskedPacket,reviewReadiness} from '../src/qimenValidation.js';
@@ -27,6 +28,6 @@ test('前瞻声明、已回访和程序一致均不能自行构成预测命中',
  const a=await sample();assert.equal(reviewReadiness(a).predictionCount,0);assert.match(reviewReadiness(a).state,/不能计命中/);
  assert.match(reviewReadiness(await sample('test','界面测试')).state,/不纳入/);assert.match(reviewReadiness(await sample('past','回顾研读')).state,/非前瞻/);
 });
-test('浏览器Vue响应式档案可导出，异步过程中输入变化不回写本次快照',async()=>{
+test('浏览器Solid响应式档案可导出，异步过程中输入变化不回写本次快照',async()=>{
  const records=reactive([await sample()]);const pending=buildResultMaskedPacket(records);records[0].report.caseInfo.success='导出后修改';const packet=await pending;assert.equal(packet.cases[0].question.success,'双方书面签署验收单');assert.equal(packet.cases[0].chart.cells[1].number,1);
 });

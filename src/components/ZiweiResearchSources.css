@@ -1,0 +1,98 @@
+.zr-sources[data-s-ziweiresearchsources] {
+  border-top: 1px solid #b296c12b;
+}
+.zr-sources summary[data-s-ziweiresearchsources] {
+  cursor: pointer;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 1.9;
+  padding: 10px 0;
+  color: #d6bfdf;
+}
+.zr-sources summary[data-s-ziweiresearchsources]:focus-visible {
+  outline: 2px solid #c6afd6;
+  outline-offset: 4px;
+}
+.zr-source-list[data-s-ziweiresearchsources] {
+  margin: 24px 0;
+}
+.zr-source-list article[data-s-ziweiresearchsources] {
+  border-left: 1px solid #9a73b04d;
+  padding-left: 20px;
+}
+.zr-source-list h3[data-s-ziweiresearchsources] {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+.zr-source-list b[data-s-ziweiresearchsources] {
+  font-size: 13px;
+  font-weight: 400;
+  color: #d0b3db;
+}
+.zr-source-list p[data-s-ziweiresearchsources],
+.zr-rule > p[data-s-ziweiresearchsources] {
+  font-size: 14px;
+  line-height: 1.9;
+}
+.zr-source-list a[data-s-ziweiresearchsources] {
+  font-size: 14px;
+  color: #ddc4e7;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.zr-source-list small[data-s-ziweiresearchsources] {
+  display: block;
+  font-size: 12px;
+  color: #95839f;
+  line-height: 1.9;
+  margin-top: 8px;
+}
+.zr-rules-title[data-s-ziweiresearchsources] {
+  font-family: var(--serif);
+  margin: 32px 0 14px;
+}
+.zr-rule[data-s-ziweiresearchsources] {
+  border-top: 1px solid #b296c121;
+}
+.zr-rule summary span[data-s-ziweiresearchsources] {
+  float: right;
+  font-size: 12px;
+  color: #a58cae;
+}
+.zr-rule blockquote[data-s-ziweiresearchsources] {
+  border-left: 2px solid #ae8abd66;
+  margin: 15px 0;
+  padding: 8px 16px;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 2;
+  color: #dbc5e4;
+}
+.zr-rule dl[data-s-ziweiresearchsources] {
+  font-size: 13px;
+  line-height: 1.9;
+}
+.zr-rule dl > div[data-s-ziweiresearchsources] {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 10px;
+  margin: 10px 0;
+}
+.zr-rule dt[data-s-ziweiresearchsources] {
+  color: #9d84aa;
+}
+.zr-rule dd[data-s-ziweiresearchsources] {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .zr-rule dl > div[data-s-ziweiresearchsources] {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .zr-source-list article[data-s-ziweiresearchsources] {
+    padding-left: 15px;
+  }
+}

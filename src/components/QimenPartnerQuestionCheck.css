@@ -1,0 +1,30 @@
+.qm-partner-question-check[data-s-qimenpartnerquestioncheck] {
+  border-top: 1px solid #9c7c433d;
+  margin: 20px 0;
+  padding: 16px 0;
+}
+.qm-partner-question-check summary[data-s-qimenpartnerquestioncheck] {
+  font-size: 12px;
+  line-height: 2.2;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-partner-question-check p[data-s-qimenpartnerquestioncheck] {
+  font-size: 12px;
+  line-height: 2;
+  color: #aa9b80;
+  overflow-wrap: anywhere;
+}
+.qm-partner-question-check h4[data-s-qimenpartnerquestioncheck] {
+  font:
+    400 15px/1.9 "SimSun",
+    serif;
+  color: #c7ae80;
+  overflow-wrap: anywhere;
+}
+.qm-partner-question-check section[data-s-qimenpartnerquestioncheck] {
+  border-top: 1px solid #9c7c4326;
+  margin-top: 16px;
+  padding-top: 6px;
+}

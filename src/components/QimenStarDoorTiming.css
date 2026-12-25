@@ -1,0 +1,55 @@
+.qm-star-door-timing[data-s-qimenstardoortiming] {
+  border: 0;
+  border-top: 1px solid #a1824438;
+  margin: 22px 0;
+  padding: 16px 0 0;
+}
+.qm-star-door-timing summary[data-s-qimenstardoortiming] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-star-door-timing p[data-s-qimenstardoortiming],
+.qm-star-door-timing dt[data-s-qimenstardoortiming],
+.qm-star-door-timing dd[data-s-qimenstardoortiming] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  overflow-wrap: anywhere;
+}
+.qm-star-door-timing h4[data-s-qimenstardoortiming] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  overflow-wrap: anywhere;
+}
+.qm-star-door-timing article[data-s-qimenstardoortiming] {
+  border-bottom: 1px solid #9c7c4326;
+  padding: 10px 0;
+}
+.qm-star-door-timing dl[data-s-qimenstardoortiming] {
+  margin: 18px 0;
+}
+.qm-star-door-timing dt[data-s-qimenstardoortiming] {
+  color: #c1a572;
+}
+.qm-star-door-timing dd[data-s-qimenstardoortiming] {
+  margin: 0 0 12px;
+}
+.qm-star-door-timing small[data-s-qimenstardoortiming] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .qm-star-door-timing p[data-s-qimenstardoortiming],
+  .qm-star-door-timing dt[data-s-qimenstardoortiming],
+  .qm-star-door-timing dd[data-s-qimenstardoortiming] {
+    font-size: 13px;
+    line-height: 2;
+  }
+}

@@ -1,0 +1,38 @@
+.zf-confluence[data-s-ziweifeixingconfluence] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zf-confluence summary[data-s-ziweifeixingconfluence] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+}
+.zf-confluence p[data-s-ziweifeixingconfluence] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zf-confluence h5[data-s-ziweifeixingconfluence] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zf-confluence details[data-s-ziweifeixingconfluence] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zf-confluence article[data-s-ziweifeixingconfluence] {
+  border-top: 1px solid #ac89b822;
+  padding: 10px 0;
+}
+.zf-confluence .zf-confluence-note[data-s-ziweifeixingconfluence] {
+  font-size: 12px;
+  color: #a68cb2;
+}

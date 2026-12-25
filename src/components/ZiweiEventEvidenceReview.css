@@ -1,0 +1,90 @@
+.zee[data-s-ziweieventevidencereview] {
+  margin: 24px 0;
+  border-block: 1px solid #b799c338;
+  padding: 8px 0;
+}
+.zee summary[data-s-ziweieventevidencereview] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zee p[data-s-ziweieventevidencereview],
+.zee li[data-s-ziweieventevidencereview] {
+  font-size: 14px;
+  line-height: 1.95;
+  color: #c2a9cd;
+  overflow-wrap: anywhere;
+}
+.zee section[data-s-ziweieventevidencereview] {
+  margin-top: 24px;
+  border-top: 1px solid #ad8cbd30;
+  padding-top: 22px;
+}
+.zee h4[data-s-ziweieventevidencereview] {
+  font-size: 17px;
+  font-weight: 500;
+  color: #e0c28f;
+  margin: 0 0 15px;
+}
+.zee section details[data-s-ziweieventevidencereview] {
+  border-top: 1px solid #ad8cbd25;
+  margin: 15px 0;
+  padding: 7px 0;
+}
+.zee .zee-finding[data-s-ziweieventevidencereview] {
+  padding-left: 14px;
+  border-left: 1px solid #ad8cbd30;
+}
+.zee ul[data-s-ziweieventevidencereview] {
+  padding-left: 22px;
+}
+.zee li[data-s-ziweieventevidencereview] {
+  margin: 12px 0;
+}
+.zee li small[data-s-ziweieventevidencereview] {
+  display: block;
+  font-size: 12px;
+  color: #a88db5;
+}
+.zee a[data-s-ziweieventevidencereview] {
+  font-size: 13px;
+  color: #ceb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zee strong[data-s-ziweieventevidencereview] {
+  font-weight: 500;
+  color: #d5bbdf;
+}
+.zee .zee-note[data-s-ziweieventevidencereview] {
+  font-size: 13px;
+  color: #a58bb2;
+}
+.zee-actions button[data-s-ziweieventevidencereview] {
+  font: inherit;
+  font-size: 14px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #b49cc83c;
+  border-radius: 4px;
+  background: #302137;
+  color: #dec5e8;
+  cursor: pointer;
+}
+.zee-actions button[data-s-ziweieventevidencereview]:focus-visible {
+  outline: 2px solid #d1acd4;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .zee .zee-finding[data-s-ziweieventevidencereview] {
+    padding-left: 8px;
+  }
+  .zee h4[data-s-ziweieventevidencereview] {
+    font-size: 16px;
+  }
+}

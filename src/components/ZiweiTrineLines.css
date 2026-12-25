@@ -1,0 +1,19 @@
+.zt-lines[data-s-ziweitrinelines] {
+  inset: 0;
+  overflow: visible;
+}
+.zt-lines line[data-s-ziweitrinelines] {
+  stroke: #debb83;
+  stroke-width: 1.7;
+  opacity: 0.82;
+}
+.zt-lines circle[data-s-ziweitrinelines] {
+  fill: #e5c58b;
+}
+.zt-lines .opposite line[data-s-ziweitrinelines] {
+  stroke: #c9a8ed;
+  stroke-dasharray: 5 4;
+}
+.zt-lines .opposite circle[data-s-ziweitrinelines] {
+  fill: #c9a8ed;
+}

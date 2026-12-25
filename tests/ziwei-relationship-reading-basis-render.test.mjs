@@ -1,10 +1,11 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';import {createSSRApp,onServerPrefetch} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
+import {scenario,renderMarkup,beforeRender,loadView} from "./solid-harness.mjs";
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+import {load} from 'cheerio';
 import {primary,primaryInput} from './ziwei-relationship-lifecycle-fixture.mjs';
-let server,C;before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false,ws:false},appType:'custom'});C=(await server.ssrLoadModule('/src/components/ZiweiRelationship.vue')).default;});after(async()=>{await server?.close();});
+let C;before(async()=>{C=(await loadView('/src/components/ZiweiRelationship.tsx')).default;});
 async function render({second={},mutate=()=>{},date='2026-12-15'}={}){
- let state;const a=primary(),Wrapped={...C,setup(p,ctx){state=C.setup(p,ctx);state.form.value={...state.form.value,date:'1991-08-20',time:'12:00',gender:'女',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight',...second};onServerPrefetch(async()=>{await state.create();mutate(state.candidate.value);});return state;}};
- const $=load(await renderToString(createSSRApp(Wrapped,{primary:a,primaryInput:{...primaryInput},date,timeIndex:0})));return {$,state};
+ let state;const a=primary(),Wrapped={...C,setup(p,ctx){state=C.setup(p,ctx);state.form.value={...state.form.value,date:'1991-08-20',time:'12:00',gender:'女',recordBasis:'standard-beijing',calculationBasis:'standard-beijing',dayBoundary:'midnight',...second};beforeRender(async()=>{await state.create();mutate(state.candidate.value);});return state;}};
+ const $=load(await renderMarkup(scenario(Wrapped,{primary:a,primaryInput:{...primaryInput},date,timeIndex:0})));return {$,state};
 }
 const side=($,person,palace)=>$('.zr-pair>section[aria-label="'+person+palace+'的本命阅读"]');
 

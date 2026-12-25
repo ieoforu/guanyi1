@@ -1,0 +1,22 @@
+.zsc summary[data-s-ziweisourcechecks] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d0b3da;
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zsc p[data-s-ziweisourcechecks],
+.zsc li[data-s-ziweisourcechecks] {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #bfa7ca;
+  overflow-wrap: anywhere;
+}
+.zsc ul[data-s-ziweisourcechecks] {
+  padding-left: 18px;
+}
+.zsc li[data-s-ziweisourcechecks] {
+  margin: 10px 0;
+}

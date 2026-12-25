@@ -1,4 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {nextTick} from 'vue';import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
+import {nextTick} from "./solid-harness.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';import {timingLifecycle} from './ziwei-timing-lifecycle-fixture.mjs';
 const queued=async(_p,_t,_d,_h,options)=>{await options.yieldControl();if(options.shouldCancel())return {status:'cancelled'};options.onProgress({phase:'periods',done:1,total:2});await options.yieldControl();return options.shouldCancel()?{status:'cancelled'}:{status:'ready',comparison:{rows:[]}};};
 test('取消或更换输入释放首帧及计时器，离开组件也不回写旧结果',async()=>{
  for(const change of [h=>h.state.clearSensitivity(),h=>h.props.date='2028-01-01',h=>h.props.timeIndex=12,h=>h.props.topicId='study',h=>h.props.packet={candidates:[]},h=>h.props.candidate={id:'b'},h=>h.unmount()]){

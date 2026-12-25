@@ -1,0 +1,91 @@
+.z-transform-review[data-s-ziweitransformationreview] {
+  border-top: 1px solid #b18abc2a;
+}
+.z-transform-review h4[data-s-ziweitransformationreview] {
+  font: 400 17px var(--serif);
+  color: #c9b2d3;
+  margin: 0 0 15px;
+}
+.z-transform-review > p[data-s-ziweitransformationreview] {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #a28eae;
+}
+.z-transform-row[data-s-ziweitransformationreview] {
+  padding: 15px 0;
+  border-bottom: 1px solid #a582af1c;
+}
+.z-transform-row header[data-s-ziweitransformationreview] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+}
+.z-transform-row b[data-s-ziweitransformationreview] {
+  color: #d5b992;
+  font-weight: 400;
+  font-size: 14px;
+}
+.z-transform-row header > span[data-s-ziweitransformationreview] {
+  color: #a993b5;
+}
+.z-transform-row header > small[data-s-ziweitransformationreview] {
+  margin-left: auto;
+  color: #8b8096;
+  font-size: 10px;
+}
+.z-transform-row .has-difference[data-s-ziweitransformationreview] {
+  color: #d8b17f;
+}
+.z-transform-row dl[data-s-ziweitransformationreview] {
+  margin: 14px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.z-transform-row dl > div[data-s-ziweitransformationreview] {
+  padding: 11px 12px;
+  border: 1px solid #9f81ac20;
+  border-radius: 5px;
+  background: #1b142180;
+}
+.z-transform-row dl > div.is-current[data-s-ziweitransformationreview] {
+  border-color: #b99a6c66;
+}
+.z-transform-row dt[data-s-ziweitransformationreview] {
+  font-size: 10px;
+  color: #8e7b9a;
+}
+.z-transform-row dd[data-s-ziweitransformationreview] {
+  font-size: 13px;
+  color: #cab4d3;
+  margin: 7px 0 0;
+}
+.z-transform-row dd small[data-s-ziweitransformationreview] {
+  display: block;
+  font-size: 10px;
+  color: #a28caa;
+  margin-top: 4px;
+}
+.z-transform-review .z-transform-note[data-s-ziweitransformationreview],
+.z-transform-review .z-transform-source[data-s-ziweitransformationreview] {
+  font-size: 11px;
+  color: #8c7797;
+}
+@media (max-width: 480px) {
+  .z-transform-row dl[data-s-ziweitransformationreview] {
+    gap: 8px;
+  }
+  .z-transform-row dl > div[data-s-ziweitransformationreview] {
+    padding: 10px 8px;
+  }
+  .z-transform-row dd[data-s-ziweitransformationreview] {
+    font-size: 12px;
+  }
+  .z-transform-row header[data-s-ziweitransformationreview] {
+    gap: 8px;
+  }
+  .z-transform-row header > span[data-s-ziweitransformationreview] {
+    font-size: 10px;
+  }
+}

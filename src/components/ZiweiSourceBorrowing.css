@@ -1,0 +1,71 @@
+.zw-borrow[data-s-ziweisourceborrowing] {
+  border-top: 1px solid #ae8cbd35;
+  padding: 8px 0;
+}
+.zw-borrow summary[data-s-ziweisourceborrowing] {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  color: #cbb0d7;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.zw-borrow article[data-s-ziweisourceborrowing] {
+  padding: 18px 0;
+  border-top: 1px solid #ad8bb925;
+}
+.zw-borrow h5[data-s-ziweisourceborrowing] {
+  font-size: 15px;
+  line-height: 1.9;
+  font-weight: 500;
+  color: #d9c0e2;
+  margin: 0;
+}
+.zw-borrow h5 small[data-s-ziweisourceborrowing] {
+  display: block;
+  font-size: 12px;
+  color: #a68aaf;
+  font-weight: 400;
+}
+.zw-borrow p[data-s-ziweisourceborrowing],
+.zw-borrow dd[data-s-ziweisourceborrowing] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b6a1c4;
+}
+.zw-borrow .zw-borrow-from[data-s-ziweisourceborrowing] {
+  color: #d5b78d;
+}
+.zw-borrow dl > div[data-s-ziweisourceborrowing] {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 14px;
+  padding: 10px 0;
+}
+.zw-borrow dt[data-s-ziweisourceborrowing] {
+  color: #c2a7ce;
+  font-size: 13px;
+  line-height: 2;
+}
+.zw-borrow dd[data-s-ziweisourceborrowing] {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.zw-borrow details[data-s-ziweisourceborrowing] {
+  border-top: 1px solid #ae8cbd25;
+}
+.zw-borrow .zw-borrow-source[data-s-ziweisourceborrowing] {
+  font-size: 12px;
+  color: #a58aaf;
+}
+.zw-borrow a[data-s-ziweisourceborrowing] {
+  color: #cbb0d7;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .zw-borrow dl > div[data-s-ziweisourceborrowing] {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+}

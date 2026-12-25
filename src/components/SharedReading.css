@@ -1,0 +1,23 @@
+.shared[data-s-sharedreading] {
+  margin: auto;
+  padding: 10vh 0;
+}
+header[data-s-sharedreading],
+footer[data-s-sharedreading] {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #c2a678;
+}
+h1[data-s-sharedreading] {
+  font: 32px var(--serif);
+  letter-spacing: 0.12em;
+  color: #ffebc6;
+  margin: 24px 0;
+}
+p[data-s-sharedreading] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 28px 0;
+  border-block: 1px solid #dfbf892e;
+  margin: 22px 0;
+}

@@ -1,0 +1,54 @@
+.zq-event-times[data-s-ziweiquestioneventtimes] {
+  margin: 20px 0;
+  border-top: 1px solid #ad8cbd30;
+}
+.zq-event-times h5[data-s-ziweiquestioneventtimes],
+.zq-event-times h6[data-s-ziweiquestioneventtimes] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #d5b88e;
+  margin: 12px 0;
+}
+.zq-event-times article[data-s-ziweiquestioneventtimes] {
+  margin: 20px 0;
+  border-top: 1px solid #ad8cbd30;
+  padding-top: 12px;
+}
+.zq-event-times p[data-s-ziweiquestioneventtimes],
+.zq-event-times li[data-s-ziweiquestioneventtimes] {
+  font-size: 13px;
+  color: #c6acba;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+.zq-event-times ul[data-s-ziweiquestioneventtimes] {
+  padding-left: 20px;
+}
+.zq-time-actions button[data-s-ziweiquestioneventtimes] {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  font-size: 13px;
+  padding: 9px 12px;
+  color: #e1c9eb;
+  background: #39293f;
+  border: 1px solid #a78bb544;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zq-time-actions button[data-s-ziweiquestioneventtimes]:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zq-event-times summary[data-s-ziweiquestioneventtimes] {
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 1.9;
+  color: #d0b3da;
+  font-size: 14px;
+  cursor: pointer;
+}
+.zq-event-times details[data-s-ziweiquestioneventtimes] {
+  margin-top: 15px;
+}

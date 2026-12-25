@@ -1,0 +1,46 @@
+.qm-timing-study[data-s-qimentimingstudy] {
+  border-top: 1px solid #a1824438;
+  margin: 24px 0;
+}
+.qm-timing-study > summary[data-s-qimentimingstudy],
+.qm-timing-deferred > summary[data-s-qimentimingstudy] {
+  font-size: 12px;
+  line-height: 2.5;
+  min-height: 36px;
+  color: #c1a572;
+  cursor: pointer;
+}
+.qm-timing-study p[data-s-qimentimingstudy],
+.qm-timing-study li[data-s-qimentimingstudy] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  margin: 12px 0;
+}
+.qm-timing-study h4[data-s-qimentimingstudy] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c6ae82;
+  margin: 18px 0 8px;
+}
+.qm-timing-study small[data-s-qimentimingstudy] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  margin-top: 8px;
+}
+.qm-timing-study article[data-s-qimentimingstudy] {
+  border-bottom: 1px solid #9c7c4326;
+  padding: 8px 0 14px;
+}
+.qm-timing-study ol[data-s-qimentimingstudy] {
+  padding-left: 18px;
+}
+.qm-timing-deferred[data-s-qimentimingstudy] {
+  border-top: 1px solid #9c7c432b;
+}
+.qm-timing-foot[data-s-qimentimingstudy] {
+  border-left: 1px solid #9c7c4355;
+  padding-left: 13px;
+}

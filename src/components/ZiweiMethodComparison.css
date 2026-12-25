@@ -1,0 +1,125 @@
+.zmethod[data-s-ziweimethodcomparison] {
+  border-block: 1px solid #ae8dbe35;
+  padding: 20px 0;
+  margin: 20px 0;
+}
+.zmethod h4[data-s-ziweimethodcomparison],
+.zmethod h5[data-s-ziweimethodcomparison],
+.zmethod h6[data-s-ziweimethodcomparison] {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dfc18f;
+  margin: 12px 0;
+}
+.zmethod h5[data-s-ziweimethodcomparison] {
+  font-size: 15px;
+}
+.zmethod h6[data-s-ziweimethodcomparison] {
+  font-size: 14px;
+  color: #d2b4db;
+}
+.zmethod p[data-s-ziweimethodcomparison],
+.zmethod dt[data-s-ziweimethodcomparison],
+.zmethod dd[data-s-ziweimethodcomparison],
+.zmethod li[data-s-ziweimethodcomparison] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bca4c8;
+  overflow-wrap: anywhere;
+}
+.zmethod dd[data-s-ziweimethodcomparison] {
+  margin: 0 0 9px;
+}
+.zmethod dt[data-s-ziweimethodcomparison],
+.zmethod-values b[data-s-ziweimethodcomparison] {
+  color: #d5b6dd;
+  font-weight: 400;
+}
+.zmethod-values b[data-s-ziweimethodcomparison] {
+  display: block;
+}
+.zmethod label[data-s-ziweimethodcomparison] {
+  max-width: 380px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #d1b4db;
+  margin: 16px 0;
+  min-width: 0;
+}
+.zmethod select[data-s-ziweimethodcomparison] {
+  font: inherit;
+  font-size: 16px;
+  color: #e0c9e6;
+  background: #17111e;
+  border: 1px solid #b49ac04a;
+  min-height: 46px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 4px;
+}
+.zmethod button[data-s-ziweimethodcomparison] {
+  font: inherit;
+  font-size: 14px;
+  color: #e2cae8;
+  background: #2c2034;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 9px 15px;
+  cursor: pointer;
+}
+.zmethod button[data-s-ziweimethodcomparison]:focus-visible,
+.zmethod select[data-s-ziweimethodcomparison]:focus-visible,
+.zmethod summary[data-s-ziweimethodcomparison]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zmethod summary[data-s-ziweimethodcomparison] {
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.9;
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d4b6dd;
+  overflow-wrap: anywhere;
+}
+.zmethod details[data-s-ziweimethodcomparison] {
+  min-width: 0;
+  border-top: 1px solid #b49ac02b;
+  padding-top: 5px;
+  margin-top: 12px;
+}
+.zmethod-sides[data-s-ziweimethodcomparison],
+.zmethod-values[data-s-ziweimethodcomparison] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.zmethod article[data-s-ziweimethodcomparison],
+.zmethod section[data-s-ziweimethodcomparison] {
+  min-width: 0;
+}
+.zmethod section[data-s-ziweimethodcomparison] {
+  border-top: 1px solid #b49ac026;
+  margin-top: 12px;
+}
+.zmethod ul[data-s-ziweimethodcomparison] {
+  padding-left: 20px;
+}
+.zmethod .zmethod-note[data-s-ziweimethodcomparison] {
+  font-size: 12px;
+  color: #a58bb2;
+}
+.zmethod .zmethod-change[data-s-ziweimethodcomparison] {
+  color: #dbc08d;
+}
+@media (max-width: 600px) {
+  .zmethod-sides[data-s-ziweimethodcomparison],
+  .zmethod-values[data-s-ziweimethodcomparison] {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

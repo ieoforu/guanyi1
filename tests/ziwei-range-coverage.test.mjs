@@ -1,17 +1,15 @@
-import test,{before,after} from 'node:test';
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
-import {createServer} from 'vite';
-import vue from '@vitejs/plugin-vue';
-import {createSSRApp} from 'vue';
-import {renderToString} from '@vue/server-renderer';
+
 import {load} from 'cheerio';
 import {buildProfessionalChart,buildProfessionalChartAsync} from '../src/ziweiProfessionalChart.js';
 const base={date:'1991-04-14',time:'02:30',gender:'女',recordBasis:'legal-clock',calculationBasis:'standard-beijing',dayBoundary:'compare'};
 const spring=()=>buildProfessionalChart({...base,rangeEnd:'1991-04-14T03:15'});
-let server,Component;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true,hmr:false},appType:'custom'});Component=(await server.ssrLoadModule('/src/components/ZiweiRangeCoverage.vue')).default;});
-after(async()=>{await server?.close();});
-const render=async packet=>load(await renderToString(createSSRApp(Component,{packet})));
+let Component;
+before(async()=>{Component=(await loadView('/src/components/ZiweiRangeCoverage.tsx')).default;});
+
+const render=async packet=>load(await renderMarkup(scenario(Component,{packet})));
 
 test('跳时范围分清未排盘点与后续有效点，全段无效仍保留核对明细',()=>{
  const p=spring(),r=p.rangeCoverage;

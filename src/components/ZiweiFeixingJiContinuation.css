@@ -1,0 +1,45 @@
+.zfj-renewal[data-s-ziweifeixingjicontinuation] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zfj-renewal summary[data-s-ziweifeixingjicontinuation] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfj-renewal summary[data-s-ziweifeixingjicontinuation]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zfj-renewal p[data-s-ziweifeixingjicontinuation] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfj-renewal h5[data-s-ziweifeixingjicontinuation] {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 15px 0 8px;
+}
+.zfj-renewal article[data-s-ziweifeixingjicontinuation],
+.zfj-renewal details[data-s-ziweifeixingjicontinuation] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zfj-renewal .zfj-note[data-s-ziweifeixingjicontinuation] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zfj-renewal a[data-s-ziweifeixingjicontinuation] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -1,0 +1,39 @@
+.zrc[data-s-ziweirangecoverage] {
+  margin: 22px 0;
+  border-block: 1px solid #ae8dbe35;
+  padding: 8px 0;
+}
+.zrc summary[data-s-ziweirangecoverage] {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d2b4dc;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zrc p[data-s-ziweirangecoverage],
+.zrc li[data-s-ziweirangecoverage] {
+  font-size: 13px;
+  line-height: 2;
+  color: #bca4c8;
+  overflow-wrap: anywhere;
+}
+.zrc strong[data-s-ziweirangecoverage] {
+  font-weight: 500;
+  color: #dec08c;
+}
+.zrc ol[data-s-ziweirangecoverage] {
+  padding-left: 22px;
+}
+.zrc li[data-s-ziweirangecoverage] {
+  padding: 8px 0;
+  border-top: 1px solid #b49ac026;
+}
+.zrc p[data-s-ziweirangecoverage] {
+  margin: 7px 0;
+}
+.zrc summary[data-s-ziweirangecoverage]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

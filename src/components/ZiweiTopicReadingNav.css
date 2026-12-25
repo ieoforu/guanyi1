@@ -1,0 +1,49 @@
+.ztrn[data-s-ziweitopicreadingnav] {
+  border: 1px solid #b49ac035;
+  padding: 16px;
+  margin: 18px 0 26px;
+  background: #21182855;
+}
+.ztrn h4[data-s-ziweitopicreadingnav] {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dec18f;
+  margin: 0;
+}
+.ztrn p[data-s-ziweitopicreadingnav] {
+  font-size: 13px;
+  line-height: 1.9;
+  color: #bba3ca;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+.ztrn > div[data-s-ziweitopicreadingnav] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ztrn button[data-s-ziweitopicreadingnav] {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #d8c0e2;
+  background: #2c2034;
+  border: 1px solid #b49ac04a;
+  border-radius: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  scroll-margin-top: 90px;
+}
+.ztrn button[aria-current="location"][data-s-ziweitopicreadingnav] {
+  border-color: #d0af7e;
+  color: #e6c58f;
+}
+.ztrn button[data-s-ziweitopicreadingnav]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

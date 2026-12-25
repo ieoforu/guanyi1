@@ -1,0 +1,86 @@
+.zms summary[data-s-ziweimethodsources] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #d1b4dc;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 0;
+}
+.zms p[data-s-ziweimethodsources],
+.zms-missing[data-s-ziweimethodsources] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}
+.zms .zms-note[data-s-ziweimethodsources] {
+  font-size: 13px;
+  color: #a48bad;
+}
+.zms ul[data-s-ziweimethodsources] {
+  padding-left: 18px;
+  min-width: 0;
+}
+.zms li[data-s-ziweimethodsources] {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #bda5c9;
+  margin: 15px 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zms a[data-s-ziweimethodsources] {
+  font-size: 13px;
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zms small[data-s-ziweimethodsources] {
+  display: block;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #a48bad;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.zms .zms-uses[data-s-ziweimethodsources] {
+  list-style: none;
+  padding-left: 0;
+  border-left: 1px solid #b699c42e;
+  margin-top: 12px;
+}
+.zms-uses li[data-s-ziweimethodsources] {
+  padding-left: 10px;
+  margin: 10px 0;
+}
+.zms button[data-s-ziweimethodsources] {
+  display: block;
+  max-width: 100%;
+  background: #b49bc311;
+  border: 1px solid #b699c43d;
+  border-radius: 4px;
+  color: #dfc6e7;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: left;
+  min-height: 44px;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.zms button[data-s-ziweimethodsources]:focus-visible {
+  outline: 2px solid #deb98b;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .zms .zms-documents[data-s-ziweimethodsources] {
+    padding-left: 14px;
+  }
+  .zms .zms-citations[data-s-ziweimethodsources] {
+    padding-left: 12px;
+  }
+}
+.zms button[data-s-ziweimethodsources] {
+  scroll-margin-top: 90px;
+}

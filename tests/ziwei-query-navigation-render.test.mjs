@@ -1,12 +1,13 @@
-import test,{before,after} from 'node:test';import assert from 'node:assert/strict';
-import {createServer} from 'vite';import vue from '@vitejs/plugin-vue';
-import {createSSRApp} from 'vue';import {renderToString} from '@vue/server-renderer';import {load} from 'cheerio';
-let server,Component;
-before(async()=>{server=await createServer({configFile:false,plugins:[vue()],server:{middlewareMode:true},appType:'custom'});Component=(await server.ssrLoadModule('/src/components/ZiweiProfessional.vue')).default;});
-after(async()=>{await server?.close();});
+import {scenario,renderMarkup,loadView} from './solid-harness.mjs';
+import test,{before} from 'node:test';import assert from 'node:assert/strict';
+
+import {load} from 'cheerio';
+let Component;
+before(async()=>{Component=(await loadView('/src/components/ZiweiProfessional.tsx')).default;});
+
 async function render(unit,fail=false,scope='origin'){
  const Wrapped={...Component,setup(props,context){const state=Component.setup(props,context);if(unit)state.queryStep.value=unit;state.periodDate.value=fail?'2099-12-31':'2027-02-05';state.periodTime.value=fail?12:11;state.calculatePeriod();state.scope.value=scope;if(fail)state.stepQuery(1);return state;}};
- return load(await renderToString(createSSRApp(Wrapped)));
+ return load(await renderMarkup(scenario(Wrapped)));
 }
 
 test('主盘实际模板提供年、月、日、时段选择和随单位变化的前后按钮，早晚子不合并',async()=>{

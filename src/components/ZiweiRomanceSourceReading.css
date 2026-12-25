@@ -1,0 +1,79 @@
+.zl-source[data-s-ziweiromancesourcereading] {
+  border-block: 1px solid #ae8dbe30;
+  padding: 9px 0;
+  margin: 26px 0;
+}
+.zl-source summary[data-s-ziweiromancesourcereading] {
+  min-height: 44px;
+  padding: 9px 0;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #d1b5dd;
+}
+.zl-source p[data-s-ziweiromancesourcereading] {
+  font-size: 15px;
+  line-height: 2;
+  color: #bea7cc;
+  overflow-wrap: anywhere;
+}
+.zl-source .zl-path[data-s-ziweiromancesourcereading],
+.zl-source .zl-stop[data-s-ziweiromancesourcereading] {
+  color: #e1bf90;
+}
+.zl-source .zl-path[data-s-ziweiromancesourcereading] {
+  font-size: 17px;
+}
+.zl-source .zl-note[data-s-ziweiromancesourcereading] {
+  font-size: 13px;
+  color: #a58aaf;
+}
+.zl-source label[data-s-ziweiromancesourcereading] {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  color: #c4aad2;
+  max-width: 340px;
+}
+.zl-source select[data-s-ziweiromancesourcereading] {
+  font: inherit;
+  font-size: 16px;
+  color: #e6d2ee;
+  background: #15101c;
+  border: 1px solid #af8dbb55;
+  border-radius: 4px;
+  min-height: 46px;
+  padding: 9px 12px;
+  max-width: 100%;
+  color-scheme: dark;
+}
+.zl-source details[data-s-ziweiromancesourcereading] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 8px 0;
+  margin-top: 19px;
+}
+.zl-source ol[data-s-ziweiromancesourcereading] {
+  padding-left: 23px;
+  color: #a78db4;
+}
+.zl-source li[data-s-ziweiromancesourcereading] {
+  margin: 20px 0;
+}
+.zl-source h5[data-s-ziweiromancesourcereading] {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.9;
+  color: #dec090;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.zl-source a[data-s-ziweiromancesourcereading] {
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-right: 9px;
+}
+.zl-source[data-s-ziweiromancesourcereading] :focus-visible {
+  outline: 2px solid #dfbf8f;
+  outline-offset: 3px;
+}

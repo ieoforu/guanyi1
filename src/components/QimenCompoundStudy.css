@@ -1,0 +1,57 @@
+.qm-compound[data-s-qimencompoundstudy] {
+  border-top: 1px solid #a1824438;
+  margin: 22px 0;
+}
+.qm-compound > summary[data-s-qimencompoundstudy] {
+  font-size: 12px;
+  line-height: 2.5;
+  color: #c1a572;
+  cursor: pointer;
+  min-height: 36px;
+}
+.qm-compound article[data-s-qimencompoundstudy] {
+  padding: 16px 0;
+  border-bottom: 1px solid #9c7c432b;
+}
+.qm-compound h4[data-s-qimencompoundstudy] {
+  font:
+    400 16px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  margin: 10px 0 18px;
+}
+.qm-compound h5[data-s-qimencompoundstudy] {
+  font:
+    400 13px/2 "SimSun",
+    serif;
+  color: #c7ae80;
+  margin: 8px 0;
+}
+.qm-compound p[data-s-qimencompoundstudy] {
+  font-size: 12px;
+  line-height: 2.2;
+  color: #a99b81;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.qm-compound small[data-s-qimencompoundstudy] {
+  display: block;
+  font: 10px/2 sans-serif;
+  color: #8d7d61;
+  overflow-wrap: anywhere;
+}
+.qm-compound-part[data-s-qimencompoundstudy] {
+  border-left: 1px solid #9c7c4333;
+  padding-left: 14px;
+  margin: 18px 0 22px;
+}
+.qm-compound-cautions[data-s-qimencompoundstudy],
+.qm-compound-alternative[data-s-qimencompoundstudy] {
+  border: 1px solid #9c7c4333;
+  padding: 12px 15px;
+  margin: 20px 0;
+}
+.qm-compound-boundary[data-s-qimencompoundstudy] {
+  border-left: 1px solid #9c7c4355;
+  padding-left: 13px;
+}

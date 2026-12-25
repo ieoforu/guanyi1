@@ -1,0 +1,39 @@
+.zf-lu-ji[data-s-ziweifeixinglujimeeting] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zf-lu-ji summary[data-s-ziweifeixinglujimeeting] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zf-lu-ji p[data-s-ziweifeixinglujimeeting],
+.zf-lu-ji li[data-s-ziweifeixinglujimeeting] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zf-lu-ji article[data-s-ziweifeixinglujimeeting],
+.zf-lu-ji details[data-s-ziweifeixinglujimeeting] {
+  border-top: 1px solid #ac89b82b;
+  padding-top: 10px;
+  margin-top: 15px;
+}
+.zf-lu-ji h5[data-s-ziweifeixinglujimeeting] {
+  font-size: 15px;
+  font-weight: 400;
+  color: #dfc08d;
+}
+.zf-lu-ji ul[data-s-ziweifeixinglujimeeting] {
+  padding-left: 22px;
+}
+.zf-lu-ji a[data-s-ziweifeixinglujimeeting] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

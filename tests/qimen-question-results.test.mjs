@@ -1,6 +1,7 @@
+import {reactive} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reactive} from 'vue';
+
 import {castQimen,makeQimenReport} from '../src/qimen.js';
 import {feedbackDraft,emptyQuestionResults,changeQuestionOutcome,validateQuestionResults} from '../src/qimenQuestionResults.js';
 import {sealQimenRecord,appendQimenFeedback,verifyQimenRecord} from '../src/qimenAudit.js';
@@ -10,7 +11,7 @@ const at='2026-11-14T15:00:00Z';
 const report=()=>makeQimenReport(castQimen('2026-01-15T16:00'),{asker:'逐题结果测试',category:'求职',methodCase:'civil-job-self',purpose:'前瞻观察',questions:'能否取得这份工作？\n何时取得这份工作？\n能否收到书面录用？',deadline:'2026-06-30',success:'实际取得工作'});
 const sample=()=>sealQimenRecord({id:'question-results',report:report(),feedback:{result:'未到期',actual:'',actualDate:'',timing:'未核实'}});
 function fill(draft){Object.assign(draft,{result:'部分达成',actual:'仅为流程测试',actualDate:'2026-01-16',timing:'期限内'});Object.assign(draft.questionResults.answers[0],{outcome:'达成',observedOn:'2026-01-17',occurredOn:'2026-01-16',timing:'期限内',evidence:'RESULT_SECRET_1'});Object.assign(draft.questionResults.answers[2],{outcome:'尚未发生',observedOn:'2026-01-17',timing:'尚未发生',evidence:'RESULT_SECRET_3'});return draft;}
-test('逐题草稿深拷贝，编辑Vue嵌套结果不回写已封存记录，原文原序保留',async()=>{
+test('逐题草稿深拷贝，编辑Solid嵌套结果不回写已封存记录，原文原序保留',async()=>{
  const r=reactive(await sample()),before=JSON.stringify(r),draft=reactive(feedbackDraft(r));fill(draft);assert.equal(JSON.stringify(r),before);assert.equal(draft.questionResults.answers[1].outcome,'未记录');assert.equal(validateQuestionResults(draft.questionResults,r.report,at),true);
  assert.equal(r.feedback.questionResults,undefined);
 });

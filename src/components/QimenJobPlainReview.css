@@ -1,0 +1,45 @@
+.qm-job-plain-review p[data-s-qimenjobplainreview],
+.qm-job-plain-review li[data-s-qimenjobplainreview] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b9ad98;
+  overflow-wrap: anywhere;
+}
+.qm-job-plain-review h4[data-s-qimenjobplainreview],
+.qm-job-plain-review h5[data-s-qimenjobplainreview] {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 2;
+  color: #d3bc91;
+  margin: 22px 0 8px;
+}
+.qm-job-plain-review[data-s-qimenjobplainreview] {
+  border: 1px solid #a1824438;
+  padding: 16px;
+  margin: 26px 0;
+}
+.qm-job-plain-review summary[data-s-qimenjobplainreview] {
+  cursor: pointer;
+  color: #dac499;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.qm-job-plain-review ol[data-s-qimenjobplainreview] {
+  padding-left: 20px;
+}
+.qm-job-plain-review li[data-s-qimenjobplainreview] {
+  margin: 16px 0;
+}
+.qm-job-plain-review strong[data-s-qimenjobplainreview] {
+  display: block;
+  font-weight: 400;
+  color: #d3bf99;
+}
+.qm-job-plain-review span[data-s-qimenjobplainreview] {
+  font-size: 12px;
+  color: #a89572;
+}
+.qm-job-plain-review li p[data-s-qimenjobplainreview] {
+  margin: 3px 0 14px;
+}

@@ -1,0 +1,37 @@
+.zfc-contact[data-s-ziweifeixingconditionalcontact] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zfc-contact summary[data-s-ziweifeixingconditionalcontact] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zfc-contact p[data-s-ziweifeixingconditionalcontact] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zfc-contact details[data-s-ziweifeixingconditionalcontact] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zfc-contact .zfc-note[data-s-ziweifeixingconditionalcontact] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zfc-contact a[data-s-ziweifeixingconditionalcontact] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.zfc-contact summary[data-s-ziweifeixingconditionalcontact]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

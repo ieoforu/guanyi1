@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 let lenis;
-const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function scrollTo(target, options = {}) {
   const immediate = options.immediate || reduce();

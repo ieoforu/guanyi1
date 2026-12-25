@@ -1,0 +1,35 @@
+.zlm[data-s-ziweilumutagenreview] {
+  border-top: 1px solid #ae8dbe30;
+  margin: 26px 0;
+  padding: 9px 0;
+}
+.zlm summary[data-s-ziweilumutagenreview] {
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.9;
+  padding: 10px 0;
+  color: #d1b4dc;
+  cursor: pointer;
+}
+.zlm p[data-s-ziweilumutagenreview] {
+  font-size: 13px;
+  line-height: 2;
+  color: #b69dc3;
+  overflow-wrap: anywhere;
+}
+.zlm article[data-s-ziweilumutagenreview] {
+  border-top: 1px solid #ae8dbe25;
+  padding: 17px 0;
+}
+.zlm h5[data-s-ziweilumutagenreview] {
+  font-size: 15px;
+  font-weight: 500;
+  color: #ddbd8f;
+  line-height: 1.9;
+  margin: 0;
+}
+.zlm a[data-s-ziweilumutagenreview] {
+  color: #cdb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

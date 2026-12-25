@@ -1,7 +1,7 @@
-import { ref, shallowRef } from 'vue';
+import { cell } from './state.ts';
 
-export const account = ref(null),
-  panel = shallowRef(null);
+export const account = cell(null),
+  panel = cell(null);
 export function openPanel(chart = null, registering = false) {
   panel.value = { chart, registering };
 }
@@ -14,7 +14,7 @@ export function setUser(profile) {
     /* browsers can disable persistent storage */
   }
 }
-export async function api(path, data, stream = false, signal) {
+export async function api(path, data = undefined, stream = false, signal = undefined) {
   const r = await fetch('/api/' + path, {
     method: data === undefined ? 'GET' : 'POST',
     headers: data === undefined ? {} : { 'Content-Type': 'application/json' },

@@ -1,0 +1,22 @@
+.ink-reserve[data-s-inktext],
+.ink-written[data-s-inktext] {
+  grid-area: 1/1;
+}
+.ink-reserve[data-s-inktext] {
+  visibility: hidden;
+}
+.ink-caret[data-s-inktext] {
+  background: #c7a775;
+  margin-left: 0.15em;
+  animation: inkBlink-inktext 1s infinite;
+}
+@keyframes inkBlink-inktext {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-caret[data-s-inktext] {
+    display: none;
+  }
+}

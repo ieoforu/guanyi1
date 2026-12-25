@@ -1,0 +1,46 @@
+.zctr[data-s-ziweicandidatetimereview] {
+  margin: 14px 0;
+}
+.zctr dl[data-s-ziweicandidatetimereview],
+.zctr dd[data-s-ziweicandidatetimereview] {
+  margin: 0;
+}
+.zctr dl > div[data-s-ziweicandidatetimereview] {
+  min-width: 0;
+  margin: 12px 0;
+}
+.zctr dt[data-s-ziweicandidatetimereview] {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #ad93bd;
+}
+.zctr dd[data-s-ziweicandidatetimereview],
+.zctr p[data-s-ziweicandidatetimereview] {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #cbb4d5;
+  overflow-wrap: anywhere;
+}
+.zctr .zctr-offset[data-s-ziweicandidatetimereview] {
+  font-size: 15px;
+  color: #e1c08d;
+}
+.zctr details[data-s-ziweicandidatetimereview] {
+  min-width: 0;
+  border-top: 1px solid #ad8cbd30;
+  margin-top: 15px;
+  padding-top: 4px;
+}
+.zctr summary[data-s-ziweicandidatetimereview] {
+  min-height: 44px;
+  padding: 9px 0;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #d2b5df;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zctr summary[data-s-ziweicandidatetimereview]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}

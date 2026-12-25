@@ -1,14 +1,14 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {parse,compileScript} from '@vue/compiler-sfc';import * as Vue from 'vue';
+import {fixture,lifecycle,nextTick,shallowReactive} from './solid-harness.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';
+
 import {locateZiweiMonthNavigation} from '../src/ziweiMonthNavigation.js';
 import {buildZiweiMonthNavigation} from '../src/ziweiMonthNavigation.js';
 import {professionalLifecycle,setProfessionalInput} from './ziwei-professional-lifecycle-fixture.mjs';
 function mount({candidate={id:'a'},date='2027-03-01',timeIndex=0,build}={}){
- const script=compileScript(parse(readFileSync(new URL('../src/components/ZiweiMonthStepper.vue',import.meta.url),'utf8')).descriptor,{id:'month-stepper-lifecycle-test',genDefaultAs:'Component'}).content;
- const code=script.replace(/^import\s+\{([^}]+)\}\s+from ['"]vue['"];?\r?$/gm,'const {$1}=Vue;').replace(/^import\s+\{([^}]+)\}\s+from ['"]\.\.\/ziweiMonthNavigation\.js['"];?\r?$/gm,'const {$1}=navigation;');
+
  const calls=[],emitted=[],navigation={locateZiweiMonthNavigation,buildZiweiMonthNavigation:build||((candidate,date,timeIndex,options)=>new Promise((resolve,reject)=>calls.push({candidate,date,timeIndex,options,resolve,reject})))};
- const Component=new Function('Vue','navigation',code+'\nreturn Component;')(Vue,navigation),props=Vue.shallowReactive({candidate,date,timeIndex});let state;
- const renderer=Vue.createRenderer({insert(){},remove(){},createElement:()=>({}),createText:()=>({}),createComment:()=>({}),setText(){},setElementText(){},parentNode:()=>null,nextSibling:()=>null,patchProp(){}});
+ const Component=fixture('ZiweiMonthStepper',Object.assign({},navigation)),props=shallowReactive({candidate,date,timeIndex});let state;
+ const renderer=lifecycle();
  const app=renderer.createApp({setup(){state=Component.setup(props,{expose(){},emit:(name,value)=>emitted.push({name,value})});return ()=>null;}});app.mount({});let mounted=true;
  return {state,props,calls,emitted,unmount(){if(mounted){app.unmount();mounted=false;}}};
 }
@@ -26,7 +26,7 @@ test('实际相邻月组件显示当前批次进度，成功后结束等待并�
 test('主动取消、日期、候选、查询时辰修改或卸载后，旧批次不写回进度与结果',async()=>{
  for(const change of [f=>f.state.cancel(),f=>{f.props.date='2027-04-01';},f=>{f.props.candidate={id:'b'};},f=>{f.props.timeIndex=12;},f=>f.unmount()]){
   const f=mount();try{
-   const task=f.state.load(),call=f.calls[0];call.options.onProgress({year:2027,done:8,total:70});change(f);await Vue.nextTick();
+   const task=f.state.load(),call=f.calls[0];call.options.onProgress({year:2027,done:8,total:70});change(f);await nextTick();
    assert.equal(call.options.shouldCancel(),true);assert.equal(f.state.busy.value,false);assert.equal(f.state.progress.value,'');
    call.options.onProgress({year:2027,done:16,total:70});call.resolve(ready());await task;assert.equal(f.state.result.value,null);assert.equal(f.state.progress.value,'');
   }finally{f.unmount();}
@@ -46,7 +46,7 @@ test('待核错误不冒充已完成，当前有效旧结果仍可定位；候�
  const f=mount();try{
   let task=f.state.load();f.calls[0].resolve(ready());await task;assert.ok(f.state.position.value);
   task=f.state.load();f.calls[1].reject(new Error('合成边界错误'));await task;assert.equal(f.state.error.value,'合成边界错误');assert.equal(f.state.progress.value,'');assert.equal(f.state.busy.value,false);assert.ok(f.state.position.value);
-  f.props.timeIndex=12;await Vue.nextTick();assert.equal(f.state.result.value,null);assert.equal(f.state.error.value,'');
+  f.props.timeIndex=12;await nextTick();assert.equal(f.state.result.value,null);assert.equal(f.state.error.value,'');
  }finally{f.unmount();}
 });
 

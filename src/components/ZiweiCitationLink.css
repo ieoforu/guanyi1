@@ -1,0 +1,11 @@
+a[data-s-ziweicitationlink] {
+  font-size: 13px;
+  color: #ceb0d8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+span[data-s-ziweicitationlink] {
+  font-size: 13px;
+  color: #bda5c9;
+  overflow-wrap: anywhere;
+}

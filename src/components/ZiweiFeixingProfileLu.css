@@ -1,0 +1,52 @@
+.zf-profile-lu[data-s-ziweifeixingprofilelu] {
+  border-top: 1px solid #ad8bb935;
+  padding: 8px 0;
+}
+.zf-profile-lu summary[data-s-ziweifeixingprofilelu] {
+  min-height: 44px;
+  padding: 10px 0;
+  color: #d0b3dd;
+  font-size: 15px;
+  line-height: 1.9;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.zf-profile-lu summary[data-s-ziweifeixingprofilelu]:focus-visible {
+  outline: 2px solid #dfbd8b;
+  outline-offset: 3px;
+}
+.zf-profile-lu p[data-s-ziweifeixingprofilelu] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b7a2c6;
+  overflow-wrap: anywhere;
+}
+.zf-profile-palaces[data-s-ziweifeixingprofilelu] {
+  padding-left: 22px;
+}
+.zf-profile-palaces li[data-s-ziweifeixingprofilelu] {
+  margin-top: 10px;
+}
+.zf-profile-lu h5[data-s-ziweifeixingprofilelu] {
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfc08d;
+  margin: 18px 0 9px;
+}
+.zf-profile-lu details[data-s-ziweifeixingprofilelu],
+.zf-profile-lu section[data-s-ziweifeixingprofilelu],
+.zf-profile-lu article[data-s-ziweifeixingprofilelu] {
+  border-top: 1px solid #ac89b82b;
+  padding: 7px 0;
+  margin-top: 14px;
+}
+.zf-profile-lu .zf-note[data-s-ziweifeixingprofilelu] {
+  font-size: 12px;
+  color: #a68cb2;
+}
+.zf-profile-lu a[data-s-ziweifeixingprofilelu] {
+  color: #d0b3dd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

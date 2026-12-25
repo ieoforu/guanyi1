@@ -1,6 +1,7 @@
+import {reactive} from './solid-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reactive} from 'vue';
+
 import {buildQimenPlate,castQimen,makeQimenReport} from '../src/qimen.js';
 import {resolveModernRoles,buildModernStudy} from '../src/qimenModern.js';
 import {MODERN_STUDY,MODERN_BOOK_EXAMPLE_AUDIT} from '../src/data/qimenModernStudy.js';

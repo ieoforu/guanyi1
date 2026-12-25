@@ -5,7 +5,7 @@ import {ZIWEI_SOFTWARE_TRANSFORMATIONS,ZIWEI_REPRODUCTION_TRANSFORMATIONS,ZIWEI_
 
 export const ZIWEI_METHOD_COMPARISON_AXES=Object.freeze([
  {id:'algorithm',name:'安星算法'}, {id:'mutagens',name:'四化表'}, {id:'fixLeap',name:'闰月安星'}, {id:'dayDivide',name:'子时换日'}, {id:'yearDivide',name:'本命年界'},
-].map(Object.freeze));
+].map(item=>Object.freeze(item)));
 export const ZIWEI_PERIOD_METHOD_COMPARISON_AXES=Object.freeze([...ZIWEI_METHOD_COMPARISON_AXES,
  Object.freeze({id:'horoscopeDivide',name:'运限年月界'}),Object.freeze({id:'ageDivide',name:'虚岁分界'})]);
 const sameTable=(a,b)=>a&&Object.keys(a).length===Object.keys(b).length&&JSON.stringify(Object.keys(b).map(k=>a[k]))===JSON.stringify(Object.values(b));

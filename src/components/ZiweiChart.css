@@ -1,0 +1,819 @@
+.z-chart-section[data-s-ziweichart] {
+  margin: auto;
+  padding: 100px 48px 90px;
+  scroll-margin-top: 80px;
+}
+.z-chart-section[data-s-ziweichart] * {
+  box-sizing: border-box;
+}
+.z-overline[data-s-ziweichart] {
+  margin: 0 0 16px;
+}
+.z-chart-heading h2[data-s-ziweichart] {
+  font: 400 clamp(28px, 3vw, 40px)/1.65 var(--serif);
+  margin: 0;
+  color: #efe7e7;
+}
+.z-chart-heading h2 span[data-s-ziweichart] {
+  display: block;
+  color: #c7afcf;
+}
+.z-chart-heading > p[data-s-ziweichart] {
+  color: #9f93aa;
+  font-size: 13px;
+  margin: 0 0 7px;
+  line-height: 2;
+}
+.z-birth-form[data-s-ziweichart] {
+  padding: 28px 30px 17px;
+  border: 1px solid #c7a7d126;
+  background: linear-gradient(110deg, #1b1420aa, #100d16);
+}
+.z-birth-form label[data-s-ziweichart],
+.z-candidates label[data-s-ziweichart] {
+  display: grid;
+  gap: 8px;
+  color: #b9a9c2;
+  font-size: 12px;
+  min-width: 0;
+}
+.z-birth-form input[data-s-ziweichart],
+.z-birth-form select[data-s-ziweichart],
+.z-candidates select[data-s-ziweichart] {
+  font: inherit;
+  font-size: 15px;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 46px;
+  color: #eee4f0;
+  background: #0b0910;
+  border: 1px solid #b09abd38;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color-scheme: dark;
+}
+.z-birth-form input[data-s-ziweichart]:focus,
+.z-birth-form select[data-s-ziweichart]:focus,
+.z-candidates select[data-s-ziweichart]:focus {
+  outline: 1px solid #d5b8db;
+  outline-offset: 2px;
+}
+.z-birth-form button[data-s-ziweichart],
+.z-chart-toolbar button[data-s-ziweichart],
+.z-related button[data-s-ziweichart],
+.z-chart-idle button[data-s-ziweichart] {
+  font: inherit;
+  cursor: pointer;
+}
+.z-create[data-s-ziweichart] {
+  background: #dfc9a9;
+  border: 1px solid #e9d5b7;
+  padding: 9px 23px;
+  font-size: 14px !important;
+}
+.z-create span[data-s-ziweichart] {
+  margin-left: 15px;
+}
+.z-create[data-s-ziweichart]:hover {
+  background: #eddabe;
+}
+.z-demo[data-s-ziweichart] {
+  border: 0;
+  background: none;
+  padding: 10px 0;
+  font-size: 13px !important;
+}
+.z-settings[data-s-ziweichart] {
+  border-top: 1px solid #c7a7d11a;
+}
+.z-settings summary[data-s-ziweichart],
+.z-reading-details summary[data-s-ziweichart] {
+  cursor: pointer;
+  min-height: 38px;
+  padding: 7px 0;
+}
+.z-settings summary span[data-s-ziweichart] {
+  margin-left: 16px;
+  color: #817789;
+  font-size: 11px;
+}
+.z-settings-content[data-s-ziweichart] {
+  padding: 12px 0;
+}
+.z-settings-content p[data-s-ziweichart] {
+  grid-column: 1/-1;
+  margin: 0;
+  line-height: 1.9;
+  color: #a195a9;
+  font-size: 12px;
+}
+.z-form-error[data-s-ziweichart] {
+  margin: 12px 0;
+}
+.z-candidates[data-s-ziweichart],
+.z-held[data-s-ziweichart] {
+  border: 1px solid #bc9c7740;
+  background: #1b1515;
+  padding: 24px;
+  margin-top: 22px;
+  border-radius: 10px;
+  color: #cdbca5;
+  font-size: 13px;
+}
+.z-candidates h3[data-s-ziweichart],
+.z-held h3[data-s-ziweichart] {
+  font: 400 19px var(--serif);
+  color: #ebd7b7;
+  margin: 0;
+}
+.z-candidates label[data-s-ziweichart] {
+  margin-top: 16px;
+}
+.z-chart-toolbar[data-s-ziweichart] {
+  margin: 0 auto 16px;
+}
+.z-chart-toolbar small[data-s-ziweichart] {
+  display: inline-block;
+  border-left: 1px solid #9e82b34d;
+  margin-left: 13px;
+  padding-left: 13px;
+  color: #9886a4;
+  font-size: 11px;
+}
+.z-demo-badge[data-s-ziweichart] {
+  color: #d2bb97;
+}
+.z-chart-toolbar button[data-s-ziweichart] {
+  background: none;
+  border: 0;
+  color: #a899b2;
+  font-size: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.z-palace-grid[data-s-ziweichart] {
+  margin: auto;
+  border: 1px solid #9c7dad44;
+  background: #8d6a9c33;
+  overflow: hidden;
+}
+.z-palace[data-s-ziweichart] {
+  padding: 15px 17px 13px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px transparent;
+  background: #100d16;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.z-palace[data-s-ziweichart]:hover {
+  background: #21172b;
+}
+.z-palace.is-related[data-s-ziweichart] {
+  background: #16111e;
+  box-shadow: inset 0 0 0 1px #b797cf29;
+}
+.z-palace[aria-pressed="true"][data-s-ziweichart] {
+  background:
+    radial-gradient(ellipse at 80% 12%, #6b4a4450, transparent 90%), #241b26;
+  box-shadow: inset 0 0 0 1px #ddc395bd;
+}
+.z-palace[data-s-ziweichart]:focus-visible {
+  outline: 2px solid #ecd5ac;
+  outline-offset: -4px;
+}
+.z-palace-top[data-s-ziweichart] {
+  font: 11px/1.5 sans-serif;
+}
+.z-palace-top i[data-s-ziweichart] {
+  font-style: normal;
+  font-size: 9px;
+  color: #e4bb8f;
+  letter-spacing: 0.1em;
+}
+.z-palace-stars[data-s-ziweichart] {
+  flex: 1;
+}
+.z-palace-stars > span[data-s-ziweichart] {
+  font: 18px/1.55 var(--serif);
+  writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+  color: #d4bbe6;
+}
+.z-palace-stars > span.tianfu[data-s-ziweichart] {
+  color: #e0c7a2;
+}
+.z-palace-stars > small[data-s-ziweichart] {
+  font: 10px/1.8 sans-serif;
+  color: #786b84;
+  letter-spacing: 0.1em;
+}
+.z-palace-name[data-s-ziweichart] {
+  font: 15px/1.4 var(--serif);
+}
+.z-palace-name > span[data-s-ziweichart] {
+  color: #ebd09d;
+  font-size: 17px;
+}
+.z-palace[aria-pressed="true"] .z-palace-name[data-s-ziweichart] {
+  color: #f0d7ad;
+}
+.z-chart-center[data-s-ziweichart] {
+  grid-area: 2/2/4/4;
+  background:
+    radial-gradient(ellipse at 50% 45%, #4d345c35, transparent 75%), #0c0a11;
+  padding: 18px 10px;
+}
+.z-center-seal[data-s-ziweichart] {
+  text-shadow: 0 0 24px #d1a9e940;
+}
+.z-center-brand[data-s-ziweichart] {
+  font: 11px var(--serif);
+  margin: 14px 0 10px;
+}
+.z-chart-center h3[data-s-ziweichart] {
+  font: 400 25px var(--serif);
+  letter-spacing: 0.17em;
+  color: #e9d8be;
+  margin: 0 0 15px;
+}
+.z-chart-center > p[data-s-ziweichart]:not(.z-center-brand) {
+  font: 12px/1.85 sans-serif;
+  color: #a697b1;
+  margin: 0;
+}
+.z-chart-center .z-center-lunar[data-s-ziweichart] {
+  font-size: 11px !important;
+  color: #87788f !important;
+  margin-top: 8px !important;
+}
+.z-center-bureau[data-s-ziweichart] {
+  margin: 12px 0 9px;
+  font: 15px var(--serif);
+}
+.z-chart-center > small[data-s-ziweichart] {
+  font: 10px/1.9 sans-serif;
+  color: #9a86a5;
+}
+.z-chart-footnote[data-s-ziweichart] {
+  margin: 16px auto 0;
+}
+.z-chart-footnote > span[data-s-ziweichart] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.z-chart-footnote i[data-s-ziweichart] {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.z-key-selected[data-s-ziweichart] {
+  background: #dab984;
+}
+.z-key-related[data-s-ziweichart] {
+  background: #9178ab;
+}
+.z-chart-footnote > p[data-s-ziweichart] {
+  margin: 0;
+  flex: 1;
+  min-width: 220px;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.z-reading[data-s-ziweichart] {
+  margin: 65px auto 0;
+  border-top: 1px solid #d0adca29;
+  scroll-margin-top: 95px;
+}
+.z-reading-number[data-s-ziweichart] {
+  font: 10px/1.5 sans-serif;
+}
+.z-reading-heading .z-overline[data-s-ziweichart] {
+  font-size: 12px;
+  margin: 0 0 12px;
+  color: #c6a9cf;
+}
+.z-reading h3[data-s-ziweichart] {
+  font: 400 clamp(26px, 3vw, 34px)/1.5 var(--serif);
+  color: #ebdbca;
+  margin: 0;
+}
+.z-reading-glyph[data-s-ziweichart] {
+  font: 85px var(--serif);
+}
+.z-reading-fact[data-s-ziweichart] {
+  margin: 25px 0 18px;
+}
+.z-reading-intro[data-s-ziweichart] {
+  margin: 0;
+}
+.z-star-notes article[data-s-ziweichart] {
+  background: linear-gradient(120deg, #21172b88, #141019);
+  padding: 22px 24px;
+  border: 1px solid #ad8db623;
+  border-radius: 9px;
+}
+.z-star-notes article > div[data-s-ziweichart] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.z-star-notes h4[data-s-ziweichart] {
+  font: 400 23px var(--serif);
+  color: #d9c1e6;
+  margin: 0;
+}
+.z-star-notes article > div > span[data-s-ziweichart] {
+  color: #b6a08f;
+  font-size: 11px;
+}
+.z-star-notes p[data-s-ziweichart],
+.z-empty-reading p[data-s-ziweichart] {
+  font-size: 13px;
+  line-height: 2;
+  color: #ab9cb6;
+  margin: 16px 0 0;
+}
+.z-combination-note[data-s-ziweichart] {
+  margin: 20px 0;
+}
+.z-empty-reading[data-s-ziweichart] {
+  padding-left: 20px;
+  border-left: 1px solid #a883b84d;
+}
+.z-reading h4[data-s-ziweichart] {
+  font-weight: 400;
+}
+.z-empty-reading h4[data-s-ziweichart] {
+  font-size: 16px;
+  color: #c6adce;
+  margin: 0;
+}
+.z-reading-bottom[data-s-ziweichart] {
+  margin: 36px 0;
+}
+.z-reading-bottom h4[data-s-ziweichart] {
+  font: 400 18px var(--serif);
+  color: #cfb8d3;
+  margin: 0 0 14px;
+}
+.z-related > p[data-s-ziweichart] {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #94849e;
+  margin: 0 0 18px;
+}
+.z-related > div[data-s-ziweichart] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.z-related button[data-s-ziweichart] {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  border: 1px solid #ae8cbd38;
+  border-radius: 25px;
+  color: #cdb4d8;
+  background: #20172688;
+  padding: 8px 13px;
+  font-size: 12px;
+  min-height: 44px;
+}
+.z-related button small[data-s-ziweichart] {
+  font-size: 9px;
+  color: #887195;
+}
+.z-related button[data-s-ziweichart]:hover {
+  border-color: #cfb29b88;
+  color: #f1d5ad;
+}
+.z-reflection p[data-s-ziweichart] {
+  font-size: 13px;
+  line-height: 2;
+  color: #ac9ab5;
+  display: flex;
+  gap: 12px;
+  margin: 14px 0;
+}
+.z-reflection small[data-s-ziweichart] {
+  font-size: 10px;
+  color: #8d728f;
+  padding-top: 3px;
+}
+.z-reading-details[data-s-ziweichart] {
+  border-block: 1px solid #aa86ba24;
+}
+.z-reading-details summary[data-s-ziweichart] {
+  min-height: 48px;
+  padding: 13px 0;
+}
+.z-reading-details > div[data-s-ziweichart] {
+  padding: 0 0 20px;
+}
+.z-reading-details p[data-s-ziweichart] {
+  line-height: 1.95;
+}
+.z-reading-details ol[data-s-ziweichart] {
+  padding-left: 20px;
+}
+.z-reading-details li[data-s-ziweichart] {
+  padding: 5px 0;
+}
+.z-reading-details a[data-s-ziweichart] {
+  color: #c7b1d3;
+  text-underline-offset: 3px;
+  margin-inline: 5px;
+}
+.z-privacy[data-s-ziweichart] {
+  margin: 35px 0 0;
+}
+.z-chart-idle[data-s-ziweichart] {
+  padding: 90px 20px;
+}
+.z-chart-idle > span[data-s-ziweichart] {
+  font-size: 38px;
+  color: #c7a97c;
+}
+.z-chart-idle h3[data-s-ziweichart] {
+  font: 400 25px var(--serif);
+  color: #bda4cc;
+}
+.z-chart-idle p[data-s-ziweichart] {
+  font-size: 13px;
+}
+.z-chart-idle button[data-s-ziweichart] {
+  border: 0;
+  background: none;
+  color: #d0b49b;
+  font-size: 13px;
+  min-height: 44px;
+}
+.z-chart-section button[data-s-ziweichart]:focus-visible,
+.z-chart-section summary[data-s-ziweichart]:focus-visible {
+  outline: 2px solid #dbc59f;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .z-chart-section[data-s-ziweichart] {
+    padding: 65px 22px 100px;
+  }
+  .z-chart-heading[data-s-ziweichart] {
+    display: block;
+    margin-bottom: 28px;
+  }
+  .z-chart-heading h2[data-s-ziweichart] {
+    font-size: 29px;
+  }
+  .z-chart-heading > p[data-s-ziweichart] {
+    margin-top: 18px;
+  }
+  .z-birth-form[data-s-ziweichart] {
+    padding: 21px 17px 12px;
+  }
+  .z-birth-fields[data-s-ziweichart] {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px 10px;
+  }
+  .z-create[data-s-ziweichart] {
+    padding-inline: 12px;
+    grid-column: 1;
+  }
+  .z-demo[data-s-ziweichart] {
+    grid-column: 2;
+  }
+  .z-settings-content[data-s-ziweichart] {
+    grid-template-columns: 1fr;
+  }
+  .z-settings summary span[data-s-ziweichart] {
+    font-size: 10px;
+    margin-left: 10px;
+  }
+  .z-palace-grid[data-s-ziweichart] {
+    grid-template-rows: repeat(4, minmax(128px, 1fr));
+    border-radius: 8px;
+  }
+  .z-palace[data-s-ziweichart] {
+    padding: 10px 9px 11px;
+    gap: 10px;
+  }
+  .z-palace-top[data-s-ziweichart] {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .z-palace-top i[data-s-ziweichart] {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+  .z-palace-stars[data-s-ziweichart] {
+    gap: 5px;
+    min-height: 43px;
+  }
+  .z-palace-stars > span[data-s-ziweichart] {
+    font-size: 16px;
+  }
+  .z-palace-name[data-s-ziweichart] {
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .z-palace-name > span[data-s-ziweichart] {
+    font-size: 13px;
+  }
+  .z-chart-center[data-s-ziweichart] {
+    padding: 12px 7px;
+  }
+  .z-center-seal[data-s-ziweichart] {
+    font-size: 23px;
+  }
+  .z-center-brand[data-s-ziweichart] {
+    font-size: 9px;
+    margin: 9px 0 7px;
+  }
+  .z-chart-center h3[data-s-ziweichart] {
+    font-size: 20px;
+    margin-bottom: 11px;
+    letter-spacing: 0.1em;
+  }
+  .z-chart-center > p[data-s-ziweichart]:not(.z-center-brand) {
+    font-size: 11px;
+  }
+  .z-chart-center .z-center-lunar[data-s-ziweichart] {
+    font-size: 10px !important;
+    margin-top: 6px !important;
+  }
+  .z-center-bureau[data-s-ziweichart] {
+    font-size: 13px;
+    margin: 9px 0 7px;
+  }
+  .z-chart-center > small[data-s-ziweichart] {
+    font-size: 9px;
+  }
+  .z-center-hint[data-s-ziweichart] {
+    display: none;
+  }
+  .z-chart-toolbar[data-s-ziweichart] {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .z-chart-toolbar small[data-s-ziweichart] {
+    font-size: 9px;
+    padding-left: 7px;
+    margin-left: 7px;
+  }
+  .z-chart-toolbar button[data-s-ziweichart] {
+    font-size: 11px;
+  }
+  .z-chart-footnote[data-s-ziweichart] {
+    gap: 8px 20px;
+  }
+  .z-chart-footnote > p[data-s-ziweichart] {
+    flex-basis: 100%;
+    font-size: 10px;
+  }
+  .z-reading[data-s-ziweichart] {
+    margin-top: 42px;
+    padding-top: 28px;
+  }
+  .z-reading h3[data-s-ziweichart] {
+    font-size: 27px;
+  }
+  .z-reading-glyph[data-s-ziweichart] {
+    font-size: 65px;
+  }
+  .z-reading-intro[data-s-ziweichart] {
+    font-size: 14px;
+  }
+  .z-star-notes[data-s-ziweichart] {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .z-star-notes article[data-s-ziweichart] {
+    padding: 20px;
+  }
+  .z-reading-bottom[data-s-ziweichart] {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .z-candidates[data-s-ziweichart],
+  .z-held[data-s-ziweichart] {
+    padding: 20px;
+  }
+  .z-candidates h3[data-s-ziweichart],
+  .z-held h3[data-s-ziweichart] {
+    font-size: 17px;
+  }
+  .z-reading-fact[data-s-ziweichart] {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .z-chart-section[data-s-ziweichart] {
+    padding-inline: 15px;
+  }
+  .z-chart-heading h2[data-s-ziweichart] {
+    font-size: 26px;
+  }
+  .z-palace[data-s-ziweichart] {
+    padding-inline: 6px;
+  }
+  .z-palace-grid[data-s-ziweichart] {
+    grid-template-rows: repeat(4, minmax(124px, 1fr));
+  }
+  .z-palace-top[data-s-ziweichart] {
+    font-size: 9px;
+  }
+  .z-palace-name[data-s-ziweichart] {
+    font-size: 12px;
+  }
+  .z-palace-stars > span[data-s-ziweichart] {
+    font-size: 15px;
+  }
+  .z-chart-center h3[data-s-ziweichart] {
+    font-size: 18px;
+  }
+  .z-chart-center > p[data-s-ziweichart]:not(.z-center-brand) {
+    font-size: 10px;
+  }
+  .z-chart-toolbar > span[data-s-ziweichart] {
+    font-size: 11px;
+  }
+  .z-chart-toolbar small[data-s-ziweichart] {
+    font-size: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .z-palace[data-s-ziweichart] {
+    transition: none;
+  }
+}
+.z-birth-form input[data-s-ziweichart],
+.z-birth-form select[data-s-ziweichart],
+.z-candidates select[data-s-ziweichart] {
+  font-size: 16px;
+}
+.z-selection-preview[data-s-ziweichart] {
+  margin: 12px auto 0;
+  padding: 14px 17px;
+  border: 1px solid #b28bb32e;
+  background: linear-gradient(100deg, #23182b, #151019);
+  font: 14px var(--serif);
+}
+.z-selection-preview > span[data-s-ziweichart]:first-child {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.z-selection-preview small[data-s-ziweichart] {
+  font: 11px sans-serif;
+  color: #a995b5;
+}
+.z-selection-preview > span[data-s-ziweichart]:last-child {
+  font: 11px sans-serif;
+  color: #b8a0c8;
+  white-space: nowrap;
+}
+.z-selection-preview i[data-s-ziweichart] {
+  font-style: normal;
+  margin-left: 10px;
+}
+.z-reading-angle[data-s-ziweichart] {
+  border-left: 1px solid #bc965c70;
+  padding: 3px 0 3px 19px;
+}
+.z-reading-angle > span[data-s-ziweichart] {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: #c2a580;
+}
+.z-reading-angle p[data-s-ziweichart] {
+  font-size: 14px;
+  line-height: 2;
+  color: #b9a6c3;
+  margin: 10px 0 0;
+}
+@media (max-width: 480px) {
+  .z-selection-preview > span[data-s-ziweichart]:first-child {
+    gap: 10px;
+  }
+  .z-selection-preview small[data-s-ziweichart] {
+    font-size: 10px;
+    max-width: 140px;
+  }
+  .z-selection-preview[data-s-ziweichart] {
+    padding: 13px 12px;
+  }
+  .z-reading-angle p[data-s-ziweichart] {
+    font-size: 13px;
+  }
+}
+.z-chart-view[data-s-ziweichart] {
+  margin: 0 auto 15px;
+}
+.z-chart-view > span[data-s-ziweichart] {
+  margin-right: auto;
+}
+.z-chart-view button[data-s-ziweichart] {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 5px;
+  background: none;
+  border: 1px solid transparent;
+  color: #9e88ad;
+  font: inherit;
+  cursor: pointer;
+}
+.z-chart-view button[aria-pressed="true"][data-s-ziweichart] {
+  border-color: #b093b748;
+  background: #23192c;
+  color: #dbc5e5;
+}
+.z-palace-support[data-s-ziweichart] {
+  font: 10px/1.6 sans-serif;
+}
+.z-palace-support > span[data-s-ziweichart] {
+  white-space: nowrap;
+}
+.z-support-reading[data-s-ziweichart] {
+  border-block: 1px solid #ab8db52a;
+  padding: 23px 0;
+}
+.z-support-heading h4[data-s-ziweichart] {
+  font: 400 18px var(--serif);
+  color: #c9b3d3;
+  margin: 0;
+}
+.z-support-heading > small[data-s-ziweichart] {
+  font-size: 11px;
+  color: #877093;
+}
+.z-support-reading > p[data-s-ziweichart] {
+  font-size: 13px;
+  color: #ae98b9;
+  line-height: 2;
+  margin: 14px 0 0;
+}
+.z-support-reading dl[data-s-ziweichart] {
+  margin: 20px 0 0;
+  display: grid;
+  gap: 16px;
+}
+.z-support-reading dl > div[data-s-ziweichart] {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 18px;
+}
+.z-support-reading dt[data-s-ziweichart] {
+  font-size: 14px;
+  color: #c8b7a0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.z-support-reading dt > small[data-s-ziweichart] {
+  font-size: 10px;
+  color: #8d7b9b;
+}
+.z-support-reading dd[data-s-ziweichart] {
+  font-size: 13px;
+  line-height: 1.95;
+  color: #ac9bb7;
+  margin: 0;
+}
+.z-support-reading .z-support-scope[data-s-ziweichart] {
+  font-size: 11px;
+  color: #8c779a;
+  margin-top: 22px;
+}
+@media (max-width: 760px) {
+  .z-palace[data-s-ziweichart] {
+    gap: 7px;
+  }
+  .z-palace-support[data-s-ziweichart] {
+    gap: 2px 5px;
+    font-size: 9px;
+    min-height: 14px;
+  }
+  .z-chart-view button[data-s-ziweichart] {
+    min-height: 44px;
+  }
+  .z-support-reading dl > div[data-s-ziweichart] {
+    grid-template-columns: 62px 1fr;
+    gap: 15px;
+  }
+  .z-support-heading h4[data-s-ziweichart] {
+    font-size: 17px;
+  }
+  .z-support-reading dd[data-s-ziweichart] {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .z-palace-support[data-s-ziweichart] {
+    gap: 2px 4px;
+    font-size: 8px;
+  }
+}
