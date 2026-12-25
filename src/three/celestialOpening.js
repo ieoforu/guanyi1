@@ -185,17 +185,17 @@ function fitTexture(source,pixels){
   return result.canvas;
 }
 
-export function createOpening(canvas){
+export function createOpening(canvas, {landing=false}={}){
   const context=canvas.getContext('2d'),face=compass(),ring=mansionRing(),sphere=sunAndMoon();
   const rand=randomSource(101);
-  const points=Array.from({length:320},()=>[rand(),rand(),rand(),rand()]);
+  const points=Array.from({length:landing?226:320},()=>[rand(),rand(),rand(),rand()]);
   let width,height,radius,dpr,plate,symbols,orb;
   function resize(){
     if(width===canvas.clientWidth&&height===canvas.clientHeight)return;
     width=canvas.clientWidth;height=canvas.clientHeight;
     dpr=Math.min(2.5,devicePixelRatio,2360/Math.max(1,width,height));
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-    radius=Math.min(width*.366,height*.222);
+    radius=landing ? Math.min(width*.319,height*.183) : Math.min(width*.366,height*.222);
     plate=fitTexture(face,radius*dpr*2.2);
     symbols=fitTexture(ring,radius*dpr*2.08);
     orb=fitTexture(sphere,radius*dpr*.712);
@@ -206,17 +206,19 @@ export function createOpening(canvas){
     if(!radius)return;
     for(const [x,y,a,b] of points){
       const k=.5+.5*Math.sin(t*(.43+a*1.87)+b*29);
-      const px=x*width,py=y*height;
+      const px=x*width,py=y*height*(landing ? .68 : 1);
       if(b>.95)ray(c,px,py,1.2+a*1.6,k);
       else{c.fillStyle='#ffce84';c.globalAlpha=k*.84;c.fillRect(px,py,a*1.55,a*1.55);c.globalAlpha=1;}
     }
-    // A section of a much larger scale in the upper left corner.
-    c.save();c.translate(-width*.024,-height*.052);c.rotate(-t*.026);
-    c.globalAlpha=.32;
-    const scale=Math.min(height*.288,width*.33);
-    c.drawImage(plate,-scale,-scale,scale*2,scale*2);c.restore();
+    if(!landing){
+      // A section of a much larger scale in the upper left corner.
+      c.save();c.translate(-width*.024,-height*.052);c.rotate(-t*.026);
+      c.globalAlpha=.32;
+      const scale=Math.min(height*.288,width*.33);
+      c.drawImage(plate,-scale,-scale,scale*2,scale*2);c.restore();
+    }
 
-    c.save();c.translate(width/2,height*.394);c.scale(radius/500,radius/500);
+    c.save();c.translate(width/2,height*(landing ? .303 : .394));c.scale(radius/500,radius/500);
     orbit(c,t,642,.273,-.18,false);
     c.drawImage(plate,-550,-550,1100,1100);
     c.save();c.rotate(t*.046);c.drawImage(symbols,-520,-520,1040,1040);c.restore();
@@ -229,17 +231,18 @@ export function createOpening(canvas){
     c.save();c.beginPath();c.rect(-1000,-1000,2000,2000);c.arc(0,0,440,0,TAU);c.clip('evenodd');
     orbit(c,t,642,.273,-.18,true);c.restore();
     aura(c,0,0,408,'#fe8414',.57+.13*Math.sin(t*1.6));
-    c.save();c.rotate(t*.235-.12);
+    c.save();c.rotate(landing ? t*.093-.19 : t*.235-.12);
     arc(c,181,'#ff961444',10);
     c.drawImage(orb,-178,-178,356,356);c.restore();
     arc(c,178,'#ffde89',2.5);
-    ray(c,...polar(t*.58+1.2,178),12);
+    ray(c,...polar(t*(landing ? .27 : .58)+1.2,178),12);
     c.restore();
-    c.save();c.translate(width/2,height*.617);
+    c.save();c.translate(width/2,height*(landing ? .498 : .617));
     const glow=.7+.23*Math.sin(t*1.72);
     aura(c,0,0,radius*.96,'#ffaf43',glow,.048);
     ray(c,0,0,radius*.053,glow);
     c.restore();
+    if(landing)return;
     const half=Math.min(width*.49,height*.345);
     c.save();c.translate(width/2,height*.827);c.scale(half/500,half/500);
     c.save();c.scale(1,.214);

@@ -30,6 +30,7 @@ import {
   CheckCircle2,
 } from "./icons";
 import Hexagram from "./components/HexagramCanvas.tsx";
+import Landing from "./components/Landing";
 import OriginJourney from "./components/OriginJourney.tsx";
 import HomeSections from "./components/HomeSections.tsx";
 import QimenRouteState from "./components/QimenRouteState.tsx";
@@ -131,6 +132,7 @@ export default function App() {
         : key === "divination"
           ? "qimen"
           : navigation.some((n) => n.key === key) ||
+              key === "explore" ||
               key === "notebook" ||
               key === "sources"
             ? key
@@ -229,7 +231,6 @@ export default function App() {
     }
     if (key === "divination") history.replaceState(null, "", "#/qimen");
     if (key === "explore") {
-      history.replaceState(null, "", "#/home");
       // WebKit needs the first layout before it can resolve the two dvh panels.
       onSettled(() => {
         requestAnimationFrame(() => {
@@ -280,7 +281,8 @@ export default function App() {
     () => [view(), selected()] as const,
     ([page, hex]) => {
       // Translating the home wrapper also moves its scroll snap positions.
-      if (!["home", "qimen", "ziwei"].includes(page) || hex) animatePage();
+      if (!["home", "explore", "qimen", "ziwei"].includes(page) || hex)
+        animatePage();
       refreshMotion();
     },
     { defer: true },
@@ -389,112 +391,126 @@ export default function App() {
     <>
       <div
         data-s-app=""
-        data-lenis-prevent={view() === "home" ? "" : null}
+        data-lenis-prevent={
+          view() === "home" || view() === "explore" ? "" : null
+        }
         class={[
           "app-shell",
           {
-            "is-home": view() === "home" && !selected(),
+            "is-home": view() === "explore",
+            "is-landing": view() === "home",
           },
         ]}
       >
-        <header data-s-app="" class="global-nav">
-          <div data-s-app="" class="global-nav-inner">
-            <AccessMark
-              onHome={() => {
-                go("home");
-              }}
-            />
-            <Show when={panel()}>
-              <PrivateDesk
-                chart={panel().chart}
-                initialRegistration={panel().registering}
-                onClose={closePanel}
+        <Show when={panel()}>
+          <PrivateDesk
+            chart={panel().chart}
+            initialRegistration={panel().registering}
+            onClose={closePanel}
+          />
+        </Show>
+        <Show when={view() !== "home"}>
+          <header data-s-app="" class="global-nav">
+            <div data-s-app="" class="global-nav-inner">
+              <AccessMark
+                onHome={() => {
+                  go("home");
+                }}
               />
-            </Show>
-            <nav data-s-app="" aria-label="主要导航" class="desktop-navigation">
-              <For each={navigation}>
-                {(n) => (
-                  <a
+              <nav
+                data-s-app=""
+                aria-label="主要导航"
+                class="desktop-navigation"
+              >
+                <For each={navigation}>
+                  {(n) => (
+                    <a
+                      data-s-app=""
+                      href={"#/" + n.key}
+                      class={{
+                        active: view() === n.key,
+                      }}
+                      onClick={($event) => {
+                        $event.preventDefault();
+                        {
+                          go(n.key);
+                        }
+                      }}
+                    >
+                      <NavSigil kind={n.key} />
+                      {n.label}
+                    </a>
+                  )}
+                </For>
+              </nav>
+              <div data-s-app="" class="nav-right">
+                <Show when={account()}>
+                  <button
                     data-s-app=""
-                    href={"#/" + n.key}
-                    class={{
-                      active: view() === n.key,
-                    }}
-                    onClick={($event) => {
-                      $event.preventDefault();
-                      {
-                        go(n.key);
-                      }
+                    type="button"
+                    class={["desk-trigger", sx.deskTrigger]}
+                    onClick={() => {
+                      openPanel();
                     }}
                   >
-                    <NavSigil kind={n.key} />
-                    {n.label}
-                  </a>
-                )}
-              </For>
-            </nav>
-            <div data-s-app="" class="nav-right">
-              <Show when={account()}>
+                    {"工作台"}
+                  </button>
+                </Show>
                 <button
                   data-s-app=""
-                  type="button"
-                  class={["desk-trigger", sx.deskTrigger]}
+                  aria-label={mobileMenu() ? "关闭菜单" : "打开菜单"}
+                  aria-expanded={mobileMenu() ? "true" : "false"}
+                  class="icon-button nav-menu-button"
                   onClick={() => {
-                    openPanel();
+                    setMobileMenu((open) => !open);
                   }}
                 >
-                  {"工作台"}
+                  <Show when={mobileMenu()} fallback={<Menu size={21} />}>
+                    <X size={21} />
+                  </Show>
                 </button>
-              </Show>
-              <button
-                data-s-app=""
-                aria-label={mobileMenu() ? "关闭菜单" : "打开菜单"}
-                aria-expanded={mobileMenu() ? "true" : "false"}
-                class="icon-button nav-menu-button"
-                onClick={() => {
-                  setMobileMenu((open) => !open);
-                }}
-              >
-                <Show when={mobileMenu()} fallback={<Menu size={21} />}>
-                  <X size={21} />
-                </Show>
-              </button>
+              </div>
             </div>
-          </div>
-          <Show when={mobileMenu()}>
-            <nav data-s-app="" aria-label="手机导航" class="mobile-navigation">
-              <For each={navigation}>
-                {(n) => (
-                  <a
-                    data-s-app=""
-                    href={"#/" + n.key}
-                    onClick={($event) => {
-                      $event.preventDefault();
-                      {
-                        go(n.key);
-                      }
-                    }}
-                  >
-                    <NavSigil kind={n.key} />
-                    <span data-s-app="">
-                      {n.label}
-                      <small data-s-app="">{n.sub}</small>
-                    </span>
-                    <ArrowUpRight size={17} />
-                  </a>
-                )}
-              </For>
-              <span data-s-app="" class="mobile-nav-note">
-                {"观其象 · 玩其辞 · 察其变"}
-              </span>
-            </nav>
-          </Show>
-        </header>
+            <Show when={mobileMenu()}>
+              <nav
+                data-s-app=""
+                aria-label="手机导航"
+                class="mobile-navigation"
+              >
+                <For each={navigation}>
+                  {(n) => (
+                    <a
+                      data-s-app=""
+                      href={"#/" + n.key}
+                      onClick={($event) => {
+                        $event.preventDefault();
+                        {
+                          go(n.key);
+                        }
+                      }}
+                    >
+                      <NavSigil kind={n.key} />
+                      <span data-s-app="">
+                        {n.label}
+                        <small data-s-app="">{n.sub}</small>
+                      </span>
+                      <ArrowUpRight size={17} />
+                    </a>
+                  )}
+                </For>
+                <span data-s-app="" class="mobile-nav-note">
+                  {"观其象 · 玩其辞 · 察其变"}
+                </span>
+              </nav>
+            </Show>
+          </header>
+        </Show>
         <main data-s-app="">
           <Show
             when={
-              !["home", "qimen", "library", "ziwei"].includes(view()) ||
-              selected()
+              !["home", "explore", "qimen", "library", "ziwei"].includes(
+                view(),
+              ) || selected()
             }
           >
             <header data-s-app="" class="topbar">
@@ -531,7 +547,13 @@ export default function App() {
               </div>
             </header>
           </Show>
-          <Show when={view() === "home" && !selected()}>
+          <Show when={view() === "home"}>
+            <Landing
+              onNavigate={go}
+              onReadExample={() => openHex(hexagrams[19])}
+            />
+          </Show>
+          <Show when={view() === "explore"}>
             <OriginJourney
               renderSlot={(slot) => (
                 <Group>
@@ -1633,60 +1655,64 @@ export default function App() {
               </div>
             </div>
           </Show>
-          <footer data-s-app="" class="site-footer">
-            <span data-s-app="" class="footer-brand">
-              {"观易 "}
-              <i data-s-app="">{"·"}</i>
-              {" 以象观物，以易观心。"}
-            </span>
-            <span data-s-app="" class="origin-footer-links">
-              <button
-                data-s-app=""
-                onClick={() => {
-                  go("notebook");
-                }}
-              >
-                {"我的研习"}
-              </button>
-              <Show when={view() !== "ziwei"}>
+          <Show when={view() !== "home"}>
+            <footer data-s-app="" class="site-footer">
+              <span data-s-app="" class="footer-brand">
+                {"观易 "}
+                <i data-s-app="">{"·"}</i>
+                {" 以象观物，以易观心。"}
+              </span>
+              <span data-s-app="" class="origin-footer-links">
                 <button
                   data-s-app=""
                   onClick={() => {
-                    go("sources");
+                    go("notebook");
                   }}
                 >
-                  {"典籍与方法"}
+                  {"我的研习"}
                 </button>
-              </Show>
-              <span data-s-app="">{"古经为本 · 学习为用"}</span>
-            </span>
-          </footer>
+                <Show when={view() !== "ziwei"}>
+                  <button
+                    data-s-app=""
+                    onClick={() => {
+                      go("sources");
+                    }}
+                  >
+                    {"典籍与方法"}
+                  </button>
+                </Show>
+                <span data-s-app="">{"古经为本 · 学习为用"}</span>
+              </span>
+            </footer>
+          </Show>
         </main>
-        <nav
-          data-s-app=""
-          style={{
-            "grid-template-columns": `repeat(${navigation.length},1fr)`,
-          }}
-          aria-label="手机快捷导航"
-          class="mobile-quick-nav"
-        >
-          <For each={navigation}>
-            {(n) => (
-              <button
-                data-s-app=""
-                class={{
-                  active: view() === n.key,
-                }}
-                onClick={() => {
-                  go(n.key);
-                }}
-              >
-                <NavSigil kind={n.key} />
-                <span data-s-app="">{n.label}</span>
-              </button>
-            )}
-          </For>
-        </nav>
+        <Show when={view() !== "home"}>
+          <nav
+            data-s-app=""
+            style={{
+              "grid-template-columns": `repeat(${navigation.length},1fr)`,
+            }}
+            aria-label="手机快捷导航"
+            class="mobile-quick-nav"
+          >
+            <For each={navigation}>
+              {(n) => (
+                <button
+                  data-s-app=""
+                  class={{
+                    active: view() === n.key,
+                  }}
+                  onClick={() => {
+                    go(n.key);
+                  }}
+                >
+                  <NavSigil kind={n.key} />
+                  <span data-s-app="">{n.label}</span>
+                </button>
+              )}
+            </For>
+          </nav>
+        </Show>
         <Group>
           <Show when={toast()}>
             <div

@@ -9,3 +9,11 @@
   background: #dfb7750d;
   font: 13px var(--serif);
 }
+
+/* The landing page owns its header and footer, including on small screens. */
+html:has(.is-landing) {
+  scroll-padding: 0;
+}
+body:has(.is-landing) {
+  padding-bottom: 0;
+}

@@ -4,7 +4,11 @@ import type { JSX } from "@solidjs/web";
 import NavSigil from "./NavSigil.tsx";
 import { openPanel, syncAccountChange, account } from "../privateAccess.js";
 import "./AccessMark.css";
-export default function AccessMark(incoming: { onHome: () => void }) {
+export default function AccessMark(incoming: {
+  onHome: () => void;
+  class?: string;
+  children?: JSX.Element;
+}) {
   const [pressed, setPressed] = createSignal(false);
   let timer: ReturnType<typeof setTimeout>,
     point: { x: number; y: number; tolerance: number; id: number } | null =
@@ -72,6 +76,7 @@ export default function AccessMark(incoming: { onHome: () => void }) {
         aria-label="观易首页，长按两秒或按空格打开私人工作台"
         class={[
           "wordmark",
+          incoming.class,
           sx.wordmark,
           {
             "access-hold": pressed(),
@@ -99,11 +104,15 @@ export default function AccessMark(incoming: { onHome: () => void }) {
           tap($event);
         }}
       >
-        <NavSigil kind="home" />
-        <strong data-s-accessmark="">{"观易"}</strong>
-        <span data-s-accessmark="" class="wordmark-en">
-          {"GUAN YI"}
-        </span>
+        {incoming.children ?? (
+          <>
+            <NavSigil kind="home" />
+            <strong data-s-accessmark="">{"观易"}</strong>
+            <span data-s-accessmark="" class="wordmark-en">
+              {"GUAN YI"}
+            </span>
+          </>
+        )}
       </a>
     </>
   );
