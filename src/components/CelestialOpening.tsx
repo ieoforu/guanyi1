@@ -1,66 +1,65 @@
 import { sx } from "./CelestialOpening.stylex";
-import { cell, onMount, onCleanup, makeEmitter, nodeRef } from "../state";
+import { onSettled } from "solid-js";
 import { createOpening } from "../three/celestialOpening.js";
 import "./CelestialOpening.css";
-export default function CelestialOpening(incoming: any = {}) {
-  const props = incoming;
-  const emit = makeEmitter(props);
-  const canvas = cell(null);
-  let scene,
-    resizeObserver,
-    visibilityObserver,
-    motion,
-    visible = false;
-  let frame = 0,
-    time = 0,
-    last = null;
-  function tick(now) {
-    if (last === null || now - last >= 32) {
-      if (last !== null) time += (now - last) / 1000;
-      last = now;
+export default function CelestialOpening(incoming: { onEnter: () => void }) {
+  let canvas!: HTMLCanvasElement;
+  onSettled(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const scene = createOpening(canvas);
+    let disposed = false,
+      visible = false;
+    let frame = 0,
+      time = 0,
+      last = null;
+    function tick(now: number) {
+      if (disposed) return;
+      if (last === null || now - last >= 32) {
+        if (last !== null) time += (now - last) / 1000;
+        last = now;
+        scene.draw(time);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      last = null;
+      if (!disposed && visible && !document.hidden && !motion.matches)
+        frame = requestAnimationFrame(tick);
+    }
+    function resize() {
+      scene.resize();
       scene.draw(time);
     }
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    last = null;
-    if (visible && !document.hidden && !motion.matches)
-      frame = requestAnimationFrame(tick);
-  }
-  function resize() {
-    scene.resize();
-    scene.draw(time);
-  }
-  onMount(() => {
-    motion = matchMedia("(prefers-reduced-motion: reduce)");
-    scene = createOpening(canvas.value);
     resize();
-    resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(canvas.value);
-    visibilityObserver = new IntersectionObserver(([entry]) => {
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(canvas);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
     });
-    visibilityObserver.observe(canvas.value);
+    visibilityObserver.observe(canvas);
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
-  });
-  onCleanup(() => {
-    cancelAnimationFrame(frame);
-    visibilityObserver?.disconnect();
-    resizeObserver?.disconnect();
-    motion?.removeEventListener("change", sync);
-    document.removeEventListener("visibilitychange", sync);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      visibilityObserver?.disconnect();
+      resizeObserver?.disconnect();
+      motion?.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
   });
 
   return (
     <>
-      <div data-s-celestialopening="" class={"sky " + sx.sky}>
+      <div data-s-celestialopening="" class={["sky", sx.sky]}>
         <div data-s-celestialopening="" aria-hidden="true" class="panorama" />
         <canvas
           data-s-celestialopening=""
-          ref={nodeRef(canvas)}
+          ref={(el) => {
+            canvas = el;
+          }}
           aria-hidden="true"
         />
         <div data-s-celestialopening="" class="word gold">
@@ -74,23 +73,23 @@ export default function CelestialOpening(incoming: any = {}) {
             {"易"}
           </i>
         </h1>
-        <div data-s-celestialopening="" class={"arts " + sx.arts}>
+        <div data-s-celestialopening="" class={["arts", sx.arts]}>
           {"紫微斗数　·　奇门　·　六爻"}
         </div>
-        <div data-s-celestialopening="" class={"motto " + sx.motto}>
+        <div data-s-celestialopening="" class={["motto", sx.motto]}>
           <span data-s-celestialopening="" class="gold">
             {"观天察地"}
           </span>
         </div>
-        <p data-s-celestialopening="" class={"line " + sx.line}>
+        <p data-s-celestialopening="" class={["line", sx.line]}>
           {"知变 · 明理 · 观己"}
         </p>
         <button
           data-s-celestialopening=""
           type="button"
-          class={"sky-enter " + sx.skyEnter}
+          class={["sky-enter", sx.skyEnter]}
           onClick={() => {
-            emit("enter");
+            incoming.onEnter();
           }}
         >
           <svg
@@ -231,9 +230,9 @@ export default function CelestialOpening(incoming: any = {}) {
         <button
           data-s-celestialopening=""
           type="button"
-          class={"down " + sx.down}
+          class={["down", sx.down]}
           onClick={() => {
-            emit("enter");
+            incoming.onEnter();
           }}
         >
           <svg

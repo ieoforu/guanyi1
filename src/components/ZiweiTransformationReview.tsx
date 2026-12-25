@@ -1,7 +1,6 @@
 import { sx } from "./ZiweiTransformationReview.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { classes } from "../state";
 
 import "./ZiweiTransformationReview.css";
 export default function ZiweiTransformationReview(incoming: any = {}) {
@@ -12,7 +11,7 @@ export default function ZiweiTransformationReview(incoming: any = {}) {
       <section
         data-s-ziweitransformationreview=""
         aria-labelledby="z-transform-title"
-        class={"z-transform-review " + sx.zTransformReview}
+        class={["z-transform-review", sx.zTransformReview]}
       >
         <h4 data-s-ziweitransformationreview="" id="z-transform-title">
           {"生年四化 · 资料对照"}
@@ -41,9 +40,9 @@ export default function ZiweiTransformationReview(incoming: any = {}) {
                       </span>
                       <small
                         data-s-ziweitransformationreview=""
-                        class={classes({
+                        class={{
                           "has-difference": !row.agrees,
-                        })}
+                        }}
                       >
                         {row.agrees ? "两表相同" : "资料有分歧"}
                       </small>
@@ -51,10 +50,10 @@ export default function ZiweiTransformationReview(incoming: any = {}) {
                     <dl data-s-ziweitransformationreview="">
                       <div
                         data-s-ziweitransformationreview=""
-                        class={classes({
+                        class={{
                           "is-current":
                             row.reproduction.branchIndex === props.branchIndex,
-                        })}
+                        }}
                       >
                         <dt data-s-ziweitransformationreview="">
                           {"所用重排本"}
@@ -74,10 +73,10 @@ export default function ZiweiTransformationReview(incoming: any = {}) {
                       </div>
                       <div
                         data-s-ziweitransformationreview=""
-                        class={classes({
+                        class={{
                           "is-current":
                             row.software.branchIndex === props.branchIndex,
-                        })}
+                        }}
                       >
                         <dt data-s-ziweitransformationreview="">
                           {"软件默认表"}

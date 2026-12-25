@@ -1,16 +1,18 @@
+import type { Timing } from "./qimenReportTypes";
 import { sx } from "./QimenRoleVoidTiming.stylex";
 import { For, Show } from "solid-js";
 
 import "./QimenRoleVoidTiming.css";
-export default function QimenRoleVoidTiming(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenRoleVoidTiming(props: {
+  roleVoid?: Timing["roleVoid"];
+}) {
   return (
     <>
       <Show when={props.roleVoid}>
         <details
           data-s-qimenrolevoidtiming=""
-          class={"qm-role-void " + sx.qmRoleVoid}
+          class={["qm-role-void", sx.qmRoleVoid]}
         >
           <summary data-s-qimenrolevoidtiming="">
             {"分别核对各对象的旬空时间线索"}

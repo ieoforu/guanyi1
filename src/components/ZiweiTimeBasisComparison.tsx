@@ -1,11 +1,4 @@
-import {
-  selectValue,
-  cell,
-  observe,
-  onCleanup,
-  markRaw,
-  makeEmitter,
-} from "../state";
+import { selectValue, cell, observe, onCleanup, markRaw } from "../state";
 import { sx } from "./ZiweiTimeBasisComparison.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
@@ -20,7 +13,6 @@ import ZiweiTimeBasisCoverage from "./ZiweiTimeBasisCoverage.tsx";
 import "./ZiweiTimeBasisComparison.css";
 export default function ZiweiTimeBasisComparison(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const result = cell(null),
     busy = cell(false),
     progress = cell(""),
@@ -69,7 +61,7 @@ export default function ZiweiTimeBasisComparison(incoming: any = {}) {
       <section
         data-s-ziweitimebasiscomparison=""
         aria-label="出生时间基准对照"
-        class={"ztb " + sx.ztb}
+        class={["ztb", sx.ztb]}
       >
         <h4 data-s-ziweitimebasiscomparison="">
           {"北京时间换成真太阳时，盘面有变化吗"}
@@ -116,7 +108,7 @@ export default function ZiweiTimeBasisComparison(incoming: any = {}) {
             />
             <div
               data-s-ziweitimebasiscomparison=""
-              class={"ztb-groups " + sx.ztbGroups}
+              class={["ztb-groups", sx.ztbGroups]}
             >
               <For each={result.value.groups}>
                 {(g) => (
@@ -298,7 +290,7 @@ export default function ZiweiTimeBasisComparison(incoming: any = {}) {
             <Show when={result.value.packet.candidates.length > 1}>
               <div
                 data-s-ziweitimebasiscomparison=""
-                class={"ztb-reading " + sx.ztbReading}
+                class={["ztb-reading", sx.ztbReading]}
               >
                 <label data-s-ziweitimebasiscomparison="">
                   {"继续比较哪一主题"}
@@ -306,7 +298,7 @@ export default function ZiweiTimeBasisComparison(incoming: any = {}) {
                     data-s-ziweitimebasiscomparison=""
                     ref={selectValue(() => props.topicId)}
                     onChange={($event) => {
-                      emit("select-topic", $event.target.value);
+                      props.onSelectTopic?.($event.target.value);
                     }}
                   >
                     <For each={PROFESSIONAL_TOPICS}>

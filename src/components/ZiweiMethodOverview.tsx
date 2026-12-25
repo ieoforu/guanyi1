@@ -1,6 +1,6 @@
 import { sx } from "./ZiweiMethodOverview.stylex";
 import { For, Show, merge } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 
 import "./ZiweiMethodOverview.css";
 export default function ZiweiMethodOverview(incoming: any = {}) {
@@ -8,7 +8,6 @@ export default function ZiweiMethodOverview(incoming: any = {}) {
     { methods: (() => [])(), reviews: (() => [])() },
     incoming,
   );
-  const emit = makeEmitter(props);
   const statusLabel = (status) =>
     ({
       "not-covered": "本题尚未接入",
@@ -62,7 +61,7 @@ export default function ZiweiMethodOverview(incoming: any = {}) {
         <nav
           data-s-ziweimethodoverview=""
           aria-label="本题资料覆盖"
-          class={"zmo " + sx.zmo}
+          class={["zmo", sx.zmo]}
         >
           <h4 data-s-ziweimethodoverview="">{"本题资料覆盖"}</h4>
           <p data-s-ziweimethodoverview="" class="zmo-note">
@@ -99,7 +98,7 @@ export default function ZiweiMethodOverview(incoming: any = {}) {
                     data-method-id={row.id}
                     aria-label={"查看" + row.title + "的阅读与限制"}
                     onClick={($event) => {
-                      emit("locate-method", {
+                      props.onLocateMethod?.({
                         id: row.id,
                         returnElement: $event.currentTarget,
                       });

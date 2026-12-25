@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiLifeOverview.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import ZiweiPatternFrame from "./ZiweiPatternFrame.tsx";
 import {
   buildZiweiLifeReading,
@@ -11,7 +11,6 @@ import { reviewReadingChart } from "../ziweiReadingLens.js";
 import "./ZiweiLifeOverview.css";
 export default function ZiweiLifeOverview(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const verified = derived(() =>
     props.candidate
       ? reviewReadingChart(props.candidate)
@@ -31,7 +30,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
       <section
         data-s-ziweilifeoverview=""
         aria-label="本命盘解读"
-        class={"zlife " + sx.zlife}
+        class={["zlife", sx.zlife]}
       >
         <Show
           when={!outline.value}
@@ -40,7 +39,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
               <header data-s-ziweilifeoverview="">
                 <p
                   data-s-ziweilifeoverview=""
-                  class={"zlife-kicker " + sx.zlifeKicker}
+                  class={["zlife-kicker", sx.zlifeKicker]}
                 >
                   {"本命盘解读 · 命身与三方四正"}
                 </p>
@@ -68,7 +67,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
                       data-s-ziweilifeoverview=""
                       type="button"
                       onClick={() => {
-                        emit("read-palace", p.branchIndex);
+                        props.onReadPalace?.(p.branchIndex);
                       }}
                     >
                       <small data-s-ziweilifeoverview="">
@@ -99,7 +98,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
               </p>
               <div
                 data-s-ziweilifeoverview=""
-                class={"zlife-line " + sx.zlifeLine}
+                class={["zlife-line", sx.zlifeLine]}
               >
                 <For each={outline.value.changes}>
                   {(c) => (
@@ -107,7 +106,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
                       data-s-ziweilifeoverview=""
                       type="button"
                       onClick={() => {
-                        emit("read-palace", c.branchIndex);
+                        props.onReadPalace?.(c.branchIndex);
                       }}
                     >
                       <b data-s-ziweilifeoverview="">
@@ -144,7 +143,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
               </p>
               <div
                 data-s-ziweilifeoverview=""
-                class={"zlife-grid " + sx.zlifeGrid}
+                class={["zlife-grid", sx.zlifeGrid]}
               >
                 <For each={areas.value}>
                   {(area) => (
@@ -195,7 +194,7 @@ export default function ZiweiLifeOverview(incoming: any = {}) {
                         data-s-ziweilifeoverview=""
                         type="button"
                         onClick={() => {
-                          emit("read-palace", area.branchIndex);
+                          props.onReadPalace?.(area.branchIndex);
                         }}
                       >
                         {"细读"}

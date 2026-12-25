@@ -18,7 +18,7 @@ export default function ZiweiPatternFrame(incoming: any = {}) {
       <section
         data-s-ziweipatternframe=""
         aria-label="组合与制约"
-        class={"pattern " + sx.pattern}
+        class={["pattern", sx.pattern]}
       >
         <header data-s-ziweipatternframe="">
           <h4 data-s-ziweipatternframe="">{"组合与制约"}</h4>

@@ -1,42 +1,43 @@
 import { sx } from "./ZiweiTrineLines.stylex";
-import { For } from "solid-js";
-import { cell, derived, onMount, onCleanup, classes, nodeRef } from "../state";
+import { For, createSignal, createMemo, onSettled } from "solid-js";
 
 import "./ZiweiTrineLines.css";
-export default function ZiweiTrineLines(incoming: any = {}) {
-  const props = incoming;
-  const overlay = cell(null);
-  const points = cell({});
-  let observer;
-  function measure() {
-    const board = overlay.value?.parentElement;
+type PalaceBounds = { x: number; y: number; width: number; height: number };
+type TrineProps = {
+  branchIndex: number;
+  related: readonly number[];
+  label: string;
+};
+export default function ZiweiTrineLines(props: TrineProps) {
+  let overlay!: SVGSVGElement;
+  const [points, setPoints] = createSignal<Record<number, PalaceBounds>>({});
+  onSettled(() => {
+    const board = overlay.parentElement;
     if (!board) return;
-    const bounds = overlay.value.getBoundingClientRect();
-    points.value = Object.fromEntries(
-      [...board.querySelectorAll("[data-branch-index]")].map((palace) => {
+    const palaces = () =>
+      board.querySelectorAll<HTMLElement>("[data-branch-index]");
+    function measure() {
+      const bounds = overlay.getBoundingClientRect();
+      const next: Record<number, PalaceBounds> = {};
+      for (const palace of palaces()) {
         const rect = palace.getBoundingClientRect();
-        return [
-          Number(palace.dataset.branchIndex),
-          {
-            x: rect.left - bounds.left + rect.width / 2,
-            y: rect.top - bounds.top + rect.height / 2,
-            width: rect.width,
-            height: rect.height,
-          },
-        ];
-      }),
-    );
-  }
-  onMount(() => {
+        if (!rect.width || !rect.height) continue;
+        next[Number(palace.dataset.branchIndex)] = {
+          x: rect.left - bounds.left + rect.width / 2,
+          y: rect.top - bounds.top + rect.height / 2,
+          width: rect.width,
+          height: rect.height,
+        };
+      }
+      setPoints(next);
+    }
     measure();
-    observer = new ResizeObserver(measure);
-    const board = overlay.value.parentElement;
+    const observer = new ResizeObserver(measure);
     observer.observe(board);
-    for (const palace of board.querySelectorAll("[data-branch-index]"))
-      observer.observe(palace);
+    for (const palace of palaces()) observer.observe(palace);
+    return () => observer.disconnect();
   });
-  onCleanup(() => observer?.disconnect());
-  function innerEdge(from, to) {
+  function innerEdge(from: PalaceBounds, to: PalaceBounds) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const scale = Math.min(
@@ -48,12 +49,13 @@ export default function ZiweiTrineLines(incoming: any = {}) {
       y: from.y + dy * scale,
     };
   }
-  const lines = derived(() => {
-    const start = points.value[props.branchIndex];
+  const lines = createMemo(() => {
+    const measured = points();
+    const start = measured[props.branchIndex];
     if (!start) return [];
     return (props.related || []).flatMap((branch, index) => {
-      const end = points.value[branch];
-      if (!end || branch === props.branchIndex) return [];
+      const end = measured[branch];
+      if (!end || (end.x === start.x && end.y === start.y)) return [];
       return [
         {
           branch,
@@ -69,20 +71,22 @@ export default function ZiweiTrineLines(incoming: any = {}) {
     <>
       <svg
         data-s-ziweitrinelines=""
-        ref={nodeRef(overlay)}
+        ref={(el) => {
+          overlay = el;
+        }}
         role="img"
         aria-label={props.label}
         data-trine-anchor={props.branchIndex}
-        class={"zt-lines " + sx.ztLines}
+        class={["zt-lines", sx.ztLines]}
       >
-        <For each={lines.value}>
+        <For each={lines()}>
           {(line) => (
             <g
               data-s-ziweitrinelines=""
               data-trine-branch={line.branch}
-              class={classes({
+              class={{
                 opposite: line.opposite,
-              })}
+              }}
             >
               <line
                 data-s-ziweitrinelines=""

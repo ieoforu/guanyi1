@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiTopicSynthesis.stylex";
 import { Group } from "../ui";
 import { For, Show, merge } from "solid-js";
-import { cell, derived, observe, onCleanup, makeEmitter } from "../state";
+import { cell, derived, observe, onCleanup } from "../state";
 import ZiweiSynthesisSensitivity from "./ZiweiSynthesisSensitivity.tsx";
 import ZiweiMethodSources from "./ZiweiMethodSources.tsx";
 import ZiweiMethodOverview from "./ZiweiMethodOverview.tsx";
@@ -22,7 +22,6 @@ import { revealZiweiReading } from "../ziweiReadingNavigation.js";
 import "./ZiweiTopicSynthesis.css";
 export default function ZiweiTopicSynthesis(incoming: any = {}) {
   const props = merge({ candidateCount: 1 }, incoming);
-  const emit = makeEmitter(props);
   const result = derived(() =>
     synthesizeZiweiTopic(
       props.report,
@@ -221,7 +220,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
         date={props.date}
         candidateCount={props.candidateCount}
         onSelectTopic={($event) => {
-          emit("select-topic", $event);
+          props.onSelectTopic?.($event);
         }}
       />
       <ZiweiFlowMethodReview review={result.value.flowMethodReview} />
@@ -233,7 +232,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
         date={props.date}
         timeIndex={props.timeIndex}
         onSelectDate={($event) => {
-          emit("select-date", $event);
+          props.onSelectDate?.($event);
         }}
       />
       <ZiweiTransformationScopes
@@ -281,7 +280,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
               ref={(node) => setMethodNode(s.id, node)}
               tabindex="-1"
               aria-label={s.title}
-              class={"zsy-method " + sx.zsyMethod}
+              class={["zsy-method", sx.zsyMethod]}
             >
               <h3 data-s-ziweitopicsynthesis="">{s.title}</h3>
               <Show when={methodReturn.value?.id === s.id}>
@@ -331,7 +330,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
                       <h4 data-s-ziweitopicsynthesis="">{f.title}</h4>
                       <span
                         data-s-ziweitopicsynthesis=""
-                        class={"zsy-statuses " + sx.zsyStatuses}
+                        class={["zsy-statuses", sx.zsyStatuses]}
                       >
                         <For each={findingReview(f).badges}>
                           {(badge) => (
@@ -345,7 +344,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
                     <Show when={findingReturn.value?.id === f.id}>
                       <div
                         data-s-ziweitopicsynthesis=""
-                        class={"zsy-return-actions " + sx.zsyReturnActions}
+                        class={["zsy-return-actions", sx.zsyReturnActions]}
                       >
                         <button
                           data-s-ziweitopicsynthesis=""
@@ -417,7 +416,7 @@ export default function ZiweiTopicSynthesis(incoming: any = {}) {
                             review={findingReview(f)}
                             candidate={props.candidate}
                             onOpenOrigin={($event) => {
-                              emit("open-migration-palace", $event);
+                              props.onOpenMigrationPalace?.($event);
                             }}
                           />
                           <details

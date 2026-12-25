@@ -6,6 +6,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 let lenis;
+let refreshFrame;
+function scheduleRefresh() {
+  cancelAnimationFrame(refreshFrame);
+  refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+}
+
 export const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function scrollTo(target, options = {}) {
@@ -56,7 +62,7 @@ export function animatePage(container = document.querySelector("main")) {
       clearProps: "filter,transform,opacity,visibility",
     },
   );
-  requestAnimationFrame(() => ScrollTrigger.refresh());
+  scheduleRefresh();
 }
 
 export function refreshMotion() {
@@ -83,7 +89,7 @@ export function startMotion() {
       lenis.on("scroll", ScrollTrigger.update);
     }
     ScrollTrigger.config({ ignoreMobileResize: true });
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    scheduleRefresh();
   };
   init();
   media.addEventListener("change", init);
@@ -91,7 +97,9 @@ export function startMotion() {
     media.removeEventListener("change", init);
     lenis?.destroy();
     lenis = null;
-    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    cancelAnimationFrame(refreshFrame);
+    observer?.disconnect();
+    observer = undefined;
   };
 }
 
@@ -104,7 +112,7 @@ export const reveal = {
         for (const entry of entries)
           if (entry.isIntersecting) {
             entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+            observer?.unobserve(entry.target);
           }
       },
       { rootMargin: "0px 0px -32px 0px", threshold: 0.05 },
@@ -113,6 +121,6 @@ export const reveal = {
     observer.observe(el);
   },
   unmounted(el) {
-    observer?.unobserve(el);
+    if (el) observer?.unobserve(el);
   },
 };

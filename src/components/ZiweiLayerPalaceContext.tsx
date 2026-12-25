@@ -11,7 +11,7 @@ export default function ZiweiLayerPalaceContext(incoming: any = {}) {
         <section
           data-s-ziweilayerpalacecontext=""
           aria-label="本次运限宫位原位核对"
-          class={"zlpc " + sx.zlpc}
+          class={["zlpc", sx.zlpc]}
         >
           <h4 data-s-ziweilayerpalacecontext="">
             {props.context.layerName}

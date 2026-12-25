@@ -1,19 +1,11 @@
 import { sx } from "./GenesisJourney.stylex";
 import { For } from "solid-js";
-import {
-  cell,
-  onMount,
-  onCleanup,
-  classes,
-  makeEmitter,
-  nodeRef,
-} from "../state";
+import { cell, onMount, onCleanup, nodeRef } from "../state";
 import { ArrowDown, ArrowUpRight, ChevronRight } from "../icons";
 import { scrollTo } from "../motion";
 import "./GenesisJourney.css";
 export default function GenesisJourney(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const root = cell(null);
   const canvas = cell(null);
   const phase = cell(0);
@@ -622,22 +614,22 @@ export default function GenesisJourney(incoming: any = {}) {
         data-s-genesisjourney=""
         ref={nodeRef(root)}
         aria-label="太极生万物的滚动动画"
-        class={"genesis-journey " + sx.genesisJourney}
+        class={["genesis-journey", sx.genesisJourney]}
       >
         <div
           data-s-genesisjourney=""
-          class={"genesis-stage " + sx.genesisStage}
+          class={["genesis-stage", sx.genesisStage]}
         >
           <canvas
             data-s-genesisjourney=""
             ref={nodeRef(canvas)}
             aria-hidden="true"
-            class={"genesis-canvas " + sx.genesisCanvas}
+            class={["genesis-canvas", sx.genesisCanvas]}
           />
           <div
             data-s-genesisjourney=""
             aria-hidden="true"
-            class={"genesis-grain " + sx.genesisGrain}
+            class={["genesis-grain", sx.genesisGrain]}
           />
           <article
             data-s-genesisjourney=""
@@ -656,12 +648,12 @@ export default function GenesisJourney(incoming: any = {}) {
             </p>
             <div
               data-s-genesisjourney=""
-              class={"genesis-actions " + sx.genesisActions}
+              class={["genesis-actions", sx.genesisActions]}
             >
               <button
                 data-s-genesisjourney=""
                 onClick={() => {
-                  emit("explore");
+                  props.onExplore?.();
                 }}
               >
                 {" 进入六十四卦 "}
@@ -673,7 +665,7 @@ export default function GenesisJourney(incoming: any = {}) {
               <button
                 data-s-genesisjourney=""
                 onClick={() => {
-                  emit("cast");
+                  props.onCast?.();
                 }}
               >
                 {" 起一卦 "}
@@ -753,9 +745,9 @@ export default function GenesisJourney(incoming: any = {}) {
             </p>
             <button
               data-s-genesisjourney=""
-              class={"genesis-down " + sx.genesisDown}
+              class={["genesis-down", sx.genesisDown]}
               onClick={() => {
-                emit("explore");
+                props.onExplore?.();
               }}
             >
               {" 从乾卦开始观变 "}
@@ -765,16 +757,16 @@ export default function GenesisJourney(incoming: any = {}) {
           <nav
             data-s-genesisjourney=""
             aria-label="动画章节"
-            class={"genesis-nav " + sx.genesisNav}
+            class={["genesis-nav", sx.genesisNav]}
           >
             <For each={chapters}>
               {(item, index) => (
                 <button
                   data-s-genesisjourney=""
                   aria-label={`滚动至${item.label}`}
-                  class={classes({
+                  class={{
                     active: phase.value === index(),
-                  })}
+                  }}
                   onClick={() => {
                     jumpTo(index());
                   }}
@@ -790,7 +782,7 @@ export default function GenesisJourney(incoming: any = {}) {
           <div
             data-s-genesisjourney=""
             aria-hidden="true"
-            class={"genesis-footer " + sx.genesisFooter}
+            class={["genesis-footer", sx.genesisFooter]}
           >
             <span data-s-genesisjourney="">
               <i data-s-genesisjourney="" />

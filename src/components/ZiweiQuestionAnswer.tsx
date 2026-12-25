@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiQuestionAnswer.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import ZiweiCriterionScope from "./ZiweiCriterionScope.tsx";
 import ZiweiQuestionParts from "./ZiweiQuestionParts.tsx";
 import ZiweiQuestionEventTimes from "./ZiweiQuestionEventTimes.tsx";
@@ -11,7 +11,6 @@ import { reviewZiweiQuestionContext } from "../ziweiQuestionContext.js";
 import "./ZiweiQuestionAnswer.css";
 export default function ZiweiQuestionAnswer(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const result = derived(
     () => props.interpretation || interpretZiweiQuestion(props),
   );
@@ -52,7 +51,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
           aria-label="本次问题解析"
           class="zq-answer"
         >
-          <div data-s-ziweiquestionanswer="" class={"zq-head " + sx.zqHead}>
+          <div data-s-ziweiquestionanswer="" class={["zq-head", sx.zqHead]}>
             <h4 data-s-ziweiquestionanswer="">{"先回答你问的这一件事"}</h4>
             <span data-s-ziweiquestionanswer="">{result.value.taskLabel}</span>
           </div>
@@ -134,7 +133,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
               parts={result.value.backgroundParts}
               question={result.value.text}
               onSetRole={($event) => {
-                emit("set-background-role", $event);
+                props.onSetBackgroundRole?.($event);
               }}
             />
           </Show>
@@ -226,7 +225,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
             rows={context.value.eventContexts}
             date={props.date}
             onSelectDate={($event) => {
-              emit("select-date", $event);
+              props.onSelectDate?.($event);
             }}
           />
           <ZiweiQuestionEventTimes
@@ -234,7 +233,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
             date={props.date}
             stageMode={true}
             onSelectDate={($event) => {
-              emit("select-date", $event);
+              props.onSelectDate?.($event);
             }}
           />
           <ZiweiQuestionEventTimes
@@ -243,7 +242,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
             stageMode={true}
             stageSubject="迁移"
             onSelectDate={($event) => {
-              emit("select-date", $event);
+              props.onSelectDate?.($event);
             }}
           />
           <ZiweiQuestionEventTimes
@@ -252,7 +251,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
             stageMode={true}
             stageSubject="房产"
             onSelectDate={($event) => {
-              emit("select-date", $event);
+              props.onSelectDate?.($event);
             }}
           />
           <For each={context.value.productStageGroups}>
@@ -263,7 +262,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
                 stageMode={true}
                 stageSubject={group.subject}
                 onSelectDate={($event) => {
-                  emit("select-date", $event);
+                  props.onSelectDate?.($event);
                 }}
               />
             )}
@@ -280,7 +279,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
               navigation={context.value.navigation}
               label={result.value.requestedEvents[0].label}
               onSelectDate={($event) => {
-                emit("select-date", $event);
+                props.onSelectDate?.($event);
               }}
             />
           </Show>
@@ -325,9 +324,10 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
                               <Show when={w.dateWordingNote}>
                                 <small
                                   data-s-ziweiquestionanswer=""
-                                  class={
-                                    "zq-window-wording " + sx.zqWindowWording
-                                  }
+                                  class={[
+                                    "zq-window-wording",
+                                    sx.zqWindowWording,
+                                  ]}
                                 >
                                   {w.dateWordingNote}
                                 </small>
@@ -353,7 +353,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
                 </p>
                 <div
                   data-s-ziweiquestionanswer=""
-                  class={"zq-navigation " + sx.zqNavigation}
+                  class={["zq-navigation", sx.zqNavigation]}
                 >
                   <For each={context.value.suggestedTopics}>
                     {(t) => (
@@ -361,7 +361,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
                         data-s-ziweiquestionanswer=""
                         type="button"
                         onClick={() => {
-                          emit("select-topic", t.id);
+                          props.onSelectTopic?.(t.id);
                         }}
                       >
                         {"查看"}
@@ -380,7 +380,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
             >
               <div
                 data-s-ziweiquestionanswer=""
-                class={"zq-navigation " + sx.zqNavigation}
+                class={["zq-navigation", sx.zqNavigation]}
               >
                 <For each={context.value.targets}>
                   {(t) => (
@@ -390,7 +390,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
                         type="button"
                         disabled={t.disabled || t.date === props.date}
                         onClick={() => {
-                          emit("select-date", {
+                          props.onSelectDate?.({
                             date: t.date,
                             scope:
                               t.kind === "date"
@@ -500,7 +500,7 @@ export default function ZiweiQuestionAnswer(incoming: any = {}) {
           >
             <div
               data-s-ziweiquestionanswer=""
-              class={"zq-events " + sx.zqEvents}
+              class={["zq-events", sx.zqEvents]}
             >
               <For each={result.value.requestedEvents}>
                 {(e) => (

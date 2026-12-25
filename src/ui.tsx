@@ -1,71 +1,81 @@
-import { createEffect, createSignal, onCleanup, Show } from "solid-js";
-import { Dynamic } from "@solidjs/web";
-import { classes } from "./state";
-export function asyncPage(options: any) {
-  const load = options.loader || options;
-  let pending;
-  return (props: any) => {
-    const [page, setPage] = createSignal<any>(null),
-      [error, setError] = createSignal<any>(null);
-    let alive = true;
-    const [waiting, showWaiting] = createSignal(!options.delay);
-    const delay =
-      options.delay && setTimeout(() => showWaiting(true), options.delay);
-    const timer =
-      options.timeout &&
-      setTimeout(() => setError(new Error("加载超时")), options.timeout);
-    function stopTimers() {
-      clearTimeout(timer);
-      clearTimeout(delay);
-    }
-    (pending ||= load()).then(
-      (m) => {
-        if (alive) {
-          stopTimers();
-          setPage(() => m.default);
-        }
-      },
-      (e) => {
-        pending = null;
-        if (alive) {
-          stopTimers();
-          setError(e);
-        }
-      },
-    );
-    onCleanup(() => {
-      alive = false;
-      stopTimers();
-    });
-    return (
-      <Show
-        when={page()}
-        fallback={
-          <Show when={error() || waiting()}>
-            <Dynamic
-              component={
-                error() ? options.errorComponent : options.loadingComponent
-              }
-              name={props.name}
-              error={error()}
-            />
-          </Show>
-        }
-      >
-        {(C) => <Dynamic component={C()} {...props} />}
-      </Show>
-    );
-  };
+import {
+  createEffect,
+  createSignal,
+  onCleanup,
+  lazy,
+  Loading,
+  Errored,
+  Show,
+  type Component,
+  type ParentComponent,
+} from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
+import type { IconNode } from "lucide";
+
+type Status = Component<{ error?: unknown }>;
+
+function Pending(props: { status: Status }) {
+  const [waiting, setWaiting] = createSignal(false);
+  const [error, setError] = createSignal<Error>();
+  const delay = setTimeout(() => setWaiting(true), 200);
+  const timeout = setTimeout(() => setError(new Error("加载超时")), 30000);
+  onCleanup(() => {
+    clearTimeout(delay);
+    clearTimeout(timeout);
+  });
+  return (
+    <Show when={waiting()}>
+      <props.status error={error()} />
+    </Show>
+  );
 }
-export function icon([, attrs, paths]: any) {
-  return (props: any) => (
+
+// Solid owns loading, cancellation on disposal and rejected import retries.
+// The two workbenches additionally show their existing delayed loading page.
+export function asyncPage<P extends object>(
+  load: () => Promise<{ default: Component<P> }>,
+  status?: Status,
+): Component<P> {
+  const Page = lazy(load);
+  return (props) => (
+    <Errored
+      fallback={(error, reset) =>
+        status ? (
+          <Dynamic component={status} error={error()} />
+        ) : (
+          <div role="alert">
+            内容载入失败。
+            <button type="button" onClick={reset}>
+              重新加载
+            </button>
+          </div>
+        )
+      }
+    >
+      <Loading fallback={status && <Pending status={status} />}>
+        <Page {...props} />
+      </Loading>
+    </Errored>
+  );
+}
+
+interface IconProps {
+  scope?: Record<string, string>;
+  size?: string | number;
+  strokeWidth?: string | number;
+  fill?: string;
+  class?: JSX.ClassValue;
+}
+export function icon([, attrs, paths = []]: IconNode) {
+  return (props: IconProps) => (
     <svg
       {...attrs}
       {...props.scope}
       width={props.size || 24}
       height={props.size || 24}
+      fill={props.fill ?? String(attrs.fill ?? "none")}
       stroke-width={props.strokeWidth ?? 2}
-      class={classes("lucide", props.class)}
+      class={["lucide", props.class]}
       aria-hidden="true"
     >
       {paths.map(([tag, attr]) => (
@@ -74,7 +84,7 @@ export function icon([, attrs, paths]: any) {
     </svg>
   );
 }
-export const Group = (props: any) => props.children;
+export const Group: ParentComponent = (props) => props.children;
 
 // Keep the outgoing text visually present for the CSS transition without
 // retaining its reactive subtree or announcing it twice to screen readers.

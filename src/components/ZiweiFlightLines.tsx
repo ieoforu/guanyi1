@@ -104,7 +104,7 @@ export default function ZiweiFlightLines(incoming: any = {}) {
             ? props.periodModel.label + "四化连线"
             : "所选本命宫干四化连线"
         }
-        class={"zp-flight-svg " + sx.zpFlightSvg}
+        class={["zp-flight-svg", sx.zpFlightSvg]}
       >
         <title data-s-ziweiflightlines="">
           {props.periodModel

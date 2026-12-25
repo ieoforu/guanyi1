@@ -1,14 +1,13 @@
 import { sx } from "./ZiweiMigrationMatrix.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import { buildZiweiMigrationMatrixView } from "../ziweiMigrationMatrixView.js";
 import ZiweiCitationLink from "./ZiweiCitationLink.tsx";
 import { ziweiMigrationOriginKey } from "../ziweiTopicPalaceNavigation.js";
 import "./ZiweiMigrationMatrix.css";
 export default function ZiweiMigrationMatrix(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const model = derived(() =>
     buildZiweiMigrationMatrixView(props.finding, props.review),
   );
@@ -45,7 +44,7 @@ export default function ZiweiMigrationMatrix(incoming: any = {}) {
         <section
           data-s-ziweimigrationmatrix=""
           aria-label="分层四化与参照路径对照"
-          class={"zmm " + sx.zmm}
+          class={["zmm", sx.zmm]}
         >
           <p data-s-ziweimigrationmatrix="" class="zmm-note">
             {
@@ -93,13 +92,13 @@ export default function ZiweiMigrationMatrix(incoming: any = {}) {
                       </h5>
                       <div
                         data-s-ziweimigrationmatrix=""
-                        class={"zmm-values " + sx.zmmValues}
+                        class={["zmm-values", sx.zmmValues]}
                       >
                         <For each={row.values}>
                           {(value) => (
                             <div
                               data-s-ziweimigrationmatrix=""
-                              class={"zmm-value " + sx.zmmValue}
+                              class={["zmm-value", sx.zmmValue]}
                             >
                               <h6 data-s-ziweimigrationmatrix="">
                                 {value.label}
@@ -149,8 +148,7 @@ export default function ZiweiMigrationMatrix(incoming: any = {}) {
                                     "）"
                                   }
                                   onClick={() => {
-                                    emit(
-                                      "open-origin",
+                                    props.onOpenOrigin?.(
                                       originRequest(scope, row.kind, value),
                                     );
                                   }}

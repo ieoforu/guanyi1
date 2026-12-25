@@ -16,7 +16,7 @@ export default function ZiweiDocumentIdentityReview(incoming: any = {}) {
         <details
           data-s-ziweidocumentidentityreview=""
           aria-label="文件内标注与印本身份"
-          class={"zdir " + sx.zdir}
+          class={["zdir", sx.zdir]}
         >
           <summary data-s-ziweidocumentidentityreview="">
             {"文件内标注与印本身份"}

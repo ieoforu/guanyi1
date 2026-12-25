@@ -1,7 +1,8 @@
+import type { Study } from "./qimenReportTypes";
 import { sx } from "./QimenModernStudy.stylex";
 import { Group } from "../ui";
-import { For, Show, merge } from "solid-js";
-import { derived } from "../state";
+import { For, Show, createMemo } from "solid-js";
+
 import {
   MODERN_STUDY,
   MODERN_BOOK_EXAMPLE_AUDIT,
@@ -16,12 +17,14 @@ import QimenDebtIntegration from "./QimenDebtIntegration.tsx";
 import QimenPartnerSynthesis from "./QimenPartnerSynthesis.tsx";
 import { roleContextLines } from "../qimenRoleContext.js";
 import "./QimenModernStudy.css";
-export default function QimenModernStudy(incoming: any = {}) {
-  const props = merge({ overview: false }, incoming);
-  const reference = derived(() =>
+
+export default function QimenModernStudy(
+  props: { overview: true; study?: never } | { overview?: false; study: Study },
+) {
+  const reference = createMemo(() =>
     props.overview ? MODERN_STUDY : props.study?.reference,
   );
-  function sourceLink(source) {
+  function sourceLink(source: (typeof MODERN_STUDY)["sources"][number]) {
     try {
       const u = new URL(source.catalog || source.copyUrl);
       return u.protocol === "https:" &&
@@ -35,11 +38,11 @@ export default function QimenModernStudy(incoming: any = {}) {
 
   return (
     <>
-      <Show when={reference.value}>
+      <Show when={reference()}>
         <section
           data-s-qimenmodernstudy=""
           aria-label="分类取用研读"
-          class={"qm-modern " + sx.qmModern}
+          class={["qm-modern", sx.qmModern]}
         >
           <span data-s-qimenmodernstudy="" class="origin-eyebrow">
             {"分类取用 / 同版选页"}
@@ -60,7 +63,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                   </p>
                   <div
                     data-s-qimenmodernstudy=""
-                    class={"qm-modern-roles " + sx.qmModernRoles}
+                    class={["qm-modern-roles", sx.qmModernRoles]}
                   >
                     <For each={props.study.roles}>
                       {(r) => (
@@ -83,7 +86,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                   <Show when={props.study.roleContext}>
                     <details
                       data-s-qimenmodernstudy=""
-                      class={"qm-modern-details " + sx.qmModernDetails}
+                      class={["qm-modern-details", sx.qmModernDetails]}
                     >
                       <summary data-s-qimenmodernstudy="">
                         {"按角色查看星门与天干环境"}
@@ -106,7 +109,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                   <Show when={props.study.conditions.length}>
                     <details
                       data-s-qimenmodernstudy=""
-                      class={"qm-modern-details " + sx.qmModernDetails}
+                      class={["qm-modern-details", sx.qmModernDetails]}
                     >
                       <summary data-s-qimenmodernstudy="">
                         {"教材组合条件 · "}
@@ -153,7 +156,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                   </p>
                   <div
                     data-s-qimenmodernstudy=""
-                    class={"qm-modern-tags " + sx.qmModernTags}
+                    class={["qm-modern-tags", sx.qmModernTags]}
                   >
                     <For each={props.study.timing.positions}>
                       {(p) => (
@@ -215,7 +218,7 @@ export default function QimenModernStudy(incoming: any = {}) {
           <Show when={props.overview}>
             <details
               data-s-qimenmodernstudy=""
-              class={"qm-modern-details " + sx.qmModernDetails}
+              class={["qm-modern-details", sx.qmModernDetails]}
             >
               <summary data-s-qimenmodernstudy="">
                 {"原例复核 · 盘面与应期分别检查"}
@@ -244,12 +247,12 @@ export default function QimenModernStudy(incoming: any = {}) {
           <details
             data-s-qimenmodernstudy=""
             open={props.overview}
-            class={"qm-modern-details " + sx.qmModernDetails}
+            class={["qm-modern-details", sx.qmModernDetails]}
           >
             <summary data-s-qimenmodernstudy="">
               {"版本、页码与未解决的分歧"}
             </summary>
-            <For each={reference.value.sources}>
+            <For each={reference().sources}>
               {(s) => (
                 <article data-s-qimenmodernstudy="">
                   <h4 data-s-qimenmodernstudy="">
@@ -284,7 +287,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                   </Show>
                   <details
                     data-s-qimenmodernstudy=""
-                    class={"qm-modern-digest " + sx.qmModernDigest}
+                    class={["qm-modern-digest", sx.qmModernDigest]}
                   >
                     <summary data-s-qimenmodernstudy="">
                       {"核对原文件摘要"}
@@ -300,7 +303,7 @@ export default function QimenModernStudy(incoming: any = {}) {
                 </article>
               )}
             </For>
-            <For each={reference.value.sections}>
+            <For each={reference().sections}>
               {(s) => (
                 <article data-s-qimenmodernstudy="">
                   <h4 data-s-qimenmodernstudy="">{s.title}</h4>
@@ -316,11 +319,11 @@ export default function QimenModernStudy(incoming: any = {}) {
                 </article>
               )}
             </For>
-            <For each={reference.value.compatibility}>
+            <For each={reference().compatibility}>
               {(c) => (
                 <article
                   data-s-qimenmodernstudy=""
-                  class={"qm-modern-conflict " + sx.qmModernConflict}
+                  class={["qm-modern-conflict", sx.qmModernConflict]}
                 >
                   <h4 data-s-qimenmodernstudy="">{c.title}</h4>
                   <p data-s-qimenmodernstudy="">{c.finding}</p>
@@ -337,11 +340,11 @@ export default function QimenModernStudy(incoming: any = {}) {
               )}
             </For>
             <p data-s-qimenmodernstudy="" class="qm-modern-status">
-              {reference.value.version}
+              {reference().version}
               {" · 核对"}
-              {reference.value.checkedAt}
+              {reference().checkedAt}
               <br data-s-qimenmodernstudy="" />
-              {reference.value.boundary}
+              {reference().boundary}
             </p>
           </details>
         </section>

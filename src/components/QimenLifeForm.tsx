@@ -1,96 +1,98 @@
-import {
-  selectValue,
-  cell,
-  draft as mutableCell,
-  derived,
-  observe,
-  makeEmitter,
-} from "../state";
+import { selectValue } from "../dom";
 import { sx } from "./QimenLifeForm.stylex";
-import { For, Show, merge } from "solid-js";
+import { For, Show, createSignal, createEffect } from "solid-js";
 
 import { lifeTopics } from "../data/qimenLife.js";
 import { lifeCase, evidenceOptions } from "../qimenLife.js";
 import "./QimenLifeForm.css";
-export default function QimenLifeForm(incoming: any = {}) {
-  const props = merge({ busy: false }, incoming);
-  const emit = makeEmitter(props);
-  const topic = cell(lifeTopics[0]),
-    step = cell(topic.value.steps[0]);
-  const evidence = cell("unknown");
-  const subject = cell(""),
-    notes = mutableCell(""),
-    deadline = cell(""),
-    correction = cell("");
-  const seconds = cell(false);
-  const date = cell(props.now()),
-    manual = cell(false),
-    changed = cell(false);
-  const day = derived(() => date.value.slice(0, 10));
-  function pick(next) {
-    if (topic.value.id === next.id) return;
-    topic.value = next;
-    step.value = next.steps[0];
-    subject.value = notes.value = deadline.value = correction.value = "";
-    changed.value = false;
+type Topic = (typeof lifeTopics)[number];
+type Step = Topic["steps"][number];
+export interface LifeInput extends ReturnType<typeof lifeCase> {
+  date: string;
+  deadline: string;
+  timePrecision: "minute" | "second";
+  progressChanged: boolean;
+  progressNote: string;
+}
+interface LifeFormProps {
+  busy?: boolean;
+  error?: string;
+  now: () => string;
+  onEdit?: () => void;
+  onError?: (message: string) => void;
+  onSubmit: (input: LifeInput) => void;
+  resetVersion?: number;
+}
+export default function QimenLifeForm(props: LifeFormProps) {
+  const [topic, setTopic] = createSignal(lifeTopics[0]),
+    [step, setStep] = createSignal(lifeTopics[0].steps[0]);
+  const [evidence, setEvidence] = createSignal("unknown");
+  const [subject, setSubject] = createSignal(""),
+    [notes, setNotes] = createSignal(""),
+    [deadline, setDeadline] = createSignal(""),
+    [correction, setCorrection] = createSignal("");
+  const [seconds, setSeconds] = createSignal(false);
+  const [date, setDate] = createSignal(props.now()),
+    [manual, setManual] = createSignal(false),
+    [changed, setChanged] = createSignal(false);
+  const day = () => date().slice(0, 10);
+  function pick(next: Topic) {
+    if (topic().id === next.id) return;
+    setTopic(next);
+    chooseStep(next.steps[0]);
+    setSubject("");
+    setNotes("");
+    setDeadline("");
   }
-  observe(seconds, (value) => {
-    if (!value) date.value = date.value.slice(0, 16);
-  });
-  observe(manual, () => {
-    date.value = props.now();
-    seconds.value = false;
-  });
-  observe(step, () => {
-    evidence.value = "unknown";
-    changed.value = false;
-    correction.value = "";
-  });
-  observe(
-    [
-      topic,
-      step,
-      evidence,
-      subject,
-      notes,
-      deadline,
-      date,
-      manual,
-      changed,
-      correction,
+  function chooseStep(next: Step) {
+    setStep(next);
+    setEvidence("unknown");
+    resetProgress();
+  }
+  createEffect(() => props.resetVersion, resetProgress, { defer: true });
+  createEffect(
+    () => [
+      topic(),
+      step(),
+      evidence(),
+      subject(),
+      notes(),
+      deadline(),
+      date(),
+      manual(),
+      seconds(),
+      changed(),
+      correction(),
     ],
-    () => emit("edit"),
+    () => props.onEdit?.(),
+    { defer: true },
   );
-  function setDays(days) {
-    if (!manual.value) date.value = props.now();
-    const target = new Date(day.value + "T00:00:00Z");
+  function setDays(days: number) {
+    const base = manual() ? date() : props.now();
+    if (!manual()) setDate(base);
+    const target = new Date(base.slice(0, 10) + "T00:00:00Z");
     target.setUTCDate(target.getUTCDate() + days);
-    deadline.value = target.toISOString().slice(0, 10);
+    setDeadline(target.toISOString().slice(0, 10));
   }
   function submit() {
-    const input = manual.value ? date.value : props.now();
-    emit("submit", {
-      ...lifeCase(
-        topic.value.id,
-        step.value.id,
-        subject.value,
-        notes.value,
-        evidence.value,
-      ),
-      deadline: deadline.value,
+    if (!subject().trim()) {
+      props.onError?.("请用简短的代称区分这件事。");
+      return;
+    }
+    const input = manual() ? date() : props.now();
+    props.onSubmit({
+      ...lifeCase(topic().id, step().id, subject(), notes(), evidence()),
+      deadline: deadline(),
       date: input,
-      timePrecision: manual.value && seconds.value ? "second" : "minute",
-      progressChanged: changed.value,
-      progressNote: changed.value ? correction.value.trim() : "",
+      timePrecision: manual() && seconds() ? "second" : "minute",
+      progressChanged: changed(),
+      progressNote: changed() ? correction().trim() : "",
     });
   }
   function resetProgress() {
-    changed.value = false;
-    correction.value = "";
+    setChanged(false);
+    setCorrection("");
   }
-  props.expose?.({
-    resetProgress,
-  });
   return (
     <>
       <section data-s-qimenlifeform="" class="qm-ask life">
@@ -103,14 +105,15 @@ export default function QimenLifeForm(incoming: any = {}) {
             data-s-qimenlifeform=""
             role="group"
             aria-label="生活场景"
-            class={"topics " + sx.topics}
+            class={["topics", sx.topics]}
           >
             <For each={lifeTopics}>
               {(item) => (
                 <button
                   data-s-qimenlifeform=""
                   type="button"
-                  aria-pressed={topic.value.id === item.id ? "true" : "false"}
+                  class={topic().id === item.id ? sx.selectedTopic : sx.topic}
+                  aria-pressed={topic().id === item.id ? "true" : "false"}
                   disabled={props.busy}
                   onClick={() => {
                     pick(item);
@@ -139,14 +142,15 @@ export default function QimenLifeForm(incoming: any = {}) {
             {"现在走到哪一步了？ "}
             <select
               data-s-qimenlifeform=""
-              ref={selectValue(() => step.value.id)}
+              ref={selectValue(() => step().id)}
               onChange={($event) => {
-                step.value = topic.value.steps.find(
+                const next = topic().steps.find(
                   (s) => s.id === $event.currentTarget.value,
                 );
+                if (next) chooseStep(next);
               }}
             >
-              <For each={topic.value.steps}>
+              <For each={topic().steps}>
                 {(item) => (
                   <option data-s-qimenlifeform="" value={item.id}>
                     {item.stage}
@@ -156,23 +160,23 @@ export default function QimenLifeForm(incoming: any = {}) {
             </select>
           </label>
           <div data-s-qimenlifeform="" aria-live="polite" class="goal">
-            <h3 data-s-qimenlifeform="">{step.value.question}</h3>
+            <h3 data-s-qimenlifeform="">{step().question}</h3>
             <p data-s-qimenlifeform="">
               {"回看标准 · "}
-              {step.value.success}
+              {step().success}
             </p>
           </div>
           <label data-s-qimenlifeform="">
             {"给这件事起个代称 "}
             <input
               data-s-qimenlifeform=""
-              value={subject.value}
+              value={subject()}
               required={true}
               maxlength="100"
               pattern={".*\\S.*"}
-              placeholder={"例如：" + topic.value.example}
+              placeholder={"例如：" + topic().example}
               onInput={($event) => {
-                subject.value = $event.currentTarget.value;
+                setSubject($event.currentTarget.value);
               }}
             />
           </label>
@@ -180,9 +184,9 @@ export default function QimenLifeForm(incoming: any = {}) {
             {"关于下一步，已经收到什么答复？ "}
             <select
               data-s-qimenlifeform=""
-              ref={selectValue(() => evidence.value)}
+              value={evidence()}
               onChange={($event) => {
-                evidence.value = $event.currentTarget.value;
+                setEvidence($event.currentTarget.value);
               }}
             >
               <For each={Object.entries(evidenceOptions)}>
@@ -198,12 +202,12 @@ export default function QimenLifeForm(incoming: any = {}) {
             {"已知情况（选填，仅作记录） "}
             <textarea
               data-s-qimenlifeform=""
-              value={notes.value}
+              value={notes()}
               maxlength="800"
               rows="2"
               placeholder="上次沟通确认了什么？避免填写姓名、账号等隐私信息。"
               onInput={($event) => {
-                notes.value = $event.currentTarget.value;
+                setNotes($event.currentTarget.value);
               }}
             />
           </label>
@@ -212,21 +216,22 @@ export default function QimenLifeForm(incoming: any = {}) {
             <input
               data-s-qimenlifeform=""
               type="date"
-              value={deadline.value}
-              min={day.value}
+              value={deadline()}
+              min={day()}
               required={true}
               onInput={($event) => {
-                deadline.value = $event.currentTarget.value;
+                setDeadline($event.currentTarget.value);
               }}
             />
           </label>
-          <div data-s-qimenlifeform="" class="days">
+          <div data-s-qimenlifeform="" class={["days", sx.days]}>
             <For each={[3, 7, 30]}>
               {(n) => (
                 <button
                   data-s-qimenlifeform=""
                   type="button"
-                  disabled={!day.value}
+                  class={sx.day}
+                  disabled={!day()}
                   onClick={() => {
                     setDays(n);
                   }}
@@ -241,39 +246,43 @@ export default function QimenLifeForm(incoming: any = {}) {
             <input
               data-s-qimenlifeform=""
               type="checkbox"
-              checked={manual.value}
+              checked={manual()}
               onChange={($event) => {
-                manual.value = $event.currentTarget.checked;
+                setManual($event.currentTarget.checked);
+                setDate(props.now());
+                setSeconds(false);
               }}
             />
             {"指定起局时间（默认提交时的北京时间）"}
           </label>
-          <Show when={manual.value}>
+          <Show when={manual()}>
             <label data-s-qimenlifeform="" class="qm-checkbox">
               <input
                 data-s-qimenlifeform=""
                 type="checkbox"
-                checked={seconds.value}
+                checked={seconds()}
                 onChange={($event) => {
-                  seconds.value = $event.currentTarget.checked;
+                  const enabled = $event.currentTarget.checked;
+                  setSeconds(enabled);
+                  if (!enabled) setDate((previous) => previous.slice(0, 16));
                 }}
               />
               {"已核实到秒（含整分 00 秒）"}
             </label>
           </Show>
-          <Show when={manual.value}>
+          <Show when={manual()}>
             <label data-s-qimenlifeform="">
               {"起局时间 · 北京时间 "}
               <input
                 data-s-qimenlifeform=""
                 type="datetime-local"
-                value={date.value}
+                value={date()}
                 min="1901-01-01T00:00"
                 max="2099-12-31T23:59:59"
-                step={seconds.value ? 1 : 60}
+                step={seconds() ? 1 : 60}
                 required={true}
                 onInput={($event) => {
-                  date.value = $event.currentTarget.value;
+                  setDate($event.currentTarget.value);
                 }}
               />
             </label>
@@ -282,23 +291,23 @@ export default function QimenLifeForm(incoming: any = {}) {
             <input
               data-s-qimenlifeform=""
               type="checkbox"
-              checked={changed.value}
+              checked={changed()}
               onChange={($event) => {
-                changed.value = $event.currentTarget.checked;
+                setChanged($event.currentTarget.checked);
               }}
             />
             {"同一事项有新进展或更正，另存一份"}
           </label>
-          <Show when={changed.value}>
+          <Show when={changed()}>
             <label data-s-qimenlifeform="">
               {"进展或更正说明"}
               <input
                 data-s-qimenlifeform=""
                 required={true}
                 maxlength="500"
-                value={correction.value}
+                value={correction()}
                 onInput={($event) => {
-                  correction.value = $event.currentTarget.value;
+                  setCorrection($event.currentTarget.value);
                 }}
               />
             </label>

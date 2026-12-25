@@ -11,9 +11,15 @@ header[data-s-qimenlifereport] {
 h2[data-s-qimenlifereport],
 h3[data-s-qimenlifereport],
 .lead[data-s-qimenlifereport] {
-  font: 400 clamp(25px, 3.2vw, 42px)/1.55 var(--serif);
+  font-family: var(--serif);
+  font-weight: 400;
   color: #e3ca99;
   margin: 18px 0 10px;
+}
+h2[data-s-qimenlifereport],
+h3[data-s-qimenlifereport] {
+  font-size: clamp(25px, 3.2vw, 42px);
+  line-height: 1.55;
 }
 h3[data-s-qimenlifereport] {
   font-size: 24px;

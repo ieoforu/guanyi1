@@ -31,7 +31,7 @@ export default function ZiweiTalentSourceReading(incoming: any = {}) {
       <details
         data-s-ziweitalentsourcereading=""
         aria-label="自我主题的三体两用核对"
-        class={"zt-source " + sx.ztSource}
+        class={["zt-source", sx.ztSource]}
       >
         <summary data-s-ziweitalentsourcereading="">
           {"福德、迁移、子女三体，分别在哪里"}
@@ -60,7 +60,7 @@ export default function ZiweiTalentSourceReading(incoming: any = {}) {
                 data-s-ziweitalentsourcereading=""
                 role="group"
                 aria-label="根器才华的体宫视图"
-                class={"zt-bodies " + sx.ztBodies}
+                class={["zt-bodies", sx.ztBodies]}
               >
                 <For each={FEIXING_TALENT_BODIES}>
                   {(name) => (

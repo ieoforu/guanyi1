@@ -54,7 +54,7 @@ export default function ZiweiPeriodComparisonControls(incoming: any = {}) {
               ? "不同时间基准的事件期限比较"
               : "出生候选的事件期限比较"
           }
-          class={"ztp " + sx.ztp}
+          class={["ztp", sx.ztp]}
         >
           <summary data-s-ziweiperiodcomparisoncontrols="">
             {timeBases.value

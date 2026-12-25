@@ -20,7 +20,7 @@ export default function ZiweiLuChildhoodReview(incoming: any = {}) {
       <details
         data-s-ziweiluchildhoodreview=""
         aria-label="童限文献核对"
-        class={"zlc " + sx.zlc}
+        class={["zlc", sx.zlc]}
       >
         <summary data-s-ziweiluchildhoodreview="">
           {"起运以前，另核童限的观察宫位"}

@@ -1,14 +1,7 @@
 import { sx } from "./ZiweiObservationWindow.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import {
-  cell,
-  derived,
-  observe,
-  onCleanup,
-  classes,
-  makeEmitter,
-} from "../state";
+import { cell, derived, observe, onCleanup } from "../state";
 import {
   observationRequest,
   traceObservationWindow,
@@ -17,7 +10,6 @@ import { ZIWEI_QUERY_HOURS } from "../ziweiQueryNavigation.js";
 import "./ZiweiObservationWindow.css";
 export default function ZiweiObservationWindow(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const request = derived(() => observationRequest(props));
   const reading = cell(null),
     busy = cell(false),
@@ -77,7 +69,7 @@ export default function ZiweiObservationWindow(incoming: any = {}) {
       request.value.status !== "ready"
     )
       return;
-    emit("select-date", {
+    props.onSelectDate?.({
       date: row.from,
       scope: "monthly",
     });
@@ -92,7 +84,7 @@ export default function ZiweiObservationWindow(incoming: any = {}) {
         <section
           data-s-ziweiobservationwindow=""
           aria-label="应期分段"
-          class={"observation " + sx.observation}
+          class={["observation", sx.observation]}
         >
           <h5 data-s-ziweiobservationwindow="">
             {"应期分段 · "}
@@ -164,9 +156,9 @@ export default function ZiweiObservationWindow(incoming: any = {}) {
                         <details
                           data-s-ziweiobservationwindow=""
                           open={within(row)}
-                          class={classes({
+                          class={{
                             current: within(row),
-                          })}
+                          }}
                         >
                           <summary data-s-ziweiobservationwindow="">
                             <span data-s-ziweiobservationwindow="">
@@ -190,7 +182,7 @@ export default function ZiweiObservationWindow(incoming: any = {}) {
                           </p>
                           <div
                             data-s-ziweiobservationwindow=""
-                            class={"bands " + sx.bands}
+                            class={["bands", sx.bands]}
                           >
                             <For each={row.bands.slice(1)}>
                               {(band) => (

@@ -1,9 +1,11 @@
 import { sx } from "./QimenRouteState.stylex";
 import { For, Show, merge } from "solid-js";
-import { classes, cssValues } from "../state";
 
 import "./QimenRouteState.css";
-export default function QimenRouteState(incoming: any = {}) {
+export default function QimenRouteState(incoming: {
+  name?: string;
+  error?: unknown;
+}) {
   const props = merge({ error: null, name: "奇门工作区" }, incoming);
   const reload = () => window.location.reload();
 
@@ -13,22 +15,26 @@ export default function QimenRouteState(incoming: any = {}) {
         data-s-qimenroutestate=""
         data-page-shell=""
         aria-busy={!props.error ? "true" : "false"}
-        class={"qm-route-state " + sx.qmRouteState}
+        class={["qm-route-state", sx.qmRouteState]}
       >
         <div
           data-s-qimenroutestate=""
           aria-hidden="true"
-          class={classes("qm-route-grid", sx.qmRouteGrid, {
-            "is-loading": !props.error,
-          })}
+          class={[
+            "qm-route-grid",
+            sx.qmRouteGrid,
+            {
+              "is-loading": !props.error,
+            },
+          ]}
         >
           <For each={Array.from({ length: 9 }, (_, i) => i + 1)}>
             {(n) => (
               <i
                 data-s-qimenroutestate=""
-                style={cssValues({
+                style={{
                   "--cell": n,
-                })}
+                }}
               />
             )}
           </For>
@@ -36,7 +42,7 @@ export default function QimenRouteState(incoming: any = {}) {
         <div data-s-qimenroutestate="" role="status" aria-live="polite">
           <p
             data-s-qimenroutestate=""
-            class={"qm-route-caption " + sx.qmRouteCaption}
+            class={["qm-route-caption", sx.qmRouteCaption]}
           >
             {"观易 · "}
             {props.name}
@@ -55,7 +61,7 @@ export default function QimenRouteState(incoming: any = {}) {
         <Show when={props.error}>
           <div
             data-s-qimenroutestate=""
-            class={"qm-route-actions " + sx.qmRouteActions}
+            class={["qm-route-actions", sx.qmRouteActions]}
           >
             <button data-s-qimenroutestate="" type="button" onClick={reload}>
               {"重新加载"}

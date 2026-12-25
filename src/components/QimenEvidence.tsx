@@ -1,29 +1,67 @@
+import type { castQimen } from "../qimen.js";
+import type { QIMEN_PROTOCOLS } from "../data/qimenProtocols.js";
+import type { verifyQimenRecord } from "../qimenAudit.js";
+import type { SavedRecord } from "./qimenReportTypes";
 import { sx } from "./QimenEvidence.stylex";
 import { Group } from "../ui";
-import { For, Show, merge } from "solid-js";
-import { cell, derived, classes } from "../state";
-import { QIMEN_RULES, QIMEN_CONFLICTS, QIMEN_PHASES } from "../data/qimenRules";
+import { For, Show, createSignal, createMemo } from "solid-js";
+
+import {
+  QIMEN_RULES,
+  QIMEN_CONFLICTS,
+  QIMEN_PHASES,
+} from "../data/qimenRules.js";
 import verification from "../data/qimenVerification.json";
 import witnesses from "../data/qimenWitnesses.json";
 import QimenWitness from "./QimenWitness.tsx";
 import QimenModernStudy from "./QimenModernStudy.tsx";
 import "./QimenEvidence.css";
-export default function QimenEvidence(incoming: any = {}) {
-  const props = merge({ mode: "chart" }, incoming);
-  const panel = cell("findings");
-  const rules = derived(() =>
+
+type Finding = ReturnType<typeof castQimen>["globalSignals"][number] & {
+  palace?: number;
+};
+type EvidenceProps =
+  | {
+      mode: "rules";
+      chart?: never;
+      report?: never;
+      audit?: never;
+      record?: never;
+    }
+  | {
+      mode?: "chart";
+      chart: {
+        globalSignals: Finding[];
+        signals: Finding[];
+        cells: Record<number, { name: string }>;
+      };
+      report: {
+        reportVersion?: string;
+        profile: string;
+        rulesSnapshot?: typeof QIMEN_RULES;
+        witnessSourcesSnapshot?: typeof witnesses.sources;
+        research?: {
+          protocol: (typeof QIMEN_PROTOCOLS)[keyof typeof QIMEN_PROTOCOLS];
+        };
+      };
+      audit?: Awaited<ReturnType<typeof verifyQimenRecord>>;
+      record?: Pick<SavedRecord, "events">;
+    };
+export default function QimenEvidence(props: EvidenceProps) {
+  const [panel, setPanel] = createSignal("findings");
+  const rules = createMemo(() =>
     props.report ? props.report.rulesSnapshot || [] : QIMEN_RULES,
   );
-  const witnessSources = derived(() =>
+  const witnessSources = createMemo(() =>
     props.report
       ? props.report.witnessSourcesSnapshot || []
       : witnesses.sources,
   );
-  const findings = derived(() => [
+  const findings = createMemo(() => [
     ...(props.chart?.globalSignals || []),
     ...(props.chart?.signals || []),
   ]);
-  const rule = (id) => rules.value.find((r) => r.id === id);
+  const rule = (id: string) => rules().find((r) => r.id === id);
 
   return (
     <>
@@ -32,7 +70,7 @@ export default function QimenEvidence(incoming: any = {}) {
         fallback={
           <details
             data-s-qimenevidence=""
-            class={"qm-evidence " + sx.qmEvidence}
+            class={["qm-evidence", sx.qmEvidence]}
           >
             <summary data-s-qimenevidence="">
               {"本局规则研读与封存状态 "}
@@ -52,61 +90,61 @@ export default function QimenEvidence(incoming: any = {}) {
             </Show>
             <div
               data-s-qimenevidence=""
-              class={"qm-evidence-tabs " + sx.qmEvidenceTabs}
+              class={["qm-evidence-tabs", sx.qmEvidenceTabs]}
             >
               <button
                 data-s-qimenevidence=""
-                class={classes({
-                  active: panel.value === "findings",
-                })}
+                class={{
+                  active: panel() === "findings",
+                }}
                 onClick={() => {
-                  panel.value = "findings";
+                  setPanel("findings");
                 }}
               >
                 {"盘面条件 "}
-                {findings.value.length}
+                {findings().length}
               </button>
               <button
                 data-s-qimenevidence=""
-                class={classes({
-                  active: panel.value === "scope",
-                })}
+                class={{
+                  active: panel() === "scope",
+                }}
                 onClick={() => {
-                  panel.value = "scope";
+                  setPanel("scope");
                 }}
               >
                 {"所问环节"}
               </button>
               <button
                 data-s-qimenevidence=""
-                class={classes({
-                  active: panel.value === "rules",
-                })}
+                class={{
+                  active: panel() === "rules",
+                }}
                 onClick={() => {
-                  panel.value = "rules";
+                  setPanel("rules");
                 }}
               >
                 {"采用规则"}
               </button>
               <button
                 data-s-qimenevidence=""
-                class={classes({
-                  active: panel.value === "history",
-                })}
+                class={{
+                  active: panel() === "history",
+                }}
                 onClick={() => {
-                  panel.value = "history";
+                  setPanel("history");
                 }}
               >
                 {"追加历史"}
               </button>
             </div>
-            <Show when={panel.value === "findings"}>
+            <Show when={panel() === "findings"}>
               <div data-s-qimenevidence="">
-                <For each={findings.value}>
+                <For each={findings()}>
                   {(s, i) => (
                     <article
                       data-s-qimenevidence=""
-                      class={"qm-finding " + sx.qmFinding}
+                      class={["qm-finding", sx.qmFinding]}
                     >
                       <span data-s-qimenevidence="">{s.ruleId}</span>
                       <div data-s-qimenevidence="">
@@ -132,14 +170,14 @@ export default function QimenEvidence(incoming: any = {}) {
                     </article>
                   )}
                 </For>
-                <Show when={!findings.value.length}>
+                <Show when={!findings().length}>
                   <p data-s-qimenevidence="" class="qm-tiny">
                     {"本局未触发当前实现的条件，不能据此推断所有条件均有利。"}
                   </p>
                 </Show>
               </div>
             </Show>
-            <Show when={panel.value === "scope" && props.report?.research}>
+            <Show when={panel() === "scope" && props.report?.research}>
               <div data-s-qimenevidence="" class="qm-protocol">
                 <h3 data-s-qimenevidence="">
                   {props.report.research.protocol.title}
@@ -164,13 +202,13 @@ export default function QimenEvidence(incoming: any = {}) {
                 </p>
               </div>
             </Show>
-            <Show when={panel.value === "rules"}>
+            <Show when={panel() === "rules"}>
               <div data-s-qimenevidence="">
-                <For each={rules.value}>
+                <For each={rules()}>
                   {(r) => (
                     <article
                       data-s-qimenevidence=""
-                      class={"qm-finding " + sx.qmFinding}
+                      class={["qm-finding", sx.qmFinding]}
                     >
                       <span data-s-qimenevidence="">{r.id}</span>
                       <div data-s-qimenevidence="">
@@ -179,7 +217,7 @@ export default function QimenEvidence(incoming: any = {}) {
                         <small data-s-qimenevidence="">{r.status}</small>
                         <QimenWitness
                           items={r.witnesses}
-                          sources={witnessSources.value}
+                          sources={witnessSources()}
                         />
                       </div>
                     </article>
@@ -187,7 +225,7 @@ export default function QimenEvidence(incoming: any = {}) {
                 </For>
               </div>
             </Show>
-            <Show when={panel.value === "history"}>
+            <Show when={panel() === "history"}>
               <div data-s-qimenevidence="" class="qm-history">
                 <p data-s-qimenevidence="" class="qm-tiny">
                   {"报告版本 "}
@@ -200,7 +238,7 @@ export default function QimenEvidence(incoming: any = {}) {
                   {(e) => (
                     <article
                       data-s-qimenevidence=""
-                      class={"qm-finding " + sx.qmFinding}
+                      class={["qm-finding", sx.qmFinding]}
                     >
                       <span data-s-qimenevidence="">
                         {"0"}
@@ -246,14 +284,17 @@ export default function QimenEvidence(incoming: any = {}) {
           </details>
         }
       >
-        <section data-s-qimenevidence="" class="qm-evidence qm-evidence-full">
+        <section
+          data-s-qimenevidence=""
+          class={["qm-evidence qm-evidence-full", sx.qmEvidence]}
+        >
           <span data-s-qimenevidence="" class="origin-eyebrow">
             {"规则登记 / 异文 / 外部核对"}
           </span>
           <h2 data-s-qimenevidence="">{"每一条，都有采用边界。"}</h2>
           <div
             data-s-qimenevidence=""
-            class={"qm-crosscheck " + sx.qmCrosscheck}
+            class={["qm-crosscheck", sx.qmCrosscheck]}
           >
             <b data-s-qimenevidence="">{verification.total.toLocaleString()}</b>
             <div data-s-qimenevidence="">
@@ -283,7 +324,7 @@ export default function QimenEvidence(incoming: any = {}) {
           </div>
           <div
             data-s-qimenevidence=""
-            class={"qm-phase-list " + sx.qmPhaseList}
+            class={["qm-phase-list", sx.qmPhaseList]}
           >
             <For each={QIMEN_PHASES}>
               {(p) => (
@@ -309,11 +350,11 @@ export default function QimenEvidence(incoming: any = {}) {
           <p data-s-qimenevidence="" class="qm-tiny">
             {witnesses.scope}
           </p>
-          <For each={rules.value}>
+          <For each={rules()}>
             {(r) => (
               <details
                 data-s-qimenevidence=""
-                class={"qm-rule-item " + sx.qmRuleItem}
+                class={["qm-rule-item", sx.qmRuleItem]}
               >
                 <summary data-s-qimenevidence="">
                   <span data-s-qimenevidence="">{r.id}</span>
@@ -339,10 +380,7 @@ export default function QimenEvidence(incoming: any = {}) {
                     {"查看固定版本原文 ↗"}
                   </a>
                 </Show>
-                <QimenWitness
-                  items={r.witnesses}
-                  sources={witnessSources.value}
-                />
+                <QimenWitness items={r.witnesses} sources={witnessSources()} />
               </details>
             )}
           </For>
@@ -361,10 +399,7 @@ export default function QimenEvidence(incoming: any = {}) {
                   {c.decision}
                 </p>
                 <small data-s-qimenevidence="">{c.effect}</small>
-                <QimenWitness
-                  items={c.witnesses}
-                  sources={witnessSources.value}
-                />
+                <QimenWitness items={c.witnesses} sources={witnessSources()} />
               </article>
             )}
           </For>

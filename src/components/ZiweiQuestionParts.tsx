@@ -1,11 +1,10 @@
-import { selectValue, makeEmitter } from "../state";
+import { selectValue } from "../state";
 import { sx } from "./ZiweiQuestionParts.stylex";
 import { For, Show } from "solid-js";
 
 import "./ZiweiQuestionParts.css";
 export default function ZiweiQuestionParts(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const label = (role) =>
     ({
       question: "待回答内容",
@@ -20,7 +19,7 @@ export default function ZiweiQuestionParts(incoming: any = {}) {
         <details
           data-s-ziweiquestionparts=""
           aria-label="核对背景与待回答内容"
-          class={"zqp " + sx.zqp}
+          class={["zqp", sx.zqp]}
         >
           <summary data-s-ziweiquestionparts="">{"核对每句话的用途"}</summary>
           <p data-s-ziweiquestionparts="">
@@ -42,7 +41,7 @@ export default function ZiweiQuestionParts(incoming: any = {}) {
                 </h5>
                 <p
                   data-s-ziweiquestionparts=""
-                  class={"zqp-quote " + sx.zqpQuote}
+                  class={["zqp-quote", sx.zqpQuote]}
                 >
                   {part.text}
                 </p>
@@ -69,7 +68,7 @@ export default function ZiweiQuestionParts(incoming: any = {}) {
                         part.manual ? part.role : "auto",
                       )}
                       onChange={($event) => {
-                        emit("set-role", {
+                        props.onSetRole?.({
                           question: props.question,
                           id: part.id,
                           text: part.text,

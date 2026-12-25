@@ -11,7 +11,7 @@ export default function ZiweiStarNoteBasis(incoming: any = {}) {
       <details
         data-s-ziweistarnotebasis=""
         aria-label={props.note.name + "的基础象意依据与本命状态"}
-        class={"zsnb " + sx.zsnb}
+        class={["zsnb", sx.zsnb]}
       >
         <summary data-s-ziweistarnotebasis="">{"象意依据与本命状态"}</summary>
         <p data-s-ziweistarnotebasis="">

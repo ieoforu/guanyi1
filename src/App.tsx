@@ -1,19 +1,15 @@
-import {
-  selectValue,
-  cell,
-  draft as mutableCell,
-  derived,
-  observe,
-  onMount,
-  afterRender,
-  onCleanup,
-  classes,
-  nodeRef,
-  cssValues,
-} from "./state";
 import { sx } from "./App.stylex";
 import { Group, asyncPage, transitionText } from "./ui";
-import { For, Show } from "solid-js";
+import {
+  For,
+  Show,
+  createSignal,
+  createMemo,
+  onSettled,
+  onCleanup,
+  flush,
+  createEffect,
+} from "solid-js";
 
 import {
   BookOpen,
@@ -40,7 +36,14 @@ import QimenRouteState from "./components/QimenRouteState.tsx";
 import { mergeStudyBackup } from "./studyBackup.js";
 import NavSigil from "./components/NavSigil.tsx";
 import AccessMark from "./components/AccessMark.tsx";
-import { account, openPanel, panel, restoreSession } from "./privateAccess.js";
+import {
+  account,
+  closePanel,
+  openPanel,
+  panel,
+  restoreSession,
+  stopSessionRestore,
+} from "./privateAccess.js";
 import {
   reveal,
   animatePage,
@@ -58,26 +61,25 @@ function revealNode() {
     reveal.mounted(el);
   };
 }
-export default function App(incoming: any = {}) {
-  const props = incoming;
-  const ZiweiPage = asyncPage({
-    loader: () => import("./components/ZiweiWorkbench.tsx"),
-    loadingComponent: QimenRouteState,
-    errorComponent: QimenRouteState,
-    delay: 200,
-    timeout: 30000,
-  });
-  const QimenIntro = asyncPage({
-    loader: () => import("./components/QimenWorkbench.tsx"),
-    loadingComponent: QimenRouteState,
-    errorComponent: QimenRouteState,
-    delay: 200,
-    timeout: 30000,
-  });
-  const PrivateDesk = asyncPage(() => import("./components/PrivateDesk.tsx"));
-  const readLocal = (key, fallback) => {
+const ZiweiPage = asyncPage(
+  () => import("./components/ZiweiWorkbench.tsx"),
+  (status) => <QimenRouteState name="紫微斗数" error={status.error} />,
+);
+const QimenPage = asyncPage(
+  () => import("./components/QimenWorkbench.tsx"),
+  (status) => <QimenRouteState error={status.error} />,
+);
+const PrivateDesk = asyncPage(() => import("./components/PrivateDesk.tsx"));
+
+export default function App() {
+  const readLocal = <T,>(key: string, fallback: T): T => {
     try {
-      return JSON.parse(localStorage.getItem("guanyi." + key)) ?? fallback;
+      const value = JSON.parse(localStorage.getItem("guanyi." + key));
+      if (Array.isArray(fallback))
+        return Array.isArray(value) ? (value as T) : fallback;
+      return value && typeof value === "object" && !Array.isArray(value)
+        ? value
+        : fallback;
     } catch {
       return fallback;
     }
@@ -86,45 +88,9 @@ export default function App(incoming: any = {}) {
     try {
       localStorage.setItem("guanyi." + key, JSON.stringify(value));
     } catch {
-      toast.value = "浏览器未能保存，请导出备份。";
+      setToast("浏览器未能保存，请导出备份。");
     }
   };
-  const view = cell("home"),
-    selected = cell(null),
-    mobileMenu = cell(false),
-    query = cell(""),
-    trigram = cell("all"),
-    onlySaved = cell(false),
-    order = cell("wen"),
-    detailTab = cell("study"),
-    saved = mutableCell(readLocal("saved", [])),
-    learned = mutableCell(readLocal("learned", [])),
-    notes = mutableCell(readLocal("notes", {})),
-    records = mutableCell(
-      readLocal("records", []).filter((r) => r?.method !== "liuyao"),
-    ),
-    note = cell(""),
-    toast = cell("");
-  let toastTimer;
-  observe(toast, () => {
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (toast.value = ""), 3200);
-  });
-  observe(saved, (v) => writeLocal("saved", v), {
-    deep: true,
-  });
-  observe(learned, (v) => writeLocal("learned", v), {
-    deep: true,
-  });
-  observe(notes, (v) => writeLocal("notes", v), {
-    deep: true,
-  });
-  observe(records, (v) => writeLocal("records", v), {
-    deep: true,
-  });
-  observe(note, (v) => {
-    if (selected.value) notes.value[selected.value.number] = v;
-  });
   const navigation = [
     {
       key: "home",
@@ -151,7 +117,65 @@ export default function App(incoming: any = {}) {
       sub: "星曜为象 · 十二宫观人生",
     },
   ];
-  function transitionView(update) {
+  function readRoute() {
+    const [key, id] = location.hash.replace("#/", "").split("/");
+    const desk = isInviteEntry() || key === "desk";
+    const hex =
+      key === "hex" && !desk
+        ? (hexagrams.find((h) => h.number === Number(id)) ?? null)
+        : null;
+    const page = desk
+      ? "ziwei"
+      : hex
+        ? "library"
+        : key === "divination"
+          ? "qimen"
+          : navigation.some((n) => n.key === key) ||
+              key === "notebook" ||
+              key === "sources"
+            ? key
+            : "home";
+    return { key, page, hex, desk };
+  }
+  const route = readRoute();
+  const [view, setView] = createSignal(route.page),
+    [selected, setSelected] = createSignal(route.hex),
+    [mobileMenu, setMobileMenu] = createSignal(false),
+    [query, setQuery] = createSignal(""),
+    [trigram, setTrigram] = createSignal("all"),
+    [onlySaved, setOnlySaved] = createSignal(false),
+    [order, setOrder] = createSignal("wen"),
+    [detailTab, setDetailTab] = createSignal("study"),
+    [saved, setSaved] = createSignal(readLocal<number[]>("saved", [])),
+    [learned, setLearned] = createSignal(readLocal<number[]>("learned", [])),
+    [notes, setNotes] = createSignal(
+      readLocal<Record<number, string>>("notes", {}),
+    ),
+    [records, setRecords] = createSignal(
+      readLocal("records", []).filter((r) => r?.method !== "liuyao"),
+    ),
+    [toast, setToast] = createSignal("");
+  const note = () => notes()[selected()?.number] || "";
+  function updateNote(text: string) {
+    const id = selected()?.number;
+    if (id) setNotes((prev) => ({ ...prev, [id]: text }));
+  }
+  createEffect(toast, (message) => {
+    if (!message) return;
+    const timer = setTimeout(() => setToast(""), 3200);
+    return () => clearTimeout(timer);
+  });
+  for (const [key, read] of Object.entries({
+    saved,
+    learned,
+    notes,
+    records,
+  })) {
+    createEffect(read as () => unknown, (value) => writeLocal(key, value), {
+      defer: true,
+    });
+  }
+  function transitionView(update: () => void) {
     if (
       !document.startViewTransition ||
       matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -159,16 +183,17 @@ export default function App(incoming: any = {}) {
       update();
       return Promise.resolve();
     }
-    const transition = document.startViewTransition(async () => {
+    const transition = document.startViewTransition(() => {
       update();
-      await afterRender();
+      // The browser captures its new snapshot before this callback returns.
+      flush();
     });
     // Resizing/rotating a phone can legitimately skip the visual transition.
     // Keep the committed navigation, and consume that expected ready rejection.
     transition.ready.catch(() => {});
     return transition.updateCallbackDone;
   }
-  const sessionReady = restoreSession();
+  let sessionReady: Promise<void>;
   function isInviteEntry() {
     return location.pathname === "/invite.html";
   }
@@ -177,19 +202,24 @@ export default function App(incoming: any = {}) {
     document.title = "观易";
   }
   // Preserve the invitation URL when reloading or opening in the system browser.
-  observe([panel, account], ([active, user]) => {
-    if (isInviteEntry() && (!active || user)) leaveInvite();
-  });
+  createEffect(
+    () => [panel(), account()],
+    ([active, user]) => {
+      if (isInviteEntry() && (!active || user)) leaveInvite();
+    },
+    { defer: true },
+  );
   function syncRoute() {
+    const { key, page, hex, desk } = readRoute();
+    setSelected(hex);
+    setView(page);
+    setMobileMenu(false);
     const invite = isInviteEntry();
-    if (invite || location.hash === "#/desk") {
-      selected.value = null;
-      mobileMenu.value = false;
-      view.value = "ziwei";
+    if (desk) {
       sessionReady.then(() => {
         if (invite) {
-          if (!account.value && !isInviteEntry()) return;
-          openPanel(null, !account.value);
+          if (!account() && !isInviteEntry()) return;
+          openPanel(null, !account());
         } else if (location.hash === "#/desk") {
           history.replaceState(history.state, "", "#/ziwei");
           openPanel();
@@ -197,113 +227,83 @@ export default function App(incoming: any = {}) {
       });
       return;
     }
-    const parts = location.hash.replace("#/", "").split("/");
-    if (parts[0] === "hex") {
-      const h = hexagrams.find((h) => h.number === Number(parts[1]));
-      if (h) {
-        selected.value = h;
-        note.value = notes.value[h.number] || "";
-        view.value = "library";
-        return;
-      }
-    }
-    selected.value = null;
-    if (parts[0] === "divination") {
-      parts[0] = "qimen";
-      history.replaceState(null, "", "#/qimen");
-    }
-    if (parts[0] === "explore") {
+    if (key === "divination") history.replaceState(null, "", "#/qimen");
+    if (key === "explore") {
       history.replaceState(null, "", "#/home");
-      view.value = "home";
       // WebKit needs the first layout before it can resolve the two dvh panels.
-      afterRender(() =>
+      onSettled(() => {
         requestAnimationFrame(() => {
           document.querySelector(".journey-more")?.scrollIntoView({
             block: "start",
             behavior: "instant",
           });
-        }),
-      );
+        });
+      });
       return;
     }
-    const route = [
-      ...navigation.map((n) => n.key),
-      "notebook",
-      "sources",
-    ].includes(parts[0])
-      ? parts[0]
-      : "home";
-    view.value = route;
-    if (route === "library" && parts[0] && parts[0] !== "library")
-      history.replaceState(null, "", "#/library");
   }
-  async function go(key) {
+  async function go(key: string) {
     await transitionView(() => {
       location.hash = "/" + key;
-      view.value = key;
-      selected.value = null;
-      mobileMenu.value = false;
+      setView(key);
+      setSelected(null);
+      setMobileMenu(false);
     });
-    await afterRender();
-    glideTo(0, {
-      immediate: true,
+    onSettled(() => {
+      glideTo(0, { immediate: true });
     });
   }
-  async function openHex(h, tab = "study") {
+  async function openHex(h: (typeof hexagrams)[number], tab = "study") {
     await transitionView(() => {
-      selected.value = h;
-      detailTab.value = tab;
-      note.value = notes.value[h.number] || "";
-      view.value = "library";
+      setSelected(h);
+      setDetailTab(tab);
+      setView("library");
       location.hash = "/hex/" + h.number;
     });
-    await afterRender();
-    glideTo(0, {
-      immediate: true,
+    onSettled(() => {
+      glideTo(0, { immediate: true });
     });
   }
-  function navigate(key) {
-    go(key);
-  }
-  let stopMotion;
-  onMount(() => {
-    stopMotion = startMotion();
+
+  onSettled(() => {
+    sessionReady = restoreSession();
+    const stopMotion = startMotion();
     window.addEventListener("hashchange", syncRoute);
+    syncRoute();
+    return () => {
+      stopSessionRestore();
+      stopMotion?.();
+      window.removeEventListener("hashchange", syncRoute);
+    };
   });
-  onCleanup(() => {
-    stopMotion?.();
-    clearTimeout(toastTimer);
-    window.removeEventListener("hashchange", syncRoute);
-  });
-  observe([view, selected], async () => {
-    await afterRender();
-    // Translating the home wrapper also moves its scroll snap positions.
-    if (!["home", "qimen", "ziwei"].includes(view.value) || selected.value)
-      animatePage();
-    refreshMotion();
-  });
-  async function onQimenReady() {
-    await afterRender();
-    if (["qimen", "ziwei"].includes(view.value) && !selected.value) {
-      animatePage();
+  createEffect(
+    () => [view(), selected()] as const,
+    ([page, hex]) => {
+      // Translating the home wrapper also moves its scroll snap positions.
+      if (!["home", "qimen", "ziwei"].includes(page) || hex) animatePage();
       refreshMotion();
-    }
+    },
+    { defer: true },
+  );
+  function onWorkbenchReady() {
+    animatePage();
+    refreshMotion();
   }
-  function toggle(arr, id) {
-    const i = arr.indexOf(id);
-    i < 0 ? arr.push(id) : arr.splice(i, 1);
+  function toggle(id: number) {
+    return (values: number[]) =>
+      values.includes(id) ? values.filter((n) => n !== id) : [...values, id];
   }
-  const filtered = derived(() => {
+  const filtered = createMemo(() => {
     let list = hexagrams.filter(
       (h) =>
-        (!query.value ||
+        (!query() ||
           `${h.number} ${h.name} ${h.fullName} ${h.guide.theme} ${h.guaci} ${h.yaoci.map((y) => y.text).join(" ")}`.includes(
-            query.value.trim(),
+            query().trim(),
           )) &&
-        (trigram.value === "all" || h.upper.name === trigram.value) &&
-        (!onlySaved.value || saved.value.includes(h.number)),
+        (trigram() === "all" || h.upper.name === trigram()) &&
+        (!onlySaved() || saved().includes(h.number)),
     );
-    if (order.value === "palace")
+    if (order() === "palace")
       list = [...list].sort(
         (a, b) => palace(a).trigram.n - palace(b).trigram.n,
       );
@@ -320,11 +320,11 @@ export default function App(incoming: any = {}) {
   function scrollToReading() {
     glideTo(".page-tabs");
   }
-  const selectedPalace = derived(() =>
-    selected.value ? palace(selected.value) : null,
+  const selectedPalace = createMemo(() =>
+    selected() ? palace(selected()) : null,
   );
-  const noteEntries = derived(() =>
-    hexagrams.filter((h) => notes.value[h.number]?.trim()),
+  const noteEntries = createMemo(() =>
+    hexagrams.filter((h) => notes()[h.number]?.trim()),
   );
   function download(name, content, type = "application/json") {
     const url = URL.createObjectURL(
@@ -345,18 +345,18 @@ export default function App(incoming: any = {}) {
         {
           version: 1,
           exportedAt: new Date().toISOString(),
-          saved: saved.value,
-          learned: learned.value,
-          notes: notes.value,
-          records: records.value,
+          saved: saved(),
+          learned: learned(),
+          notes: notes(),
+          records: records(),
         },
         null,
         2,
       ),
     );
-    toast.value = "研习备份已导出";
+    setToast("研习备份已导出");
   }
-  const importEl = cell(null);
+  let importEl: HTMLInputElement;
   async function importNotes(e) {
     const input = e.currentTarget || e.target;
     try {
@@ -366,34 +366,36 @@ export default function App(incoming: any = {}) {
       const data = JSON.parse(await f.text());
       const merged = mergeStudyBackup(
         {
-          saved: saved.value,
-          learned: learned.value,
-          notes: notes.value,
-          records: records.value,
+          saved: saved(),
+          learned: learned(),
+          notes: notes(),
+          records: records(),
         },
         data,
       );
-      saved.value = merged.saved;
-      learned.value = merged.learned;
-      notes.value = merged.notes;
-      records.value = merged.records;
-      toast.value = "备份已合并到当前研习记录";
+      setSaved(merged.saved);
+      setLearned(merged.learned);
+      setNotes(merged.notes);
+      setRecords(merged.records);
+      setToast("备份已合并到当前研习记录");
     } catch (err) {
-      toast.value = err.message;
+      setToast(err.message);
     } finally {
       input.value = "";
     }
   }
 
-  syncRoute();
   return (
     <>
       <div
         data-s-app=""
-        data-lenis-prevent={view.value === "home" ? "" : null}
-        class={classes("app-shell", {
-          "is-home": view.value === "home" && !selected.value,
-        })}
+        data-lenis-prevent={view() === "home" ? "" : null}
+        class={[
+          "app-shell",
+          {
+            "is-home": view() === "home" && !selected(),
+          },
+        ]}
       >
         <header data-s-app="" class="global-nav">
           <div data-s-app="" class="global-nav-inner">
@@ -402,13 +404,11 @@ export default function App(incoming: any = {}) {
                 go("home");
               }}
             />
-            <Show when={panel.value}>
+            <Show when={panel()}>
               <PrivateDesk
-                chart={panel.value.chart}
-                initialRegistration={panel.value.registering}
-                onClose={() => {
-                  panel.value = null;
-                }}
+                chart={panel().chart}
+                initialRegistration={panel().registering}
+                onClose={closePanel}
               />
             </Show>
             <nav data-s-app="" aria-label="主要导航" class="desktop-navigation">
@@ -417,13 +417,13 @@ export default function App(incoming: any = {}) {
                   <a
                     data-s-app=""
                     href={"#/" + n.key}
-                    class={classes({
-                      active: view.value === n.key,
-                    })}
+                    class={{
+                      active: view() === n.key,
+                    }}
                     onClick={($event) => {
                       $event.preventDefault();
                       {
-                        navigate(n.key);
+                        go(n.key);
                       }
                     }}
                   >
@@ -434,11 +434,11 @@ export default function App(incoming: any = {}) {
               </For>
             </nav>
             <div data-s-app="" class="nav-right">
-              <Show when={account.value}>
+              <Show when={account()}>
                 <button
                   data-s-app=""
                   type="button"
-                  class={"desk-trigger " + sx.deskTrigger}
+                  class={["desk-trigger", sx.deskTrigger]}
                   onClick={() => {
                     openPanel();
                   }}
@@ -448,20 +448,20 @@ export default function App(incoming: any = {}) {
               </Show>
               <button
                 data-s-app=""
-                aria-label={mobileMenu.value ? "关闭菜单" : "打开菜单"}
-                aria-expanded={mobileMenu.value ? "true" : "false"}
+                aria-label={mobileMenu() ? "关闭菜单" : "打开菜单"}
+                aria-expanded={mobileMenu() ? "true" : "false"}
                 class="icon-button nav-menu-button"
                 onClick={() => {
-                  mobileMenu.value = !mobileMenu.value;
+                  setMobileMenu((open) => !open);
                 }}
               >
-                <Show when={mobileMenu.value} fallback={<Menu size={21} />}>
+                <Show when={mobileMenu()} fallback={<Menu size={21} />}>
                   <X size={21} />
                 </Show>
               </button>
             </div>
           </div>
-          <Show when={mobileMenu.value}>
+          <Show when={mobileMenu()}>
             <nav data-s-app="" aria-label="手机导航" class="mobile-navigation">
               <For each={navigation}>
                 {(n) => (
@@ -471,7 +471,7 @@ export default function App(incoming: any = {}) {
                     onClick={($event) => {
                       $event.preventDefault();
                       {
-                        navigate(n.key);
+                        go(n.key);
                       }
                     }}
                   >
@@ -493,8 +493,8 @@ export default function App(incoming: any = {}) {
         <main data-s-app="">
           <Show
             when={
-              !["home", "qimen", "library", "ziwei"].includes(view.value) ||
-              selected.value
+              !["home", "qimen", "library", "ziwei"].includes(view()) ||
+              selected()
             }
           >
             <header data-s-app="" class="topbar">
@@ -502,13 +502,13 @@ export default function App(incoming: any = {}) {
                 <span data-s-app="">{"研习手记"}</span>
                 <i data-s-app="">{"/"}</i>
                 <span data-s-app="">
-                  {selected.value
-                    ? selected.value.fullName
-                    : navigation.find((n) => n.key === view.value)?.label ||
+                  {selected()
+                    ? selected().fullName
+                    : navigation.find((n) => n.key === view())?.label ||
                       {
                         notebook: "我的研习",
                         sources: "典籍与方法",
-                      }[view.value]}
+                      }[view()]}
                 </span>
               </div>
               <div data-s-app="" class="topbar-right">
@@ -531,7 +531,7 @@ export default function App(incoming: any = {}) {
               </div>
             </header>
           </Show>
-          <Show when={view.value === "home" && !selected.value}>
+          <Show when={view() === "home" && !selected()}>
             <OriginJourney
               renderSlot={(slot) => (
                 <Group>
@@ -551,18 +551,18 @@ export default function App(incoming: any = {}) {
               )}
             />
           </Show>
-          <Show when={view.value === "qimen" && !selected.value}>
-            <QimenIntro
+          <Show when={view() === "qimen" && !selected()}>
+            <QimenPage
               onHome={() => {
                 go("home");
               }}
-              onReady={onQimenReady}
+              onReady={onWorkbenchReady}
             />
           </Show>
-          <Show when={view.value === "ziwei" && !selected.value}>
-            <ZiweiPage name="紫微斗数" onReady={onQimenReady} />
+          <Show when={view() === "ziwei" && !selected()}>
+            <ZiweiPage onReady={onWorkbenchReady} />
           </Show>
-          <Show when={view.value === "library" && !selected.value}>
+          <Show when={view() === "library" && !selected()}>
             <div data-s-app="" class="page library-page">
               <section data-s-app="" ref={revealNode()} class="daily-panel">
                 <div data-s-app="" class="daily-visual">
@@ -645,7 +645,7 @@ export default function App(incoming: any = {}) {
                     data-s-app=""
                     onClick={() => {
                       openHex(today);
-                      detailTab.value = "lines";
+                      setDetailTab("lines");
                     }}
                   >
                     <span data-s-app="">{"03"}</span>
@@ -690,22 +690,25 @@ export default function App(incoming: any = {}) {
                   <div data-s-app="" class="small-controls">
                     <button
                       data-s-app=""
-                      class={classes("text-button", {
-                        rust: onlySaved.value,
-                      })}
+                      class={[
+                        "text-button",
+                        {
+                          rust: onlySaved(),
+                        },
+                      ]}
                       onClick={() => {
-                        onlySaved.value = !onlySaved.value;
+                        setOnlySaved((enabled) => !enabled);
                       }}
                     >
                       <Bookmark size={15} />
-                      {onlySaved.value ? "已收藏" : "只看收藏"}
+                      {onlySaved() ? "已收藏" : "只看收藏"}
                     </button>
                     <select
                       data-s-app=""
                       aria-label="卦序排列"
-                      ref={selectValue(() => order.value)}
+                      value={order()}
                       onChange={($event) => {
-                        order.value = $event.currentTarget.value;
+                        setOrder($event.currentTarget.value);
                       }}
                     >
                       <option data-s-app="" value="wen">
@@ -725,11 +728,11 @@ export default function App(incoming: any = {}) {
                   >
                     <button
                       data-s-app=""
-                      class={classes({
-                        active: trigram.value === "all",
-                      })}
+                      class={{
+                        active: trigram() === "all",
+                      }}
                       onClick={() => {
-                        trigram.value = "all";
+                        setTrigram("all");
                       }}
                     >
                       {" 全部"}
@@ -738,11 +741,11 @@ export default function App(incoming: any = {}) {
                       {(t) => (
                         <button
                           data-s-app=""
-                          class={classes({
-                            active: trigram.value === t.name,
-                          })}
+                          class={{
+                            active: trigram() === t.name,
+                          }}
                           onClick={() => {
-                            trigram.value = t.name;
+                            setTrigram(t.name);
                           }}
                         >
                           <span data-s-app="">{t.symbol}</span>
@@ -755,20 +758,20 @@ export default function App(incoming: any = {}) {
                     <Search size={16} />
                     <input
                       data-s-app=""
-                      value={query.value}
+                      value={query()}
                       placeholder="搜索卦名、卦辞或关键词"
                       aria-label="搜索六十四卦"
                       onInput={($event) => {
-                        query.value = $event.currentTarget.value;
+                        setQuery($event.currentTarget.value);
                       }}
                     />
-                    <Show when={query.value}>
+                    <Show when={query()}>
                       <button
                         data-s-app=""
                         aria-label="清空搜索"
                         class="icon-button"
                         onClick={() => {
-                          query.value = "";
+                          setQuery("");
                         }}
                       >
                         <X size={14} />
@@ -776,28 +779,24 @@ export default function App(incoming: any = {}) {
                     </Show>
                   </label>
                 </div>
-                <Show
-                  when={
-                    trigram.value !== "all" || query.value || onlySaved.value
-                  }
-                >
+                <Show when={trigram() !== "all" || query() || onlySaved()}>
                   <p data-s-app="" class="filter-result">
                     {" 找到 "}
-                    {filtered.value.length}
+                    {filtered().length}
                     {" 卦 "}
-                    <Show when={trigram.value !== "all"}>
+                    <Show when={trigram() !== "all"}>
                       <span data-s-app="">
                         {"· 上卦为"}
-                        {trigram.value}
+                        {trigram()}
                       </span>
                     </Show>
                     <button
                       data-s-app=""
                       class="text-button"
                       onClick={() => {
-                        query.value = "";
-                        trigram.value = "all";
-                        onlySaved.value = false;
+                        setQuery("");
+                        setTrigram("all");
+                        setOnlySaved(false);
                       }}
                     >
                       {" 重置筛选 "}
@@ -805,7 +804,7 @@ export default function App(incoming: any = {}) {
                   </p>
                 </Show>
                 <div data-s-app="" class="hex-grid">
-                  <For each={filtered.value}>
+                  <For each={filtered()}>
                     {(h) => (
                       <article
                         data-s-app=""
@@ -848,36 +847,37 @@ export default function App(incoming: any = {}) {
                         <button
                           data-s-app=""
                           aria-label={
-                            (saved.value.includes(h.number)
-                              ? "取消收藏"
-                              : "收藏") +
+                            (saved().includes(h.number) ? "取消收藏" : "收藏") +
                             h.name +
                             "卦"
                           }
-                          class={classes("card-bookmark", {
-                            marked: saved.value.includes(h.number),
-                          })}
+                          class={[
+                            "card-bookmark",
+                            {
+                              marked: saved().includes(h.number),
+                            },
+                          ]}
                           onClick={() => {
-                            toggle(saved.value, h.number);
+                            setSaved(toggle(h.number));
                           }}
                         >
                           <Bookmark
                             size={14}
                             fill={
-                              saved.value.includes(h.number)
+                              saved().includes(h.number)
                                 ? "currentColor"
                                 : "none"
                             }
                           />
                         </button>
-                        <Show when={learned.value.includes(h.number)}>
+                        <Show when={learned().includes(h.number)}>
                           <CheckCircle2 size={13} class="learned-indicator" />
                         </Show>
                       </article>
                     )}
                   </For>
                 </div>
-                <Show when={!filtered.value.length}>
+                <Show when={!filtered().length}>
                   <div data-s-app="" class="empty-state">
                     <Search size={30} />
                     <h3 data-s-app="">{"暂未找到相应的卦"}</h3>
@@ -893,7 +893,7 @@ export default function App(incoming: any = {}) {
               </section>
             </div>
           </Show>
-          <Show when={selected.value}>
+          <Show when={selected()}>
             <div data-s-app="" class="page detail-page">
               <div data-s-app="" class="detail-nav">
                 <button
@@ -909,26 +909,26 @@ export default function App(incoming: any = {}) {
                 <div data-s-app="">
                   <button
                     data-s-app=""
-                    disabled={selected.value.number === 1}
+                    disabled={selected().number === 1}
                     aria-label="上一卦"
                     class="icon-button"
                     onClick={() => {
-                      openHex(hexagrams[selected.value.number - 2]);
+                      openHex(hexagrams[selected().number - 2]);
                     }}
                   >
                     <ChevronLeft size={18} />
                   </button>
                   <span data-s-app="">
-                    {selected.value.number}
+                    {selected().number}
                     {" / 64"}
                   </span>
                   <button
                     data-s-app=""
-                    disabled={selected.value.number === 64}
+                    disabled={selected().number === 64}
                     aria-label="下一卦"
                     class="icon-button"
                     onClick={() => {
-                      openHex(hexagrams[selected.value.number]);
+                      openHex(hexagrams[selected().number]);
                     }}
                   >
                     <ChevronRight size={18} />
@@ -937,89 +937,92 @@ export default function App(incoming: any = {}) {
               </div>
               <section data-s-app="" class="detail-heading">
                 <div data-s-app="" class="large-gua">
-                  <Hexagram bits={selected.value.bits} size="large" />
+                  <Hexagram bits={selected().bits} size="large" />
                 </div>
                 <div data-s-app="" class="detail-heading-copy">
                   <div data-s-app="" class="eyebrow rust">
                     {" 第 "}
-                    {String(selected.value.number).padStart(2, "0")}
+                    {String(selected().number).padStart(2, "0")}
                     {" 卦 · "}
-                    {selectedPalace.value.trigram.name}
+                    {selectedPalace().trigram.name}
                     {"宫"}
-                    {selectedPalace.value.trigram.element}
+                    {selectedPalace().trigram.element}
                     {" · "}
-                    {selectedPalace.value.type}
+                    {selectedPalace().type}
                   </div>
                   <h1 data-s-app="">
-                    {selected.value.fullName}
-                    <span data-s-app="">{selected.value.guide.theme}</span>
+                    {selected().fullName}
+                    <span data-s-app="">{selected().guide.theme}</span>
                   </h1>
                   <p data-s-app="">
-                    {selected.value.upper.name}
+                    {selected().upper.name}
                     {"上"}
-                    {selected.value.lower.name}
+                    {selected().lower.name}
                     {"下 · "}
-                    {selected.value.guide.tag}
+                    {selected().guide.tag}
                   </p>
                   <div data-s-app="" class="detail-actions">
                     <button
                       data-s-app=""
                       class="secondary"
                       onClick={() => {
-                        toggle(saved.value, selected.value.number);
+                        setSaved(toggle(selected().number));
                       }}
                     >
                       <Bookmark
                         size={15}
                         fill={
-                          saved.value.includes(selected.value.number)
+                          saved().includes(selected().number)
                             ? "currentColor"
                             : "none"
                         }
                       />
-                      {saved.value.includes(selected.value.number)
+                      {saved().includes(selected().number)
                         ? "已收藏"
                         : "收藏此卦"}
                     </button>
                     <button
                       data-s-app=""
-                      class={classes("secondary", {
-                        done: learned.value.includes(selected.value.number),
-                      })}
+                      class={[
+                        "secondary",
+                        {
+                          done: learned().includes(selected().number),
+                        },
+                      ]}
                       onClick={() => {
-                        toggle(learned.value, selected.value.number);
+                        setLearned(toggle(selected().number));
                       }}
                     >
                       <Check size={15} />
-                      {learned.value.includes(selected.value.number)
+                      {learned().includes(selected().number)
                         ? "已完成研习"
                         : "标记已研习"}
                     </button>
                   </div>
                 </div>
                 <span data-s-app="" class="ghost-symbol">
-                  {selected.value.symbol}
+                  {selected().symbol}
                 </span>
               </section>
               <div data-s-app="" class="page-tabs">
                 <button
                   data-s-app=""
-                  class={classes({
-                    active: detailTab.value === "study",
-                  })}
+                  class={{
+                    active: detailTab() === "study",
+                  }}
                   onClick={() => {
-                    detailTab.value = "study";
+                    setDetailTab("study");
                   }}
                 >
                   {" 卦象与经传"}
                 </button>
                 <button
                   data-s-app=""
-                  class={classes({
-                    active: detailTab.value === "lines",
-                  })}
+                  class={{
+                    active: detailTab() === "lines",
+                  }}
                   onClick={() => {
-                    detailTab.value = "lines";
+                    setDetailTab("lines");
                   }}
                 >
                   {" 爻辞详解 "}
@@ -1027,11 +1030,11 @@ export default function App(incoming: any = {}) {
                 </button>
                 <button
                   data-s-app=""
-                  class={classes({
-                    active: detailTab.value === "notes",
-                  })}
+                  class={{
+                    active: detailTab() === "notes",
+                  }}
                   onClick={() => {
-                    detailTab.value = "notes";
+                    setDetailTab("notes");
                   }}
                 >
                   {" 我的札记 "}
@@ -1040,7 +1043,7 @@ export default function App(incoming: any = {}) {
               </div>
               <div data-s-app="" class="reading-layout">
                 <div data-s-app="" class="reading-main">
-                  <Show when={detailTab.value === "study"}>
+                  <Show when={detailTab() === "study"}>
                     <Group>
                       <section
                         data-s-app=""
@@ -1052,12 +1055,10 @@ export default function App(incoming: any = {}) {
                         </div>
                         <h2 data-s-app="">{"这一卦，讲什么？"}</h2>
                         <p data-s-app="" class="prose">
-                          {selected.value.guide.overview}
+                          {selected().guide.overview}
                         </p>
                         <div data-s-app="" class="trigram-pair">
-                          <For
-                            each={[selected.value.upper, selected.value.lower]}
-                          >
+                          <For each={[selected().upper, selected().lower]}>
                             {(t, i) => (
                               <div data-s-app="">
                                 <span data-s-app="">{t.symbol}</span>
@@ -1090,7 +1091,7 @@ export default function App(incoming: any = {}) {
                           <Feather size={19} />
                           <div data-s-app="">
                             <b data-s-app="">{"把卦义带回日常"}</b>
-                            <p data-s-app="">{selected.value.guide.practice}</p>
+                            <p data-s-app="">{selected().guide.practice}</p>
                           </div>
                         </div>
                       </section>
@@ -1104,7 +1105,7 @@ export default function App(incoming: any = {}) {
                         </div>
                         <h2 data-s-app="">{"卦辞"}</h2>
                         <blockquote data-s-app="">
-                          {selected.value.guaci}
+                          {selected().guaci}
                         </blockquote>
                         <p data-s-app="" class="prose">
                           {
@@ -1113,13 +1114,13 @@ export default function App(incoming: any = {}) {
                         </p>
                         <h3 data-s-app="">{"彖传 · 从整体解释卦义"}</h3>
                         <p data-s-app="" class="original-text">
-                          {selected.value.tuan}
+                          {selected().tuan}
                         </p>
                         <p data-s-app="" class="prose">
                           {" 对照上下卦的“"}
-                          {selected.value.lower.nature}
+                          {selected().lower.nature}
                           {"”与“"}
-                          {selected.value.upper.nature}
+                          {selected().upper.nature}
                           {
                             "”，再找出彖传如何解释卦名和卦辞。重卦里既有内外之别，也有事情发展的不同层次，不宜把一个自然物象直接等同于现实结局。 "
                           }
@@ -1135,13 +1136,13 @@ export default function App(incoming: any = {}) {
                         </div>
                         <h2 data-s-app="">{"大象传"}</h2>
                         <blockquote data-s-app="">
-                          {selected.value.xiang[0]}
+                          {selected().xiang[0]}
                         </blockquote>
                         <p data-s-app="" class="prose">
                           {" 大象由"}
-                          {selected.value.upper.image}
+                          {selected().upper.image}
                           {"与"}
-                          {selected.value.lower.image}
+                          {selected().lower.image}
                           {
                             "的关系取法，把自然变化转成修身与处事的提醒。阅读时可依次问：看见了什么自然结构？古人由此提出什么行动？放在今天有哪些适用条件？ "
                           }
@@ -1150,7 +1151,7 @@ export default function App(incoming: any = {}) {
                           data-s-app=""
                           class="text-button rust"
                           onClick={() => {
-                            detailTab.value = "lines";
+                            setDetailTab("lines");
                             scrollToReading();
                           }}
                         >
@@ -1158,7 +1159,7 @@ export default function App(incoming: any = {}) {
                           <ArrowRight size={16} />
                         </button>
                       </section>
-                      <Show when={selected.value.wenyan?.length}>
+                      <Show when={selected().wenyan?.length}>
                         <section
                           data-s-app=""
                           ref={revealNode()}
@@ -1168,7 +1169,7 @@ export default function App(incoming: any = {}) {
                             <summary data-s-app="">
                               {"文言传 · 展开阅读"}
                             </summary>
-                            <For each={selected.value.wenyan}>
+                            <For each={selected().wenyan}>
                               {(w, i) => (
                                 <p data-s-app="" class="original-text">
                                   {w}
@@ -1180,7 +1181,7 @@ export default function App(incoming: any = {}) {
                       </Show>
                     </Group>
                   </Show>
-                  <Show when={detailTab.value === "lines"}>
+                  <Show when={detailTab() === "lines"}>
                     <Group>
                       <div data-s-app="" class="section-intro">
                         <div data-s-app="" class="eyebrow rust">
@@ -1193,7 +1194,7 @@ export default function App(incoming: any = {}) {
                           }
                         </p>
                       </div>
-                      <For each={selected.value.yaoci.slice(0, 6)}>
+                      <For each={selected().yaoci.slice(0, 6)}>
                         {(y, i) => (
                           <section
                             data-s-app=""
@@ -1206,45 +1207,43 @@ export default function App(incoming: any = {}) {
                               </span>
                               <h3 data-s-app="">{y.position}</h3>
                               <span data-s-app="" class="line-tag">
-                                {selected.value.bits[i()] ? "阳爻" : "阴爻"}
+                                {selected().bits[i()] ? "阳爻" : "阴爻"}
                                 {[1, 4].includes(i()) ? " · 得中" : ""}
                               </span>
                             </div>
                             <blockquote data-s-app="">{y.text}</blockquote>
                             <div data-s-app="" class="small-xiang">
                               <b data-s-app="">{"小象曰"}</b>
-                              <p data-s-app="">
-                                {selected.value.xiang[i() + 1]}
-                              </p>
+                              <p data-s-app="">{selected().xiang[i() + 1]}</p>
                             </div>
                             <h4 data-s-app="">{"白话理解"}</h4>
                             <p data-s-app="" class="prose">
-                              {lineStudy(selected.value, i()).gloss}
+                              {lineStudy(selected(), i()).gloss}
                             </p>
                             <h4 data-s-app="">{"从爻位再看一层"}</h4>
                             <p data-s-app="">
-                              {lineStudy(selected.value, i()).position}
+                              {lineStudy(selected(), i()).position}
                             </p>
                             <p data-s-app="" class="structure-note">
-                              {lineStudy(selected.value, i()).structure}
+                              {lineStudy(selected(), i()).structure}
                             </p>
                           </section>
                         )}
                       </For>
-                      <Show when={selected.value.yaoci.length > 6}>
+                      <Show when={selected().yaoci.length > 6}>
                         <section
                           data-s-app=""
                           ref={revealNode()}
                           class="reading-section"
                         >
                           <h3 data-s-app="">
-                            {selected.value.yaoci[6].position}
+                            {selected().yaoci[6].position}
                             {" · 特别用辞"}
                           </h3>
                           <blockquote data-s-app="">
-                            {selected.value.yaoci[6].text}
+                            {selected().yaoci[6].text}
                           </blockquote>
-                          <p data-s-app="">{selected.value.xiang[7]}</p>
+                          <p data-s-app="">{selected().xiang[7]}</p>
                           <p data-s-app="" class="muted">
                             {
                               " 用九、用六为乾坤特有，不是第七条爻；应与六个爻位分别理解。 "
@@ -1254,7 +1253,7 @@ export default function App(incoming: any = {}) {
                       </Show>
                     </Group>
                   </Show>
-                  <Show when={detailTab.value === "notes"}>
+                  <Show when={detailTab() === "notes"}>
                     <Group>
                       <div data-s-app="" class="section-intro">
                         <div data-s-app="" class="eyebrow rust">
@@ -1268,26 +1267,26 @@ export default function App(incoming: any = {}) {
                         </p>
                       </div>
                       <label data-s-app="" for="hex-note" class="note-label">
-                        {selected.value.fullName}
+                        {selected().fullName}
                         {" · 研习笔记"}
                       </label>
                       <textarea
                         data-s-app=""
                         id="hex-note"
-                        value={note.value}
+                        value={note()}
                         placeholder={
                           "今天读到哪一句？\\n\\n经文原句：\\n我的理解：\\n仍有疑问：\\n准备实践的一件事："
                         }
                         class="note-editor"
                         onInput={($event) => {
-                          note.value = $event.currentTarget.value;
+                          updateNote($event.currentTarget.value);
                         }}
                       />
                       <div data-s-app="" class="note-footer">
                         <span data-s-app="">
                           <CheckCircle2 size={14} />
                           {" 当前浏览器自动保存 · "}
-                          {note.value.length}
+                          {note().length}
                           {" 字"}
                         </span>
                         <button
@@ -1305,12 +1304,12 @@ export default function App(incoming: any = {}) {
                     {" 古经原文："}
                     <a
                       data-s-app=""
-                      href={selected.value.source}
+                      href={selected().source}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       {"维基文库《周易 · "}
-                      {selected.value.name}
+                      {selected().name}
                       {"》 "}
                       <ExternalLink size={11} />
                     </a>
@@ -1341,7 +1340,7 @@ export default function App(incoming: any = {}) {
               </div>
             </div>
           </Show>
-          <Show when={view.value === "notebook" && !selected.value}>
+          <Show when={view() === "notebook" && !selected()}>
             <div data-s-app="" class="page notebook-page">
               <div data-s-app="" class="page-heading">
                 <div data-s-app="" class="eyebrow rust">
@@ -1359,28 +1358,28 @@ export default function App(incoming: any = {}) {
                 <div data-s-app="">
                   <span data-s-app="">{"研习进度"}</span>
                   <strong data-s-app="">
-                    {learned.value.length}
+                    {learned().length}
                     <small data-s-app="">{"/ 64 卦"}</small>
                   </strong>
                 </div>
                 <div data-s-app="">
                   <span data-s-app="">{"我的收藏"}</span>
                   <strong data-s-app="">
-                    {saved.value.length}
+                    {saved().length}
                     <small data-s-app="">{"卦"}</small>
                   </strong>
                 </div>
                 <div data-s-app="">
                   <span data-s-app="">{"研习札记"}</span>
                   <strong data-s-app="">
-                    {noteEntries.value.length}
+                    {noteEntries().length}
                     <small data-s-app="">{"篇"}</small>
                   </strong>
                 </div>
                 <div data-s-app="">
                   <span data-s-app="">{"待读之卦"}</span>
                   <strong data-s-app="">
-                    {64 - learned.value.length}
+                    {64 - learned().length}
                     <small data-s-app="">{"卦"}</small>
                   </strong>
                 </div>
@@ -1394,7 +1393,7 @@ export default function App(incoming: any = {}) {
                   data-s-app=""
                   class="secondary"
                   onClick={() => {
-                    importEl.value.click();
+                    importEl.click();
                   }}
                 >
                   <Plus size={15} />
@@ -1402,7 +1401,9 @@ export default function App(incoming: any = {}) {
                 </button>
                 <input
                   data-s-app=""
-                  ref={nodeRef(importEl)}
+                  ref={(el) => {
+                    importEl = el;
+                  }}
                   type="file"
                   accept=".json,application/json"
                   hidden={true}
@@ -1412,10 +1413,10 @@ export default function App(incoming: any = {}) {
               <section data-s-app="" class="notebook-section">
                 <h2 data-s-app="">
                   {" 收藏的卦 "}
-                  <span data-s-app="">{saved.value.length}</span>
+                  <span data-s-app="">{saved().length}</span>
                 </h2>
                 <Show
-                  when={saved.value.length}
+                  when={saved().length}
                   fallback={
                     <div data-s-app="" class="empty-state">
                       <Bookmark size={28} />
@@ -1435,9 +1436,7 @@ export default function App(incoming: any = {}) {
                 >
                   <div data-s-app="" class="saved-list">
                     <For
-                      each={hexagrams.filter((h) =>
-                        saved.value.includes(h.number),
-                      )}
+                      each={hexagrams.filter((h) => saved().includes(h.number))}
                     >
                       {(h) => (
                         <button
@@ -1461,10 +1460,10 @@ export default function App(incoming: any = {}) {
               <section data-s-app="" class="notebook-section">
                 <h2 data-s-app="">
                   {" 我的札记 "}
-                  <span data-s-app="">{noteEntries.value.length}</span>
+                  <span data-s-app="">{noteEntries().length}</span>
                 </h2>
                 <Show
-                  when={noteEntries.value.length}
+                  when={noteEntries().length}
                   fallback={
                     <div data-s-app="" class="empty-state">
                       <Feather size={27} />
@@ -1475,7 +1474,7 @@ export default function App(incoming: any = {}) {
                   }
                 >
                   <div data-s-app="" class="note-list">
-                    <For each={noteEntries.value}>
+                    <For each={noteEntries()}>
                       {(h) => (
                         <button
                           data-s-app=""
@@ -1484,7 +1483,7 @@ export default function App(incoming: any = {}) {
                           }}
                         >
                           <h3 data-s-app="">{h.fullName}</h3>
-                          <p data-s-app="">{notes.value[h.number]}</p>
+                          <p data-s-app="">{notes()[h.number]}</p>
                           <span data-s-app="">
                             {"继续书写 "}
                             <Feather size={14} />
@@ -1497,7 +1496,7 @@ export default function App(incoming: any = {}) {
               </section>
             </div>
           </Show>
-          <Show when={view.value === "sources" && !selected.value}>
+          <Show when={view() === "sources" && !selected()}>
             <div data-s-app="" class="page sources-page">
               <div data-s-app="" class="page-heading">
                 <div data-s-app="" class="eyebrow rust">
@@ -1649,7 +1648,7 @@ export default function App(incoming: any = {}) {
               >
                 {"我的研习"}
               </button>
-              <Show when={view.value !== "ziwei"}>
+              <Show when={view() !== "ziwei"}>
                 <button
                   data-s-app=""
                   onClick={() => {
@@ -1665,9 +1664,9 @@ export default function App(incoming: any = {}) {
         </main>
         <nav
           data-s-app=""
-          style={cssValues({
-            gridTemplateColumns: `repeat(${navigation.length},1fr)`,
-          })}
+          style={{
+            "grid-template-columns": `repeat(${navigation.length},1fr)`,
+          }}
           aria-label="手机快捷导航"
           class="mobile-quick-nav"
         >
@@ -1675,9 +1674,9 @@ export default function App(incoming: any = {}) {
             {(n) => (
               <button
                 data-s-app=""
-                class={classes({
-                  active: view.value === n.key,
-                })}
+                class={{
+                  active: view() === n.key,
+                }}
                 onClick={() => {
                   go(n.key);
                 }}
@@ -1689,15 +1688,15 @@ export default function App(incoming: any = {}) {
           </For>
         </nav>
         <Group>
-          <Show when={toast.value}>
+          <Show when={toast()}>
             <div
               data-s-app=""
-              ref={transitionText("toast", () => toast.value)}
+              ref={transitionText("toast", () => toast())}
               role="status"
               class="toast-message"
             >
               <CheckCircle2 size={17} />
-              {toast.value}
+              {toast()}
             </div>
           </Show>
         </Group>

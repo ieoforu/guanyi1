@@ -11,7 +11,7 @@ export default function ZiweiNatalMetadataReview(incoming: any = {}) {
         <details
           data-s-ziweinatalmetadatareview=""
           aria-label="本命显示资料逐项核对"
-          class={"znmr " + sx.znmr}
+          class={["znmr", sx.znmr]}
         >
           <summary data-s-ziweinatalmetadatareview="">
             {"本命显示资料：逐项核对"}

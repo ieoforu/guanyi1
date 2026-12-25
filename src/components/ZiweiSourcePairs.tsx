@@ -21,7 +21,7 @@ export default function ZiweiSourcePairs(incoming: any = {}) {
 
   return (
     <>
-      <details data-s-ziweisourcepairs="" class={"zw-pairs " + sx.zwPairs}>
+      <details data-s-ziweisourcepairs="" class={["zw-pairs", sx.zwPairs]}>
         <summary data-s-ziweisourcepairs="">
           {"对星是否一起出现：逐对核对位置"}
         </summary>

@@ -4,8 +4,6 @@ import {
   draft as mutableCell,
   derived,
   observe,
-  classes,
-  cssValues,
   toNumber,
   toggleChoice,
 } from "../state";
@@ -237,10 +235,10 @@ export default function ZiweiBaseChart(incoming: any = {}) {
         data-s-ziweibasechart=""
         id="zw-basechart"
         aria-labelledby="zw-base-title"
-        class={"zb-section " + sx.zbSection}
+        class={["zb-section", sx.zbSection]}
       >
-        <header data-s-ziweibasechart="" class={"zb-heading " + sx.zbHeading}>
-          <p data-s-ziweibasechart="" class={"zb-eyebrow " + sx.zbEyebrow}>
+        <header data-s-ziweibasechart="" class={["zb-heading", sx.zbHeading]}>
+          <p data-s-ziweibasechart="" class={["zb-eyebrow", sx.zbEyebrow]}>
             {"从一条规则，看懂一步计算"}
           </p>
           <h2 data-s-ziweibasechart="" id="zw-base-title">
@@ -260,7 +258,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
           data-s-ziweibasechart=""
           role="group"
           aria-label="基础试算教学示例"
-          class={"zb-examples " + sx.zbExamples}
+          class={["zb-examples", sx.zbExamples]}
         >
           <span data-s-ziweibasechart="">{"先看一个示例"}</span>
           <button
@@ -296,10 +294,10 @@ export default function ZiweiBaseChart(incoming: any = {}) {
             {"闰月 · 需复核"}
           </button>
         </div>
-        <div data-s-ziweibasechart="" class={"zb-layout " + sx.zbLayout}>
+        <div data-s-ziweibasechart="" class={["zb-layout", sx.zbLayout]}>
           <form
             data-s-ziweibasechart=""
-            class={"zb-form " + sx.zbForm}
+            class={["zb-form", sx.zbForm]}
             onSubmit={($event) => {
               $event.preventDefault();
               calculate();
@@ -307,7 +305,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
           >
             <label
               data-s-ziweibasechart=""
-              class={"zb-mode-label " + sx.zbModeLabel}
+              class={["zb-mode-label", sx.zbModeLabel]}
             >
               {"试算内容"}
               <select
@@ -328,7 +326,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
             <Show when={chartMode.value === "major"}>
               <div
                 data-s-ziweibasechart=""
-                class={"zb-form-row " + sx.zbFormRow}
+                class={["zb-form-row", sx.zbFormRow]}
               >
                 <label data-s-ziweibasechart="">
                   {"本次采用的生年干"}
@@ -370,7 +368,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
               </div>
             </Show>
             <Show when={chartMode.value === "major"}>
-              <p data-s-ziweibasechart="" class={"zb-note " + sx.zbNote}>
+              <p data-s-ziweibasechart="" class={["zb-note", sx.zbNote]}>
                 {starInput.value.yearBasis === "candidate-lunar-year"
                   ? "按所选候选的农历" +
                     starInput.value.lunarYear +
@@ -378,12 +376,12 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                   : "生年干须明确提供；不按公历年或生肖猜填。农历日需与实际年月核对。"}
               </p>
             </Show>
-            <p data-s-ziweibasechart="" class={"zb-note " + sx.zbNote}>
+            <p data-s-ziweibasechart="" class={["zb-note", sx.zbNote]}>
               {
                 "默认值为教学示例，请按已核实资料选择。这里不把公历月份换成农历，也不从钟表时间推定时辰。"
               }
             </p>
-            <div data-s-ziweibasechart="" class={"zb-form-row " + sx.zbFormRow}>
+            <div data-s-ziweibasechart="" class={["zb-form-row", sx.zbFormRow]}>
               <label data-s-ziweibasechart="">
                 {"已确认的农历月份"}
                 <select
@@ -427,12 +425,12 @@ export default function ZiweiBaseChart(incoming: any = {}) {
             </div>
             <fieldset data-s-ziweibasechart="">
               <legend data-s-ziweibasechart="">{"已确认或待比较的时辰"}</legend>
-              <p data-s-ziweibasechart="" class={"zb-note " + sx.zbNote}>
+              <p data-s-ziweibasechart="" class={["zb-note", sx.zbNote]}>
                 {"不确定时可以多选，每个候选单独计算。"}
               </p>
               <div
                 data-s-ziweibasechart=""
-                class={"zb-hour-grid " + sx.zbHourGrid}
+                class={["zb-hour-grid", sx.zbHourGrid]}
               >
                 <For each={ZIWEI_BRANCHES}>
                   {(hour, i) => (
@@ -469,12 +467,12 @@ export default function ZiweiBaseChart(incoming: any = {}) {
             </fieldset>
             <div
               data-s-ziweibasechart=""
-              class={"zb-form-actions " + sx.zbFormActions}
+              class={["zb-form-actions", sx.zbFormActions]}
             >
               <button
                 data-s-ziweibasechart=""
                 type="submit"
-                class={"zb-primary " + sx.zbPrimary}
+                class={["zb-primary", sx.zbPrimary]}
               >
                 {"计算基础宫位"}
               </button>
@@ -492,7 +490,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
               <p
                 data-s-ziweibasechart=""
                 role="alert"
-                class={"zb-error " + sx.zbError}
+                class={["zb-error", sx.zbError]}
               >
                 {error.value}
               </p>
@@ -501,13 +499,13 @@ export default function ZiweiBaseChart(incoming: any = {}) {
               <p
                 data-s-ziweibasechart=""
                 role="status"
-                class={"zb-note " + sx.zbNote}
+                class={["zb-note", sx.zbNote]}
               >
                 {notice.value}
               </p>
             </Show>
           </form>
-          <div data-s-ziweibasechart="" class={"zb-output " + sx.zbOutput}>
+          <div data-s-ziweibasechart="" class={["zb-output", sx.zbOutput]}>
             <Show
               when={!result.value}
               fallback={
@@ -518,7 +516,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                       <Group>
                         <div
                           data-s-ziweibasechart=""
-                          class={"zb-output-heading " + sx.zbOutputHeading}
+                          class={["zb-output-heading", sx.zbOutputHeading]}
                         >
                           <span data-s-ziweibasechart="">
                             {"命宫在"}
@@ -540,7 +538,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                         <Show when={result.value.candidates.length > 1}>
                           <div
                             data-s-ziweibasechart=""
-                            class={"zb-candidates " + sx.zbCandidates}
+                            class={["zb-candidates", sx.zbCandidates]}
                           >
                             <p data-s-ziweibasechart="">
                               {result.value.candidates.length}
@@ -548,7 +546,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                             </p>
                             <p
                               data-s-ziweibasechart=""
-                              class={"zb-note " + sx.zbNote}
+                              class={["zb-note", sx.zbNote]}
                             >
                               {result.value.uncertainty}
                             </p>
@@ -585,20 +583,24 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                           data-s-ziweibasechart=""
                           role="group"
                           aria-label="命宫身宫十二宫基础试算图，地支位置固定"
-                          class={classes("zb-chart", sx.zbChart, {
-                            "has-major-stars": !!active.value.majorStars,
-                          })}
+                          class={[
+                            "zb-chart",
+                            sx.zbChart,
+                            {
+                              "has-major-stars": !!active.value.majorStars,
+                            },
+                          ]}
                         >
                           <For each={active.value.palaces}>
                             {(p) => (
                               <button
                                 data-s-ziweibasechart=""
-                                style={cssValues({
-                                  gridRow:
+                                style={{
+                                  "grid-row":
                                     ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
-                                  gridColumn:
+                                  "grid-column":
                                     ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
-                                })}
+                                }}
                                 aria-label={
                                   p.name +
                                   "在" +
@@ -610,10 +612,10 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                                     ? "true"
                                     : "false"
                                 }
-                                class={classes({
+                                class={{
                                   "is-life": p.name === "命宫",
                                   "is-body": p.isBody,
-                                })}
+                                }}
                                 onClick={() => {
                                   focusedBranch.value = p.branchIndex;
                                 }}
@@ -655,7 +657,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                           </For>
                           <div
                             data-s-ziweibasechart=""
-                            class={"zb-chart-center " + sx.zbChartCenter}
+                            class={["zb-chart-center", sx.zbChartCenter]}
                           >
                             <span data-s-ziweibasechart="">
                               {active.value.hour}
@@ -671,7 +673,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                         </div>
                         <p
                           data-s-ziweibasechart=""
-                          class={"zb-chart-key " + sx.zbChartKey}
+                          class={["zb-chart-key", sx.zbChartKey]}
                         >
                           <span data-s-ziweibasechart="">{"金色：命宫"}</span>
                           <span data-s-ziweibasechart="">
@@ -682,7 +684,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                           <p
                             data-s-ziweibasechart=""
                             aria-live="polite"
-                            class={"zb-focused " + sx.zbFocused}
+                            class={["zb-focused", sx.zbFocused]}
                           >
                             {focused.value.name}
                             {"在"}
@@ -736,7 +738,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                             </div>
                             <p
                               data-s-ziweibasechart=""
-                              class={"zb-note " + sx.zbNote}
+                              class={["zb-note", sx.zbNote]}
                             >
                               {result.value.differences.length}
                               {
@@ -763,7 +765,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                           </ol>
                           <p
                             data-s-ziweibasechart=""
-                            class={"zb-note " + sx.zbNote}
+                            class={["zb-note", sx.zbNote]}
                           >
                             {result.value.version}
                             {" · 固定转录版本 "}
@@ -778,7 +780,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                             </summary>
                             <p
                               data-s-ziweibasechart=""
-                              class={"zb-note " + sx.zbNote}
+                              class={["zb-note", sx.zbNote]}
                             >
                               {"命宫"}
                               {active.value.fiveElement.ganzhi}
@@ -819,7 +821,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                             </div>
                             <p
                               data-s-ziweibasechart=""
-                              class={"zb-note " + sx.zbNote}
+                              class={["zb-note", sx.zbNote]}
                             >
                               {result.value.majorSource.title}
                               {
@@ -833,13 +835,16 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                               href={result.value.majorSource.url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              class={"zb-source-link " + sx.zbSourceLink}
+                              class={["zb-source-link", sx.zbSourceLink]}
                             >
                               {"查看研究来源"}
                             </a>
                           </details>
                         </Show>
-                        <p data-s-ziweibasechart="" class="zb-note zb-boundary">
+                        <p
+                          data-s-ziweibasechart=""
+                          class={["zb-note zb-boundary", sx.zbNote]}
+                        >
                           {result.value.boundary}
                         </p>
                       </Group>
@@ -849,7 +854,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                   <div data-s-ziweibasechart="" role="status" class="zb-held">
                     <h3 data-s-ziweibasechart="">{"这一步，先留待核实。"}</h3>
                     <p data-s-ziweibasechart="">{result.value.reason}</p>
-                    <p data-s-ziweibasechart="" class={"zb-note " + sx.zbNote}>
+                    <p data-s-ziweibasechart="" class={["zb-note", sx.zbNote]}>
                       {
                         "未安置命身十二宫，也未生成任何判断。可以导出本次暂停原因。"
                       }
@@ -862,7 +867,7 @@ export default function ZiweiBaseChart(incoming: any = {}) {
                 <span
                   data-s-ziweibasechart=""
                   aria-hidden="true"
-                  class={"zb-empty-symbol " + sx.zbEmptySymbol}
+                  class={["zb-empty-symbol", sx.zbEmptySymbol]}
                 >
                   {"寅"}
                 </span>

@@ -35,7 +35,7 @@ export default function ZiweiFlowMethodReview(incoming: any = {}) {
         <section
           data-s-ziweiflowmethodreview=""
           aria-label="时间体系差异与采用范围"
-          class={"zfm " + sx.zfm}
+          class={["zfm", sx.zfm]}
         >
           <h4 data-s-ziweiflowmethodreview="">{"时间口径，先分清再合读"}</h4>
           <p data-s-ziweiflowmethodreview="">{props.review.summary}</p>
@@ -64,7 +64,7 @@ export default function ZiweiFlowMethodReview(incoming: any = {}) {
                 <section
                   data-s-ziweiflowmethodreview=""
                   aria-label={f.label + "的计算口径对照"}
-                  class={"zfm-layer " + sx.zfmLayer}
+                  class={["zfm-layer", sx.zfmLayer]}
                 >
                   <h5 data-s-ziweiflowmethodreview="">
                     {f.label}

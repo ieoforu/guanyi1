@@ -6,7 +6,6 @@ import {
   observe,
   onMount,
   onCleanup,
-  makeEmitter,
 } from "../state";
 import { sx } from "./ZiweiVerification.stylex";
 import { Group } from "../ui";
@@ -43,7 +42,6 @@ export default function ZiweiVerification(incoming: any = {}) {
     { incomplete: false, demo: false, records: (() => [])() },
     incoming,
   );
-  const emit = makeEmitter(props);
   const requested =
     props.requestedEvents?.length === 1 ? props.requestedEvents[0].id : "";
   const initial =
@@ -68,7 +66,7 @@ export default function ZiweiVerification(incoming: any = {}) {
   function mergeAnswers(records) {
     answers.value = {};
     reset();
-    emit("update-records", records);
+    props.onUpdateRecords?.(records);
   }
   const ordered = derived(() =>
     [...props.records].sort((a, b) => b.start.localeCompare(a.start)),
@@ -154,7 +152,7 @@ export default function ZiweiVerification(incoming: any = {}) {
     return ++generation;
   }
   function commit(records, message) {
-    emit("update-records", records);
+    props.onUpdateRecords?.(records);
     baseline.value = "";
     confirmed.value = false;
     notice.value = message;
@@ -261,7 +259,7 @@ export default function ZiweiVerification(incoming: any = {}) {
       <section
         data-s-ziweiverification=""
         aria-label="前瞻检验"
-        class={"zverify " + sx.zverify}
+        class={["zverify", sx.zverify]}
       >
         <header data-s-ziweiverification="">
           <small data-s-ziweiverification="">
@@ -732,7 +730,7 @@ export default function ZiweiVerification(incoming: any = {}) {
                   <Show when={g.scored}>
                     <div
                       data-s-ziweiverification=""
-                      class={"stats " + sx.stats}
+                      class={["stats", sx.stats]}
                     >
                       <For
                         each={Object.entries({

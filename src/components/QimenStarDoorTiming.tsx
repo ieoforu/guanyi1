@@ -1,11 +1,14 @@
+import type { Timing } from "./qimenReportTypes";
 import { sx } from "./QimenStarDoorTiming.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
 
 import "./QimenStarDoorTiming.css";
-export default function QimenStarDoorTiming(incoming: any = {}) {
-  const props = incoming;
-  const status = (met) =>
+
+export default function QimenStarDoorTiming(props: {
+  starDoor?: Timing["starDoorTiming"];
+}) {
+  const status = (met: boolean | null) =>
     met === true
       ? "前序已通过，仍未采用"
       : met === false
@@ -17,7 +20,7 @@ export default function QimenStarDoorTiming(incoming: any = {}) {
       <Show when={props.starDoor}>
         <details
           data-s-qimenstardoortiming=""
-          class={"qm-star-door-timing " + sx.qmStarDoorTiming}
+          class={["qm-star-door-timing", sx.qmStarDoorTiming]}
         >
           <summary data-s-qimenstardoortiming="">
             {"星门五行比较 · 后续取法的对象"}

@@ -1,20 +1,19 @@
 import { sx } from "./ZiweiTopicReadingSection.stylex";
 import { Show, merge } from "solid-js";
-import { cell, onMount, onCleanup, makeEmitter, nodeRef } from "../state";
+import { cell, onMount, onCleanup, nodeRef } from "../state";
 
 import "./ZiweiTopicReadingSection.css";
 export default function ZiweiTopicReadingSection(incoming: any = {}) {
   const props = merge({ active: false }, incoming);
-  const emit = makeEmitter(props);
   const heading = cell(null);
   onMount(() =>
-    emit("heading", {
+    props.onHeading?.({
       id: props.section.id,
       element: heading.value,
     }),
   );
   onCleanup(() =>
-    emit("heading", {
+    props.onHeading?.({
       id: props.section.id,
       element: null,
     }),
@@ -22,7 +21,7 @@ export default function ZiweiTopicReadingSection(incoming: any = {}) {
 
   return (
     <>
-      <header data-s-ziweitopicreadingsection="" class={"ztrs " + sx.ztrs}>
+      <header data-s-ziweitopicreadingsection="" class={["ztrs", sx.ztrs]}>
         <h3
           data-s-ziweitopicreadingsection=""
           ref={nodeRef(heading)}
@@ -36,7 +35,7 @@ export default function ZiweiTopicReadingSection(incoming: any = {}) {
             data-s-ziweitopicreadingsection=""
             type="button"
             onClick={() => {
-              emit("return-navigation");
+              props.onReturnNavigation?.();
             }}
           >
             {"返回章节导航"}

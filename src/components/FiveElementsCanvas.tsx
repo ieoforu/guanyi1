@@ -1,6 +1,6 @@
 import { sx } from "./FiveElementsCanvas.stylex";
 import { merge } from "solid-js";
-import { cell, observe, onMount, onCleanup, classes, nodeRef } from "../state";
+import { cell, observe, onMount, onCleanup, nodeRef } from "../state";
 
 import "./FiveElementsCanvas.css";
 export default function FiveElementsCanvas(incoming: any = {}) {
@@ -197,9 +197,13 @@ export default function FiveElementsCanvas(incoming: any = {}) {
         ref={nodeRef(canvas)}
         role="img"
         aria-label="五行相生相克动态图：木生火、火生土、土生金、金生水、水生木；木克土、土克水、水克火、火克金、金克木"
-        class={classes("five-elements-canvas", sx.fiveElementsCanvas, {
-          compact: props.compact,
-        })}
+        class={[
+          "five-elements-canvas",
+          sx.fiveElementsCanvas,
+          {
+            compact: props.compact,
+          },
+        ]}
       />
     </>
   );

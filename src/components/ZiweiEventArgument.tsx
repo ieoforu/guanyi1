@@ -41,7 +41,7 @@ export default function ZiweiEventArgument(incoming: any = {}) {
         <details
           data-s-ziweieventargument=""
           aria-label={props.argument.topicName + "事件的论证链"}
-          class={"zca " + sx.zca}
+          class={["zca", sx.zca]}
         >
           <summary data-s-ziweieventargument="">{props.argument.title}</summary>
           <p data-s-ziweieventargument="">{props.argument.retained}</p>

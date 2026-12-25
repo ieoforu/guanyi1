@@ -21,10 +21,19 @@ npm run dev
 npm test
 npm run typecheck
 npm run build
+npm run verify:chunks
+npm run verify:citations
 npm run preview
 ```
 
 `dist/` 是可直接放到静态网站服务器的成品。使用散列路由，无需服务端路由重写。不要直接双击 `index.html`，请通过本地服务器打开。
+
+## 前端维护
+
+- 首页、易经、奇门、紫微公开排盘及私人工作台使用 Solid 2。用 `createSignal` 保存独立状态，用 `createStore` 的草稿更新表单。写入后同一事件内仍可能读到旧值，排盘、存档和恢复历史时要传入本次提交的数据。依赖布局的工作放在 `onSettled` 中。
+- `src/ui.tsx` 使用 `lazy`、`Loading`、`Errored` 管理分包加载。静态选项直接绑定 `value`。整组选项会替换的下拉框使用 `src/dom.ts` 的 `selectValue`，防止浏览器把仍然有效的选中项重置为第一项。
+- 组件原子样式在 `*.stylex.ts` 中声明。同一元素的多个 StyleX 样式通过一次 `stylex.attrs` 合并，保留的布局类名和动态状态用 Solid 的 `class` 数组或对象组合。跨组件选择器、动效和部分响应式覆盖仍在 CSS 中。两个 HTML 入口先声明 `@layer base`，再加载 StyleX 和组件覆盖样式。`verify:chunks` 检查两个入口的样式和分包。
+- 未接入网站入口的部分紫微研究面板仍使用 `src/state.ts` 的同步状态适配，供查星、分层导航及研究测试使用。面板需要保留所选行的对象引用。迁移时应同时验证切换命盘后旧操作失效、卸载时中止计算和返回定位。
 
 ## 奇门遁甲
 

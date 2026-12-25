@@ -1,16 +1,18 @@
+import type { SavedRecord } from "./qimenReportTypes";
 import { sx } from "./QimenIndependentReadings.stylex";
 import { For, Show } from "solid-js";
 import QimenReadingComparison from "./QimenReadingComparison.tsx";
 import "./QimenIndependentReadings.css";
-export default function QimenIndependentReadings(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenIndependentReadings(props: {
+  record: SavedRecord;
+}) {
   return (
     <>
       <Show when={props.record?.readings?.length}>
         <details
           data-s-qimenindependentreadings=""
-          class={"qm-independent " + sx.qmIndependent}
+          class={["qm-independent", sx.qmIndependent]}
         >
           <summary data-s-qimenindependentreadings="">
             {"已封存的独立解读 · "}

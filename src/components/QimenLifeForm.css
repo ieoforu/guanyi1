@@ -4,24 +4,6 @@
 .life[data-s-qimenlifeform] > * {
   min-width: 0;
 }
-.topics[data-s-qimenlifeform] {
-  margin: 18px 0;
-}
-.life button[data-s-qimenlifeform]:not(.origin-gold-button) {
-  background: transparent;
-  border: 1px solid #aa936042;
-  border-radius: 3px;
-  padding: 10px;
-  color: #c4b79e;
-  font-size: 14px;
-  min-height: 44px;
-}
-.life button[aria-pressed="true"][data-s-qimenlifeform],
-.life button[data-s-qimenlifeform]:not(.origin-gold-button):hover {
-  background: #bc9e5a18;
-  border-color: #c6a766;
-  color: #efd297;
-}
 .life p[data-s-qimenlifeform] {
   font-size: 13px;
   line-height: 1.9;
@@ -43,29 +25,12 @@
   font-size: 14px;
   line-height: 1.65;
 }
-.life .days[data-s-qimenlifeform] {
-  margin-top: -16px;
-  display: flex;
-  gap: 10px;
-}
-.life .days button[data-s-qimenlifeform] {
-  font-size: 13px;
-  flex: 1;
-}
 .life .qm-error[data-s-qimenlifeform] {
   color: #efab97;
 }
 @media (max-width: 760px) {
   .life[data-s-qimenlifeform] {
     gap: 28px;
-  }
-  .topics[data-s-qimenlifeform] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .life .topics button[data-s-qimenlifeform] {
-    font-size: 13px;
-    padding: 6px 2px;
   }
   .life input[data-s-qimenlifeform],
   .life textarea[data-s-qimenlifeform],

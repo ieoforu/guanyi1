@@ -20,7 +20,7 @@ export default function ZiweiLuSmallLimitReview(incoming: any = {}) {
       <details
         data-s-ziweilusmalllimitreview=""
         aria-label="小限起宫与顺逆核对"
-        class={"zsl " + sx.zsl}
+        class={["zsl", sx.zsl]}
       >
         <summary data-s-ziweilusmalllimitreview="">
           {"小限怎样起宫，与童限有何不同"}

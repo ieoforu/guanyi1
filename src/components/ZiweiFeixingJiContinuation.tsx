@@ -26,7 +26,7 @@ export default function ZiweiFeixingJiContinuation(incoming: any = {}) {
       <details
         data-s-ziweifeixingjicontinuation=""
         aria-label="再度转忌承接条件核对"
-        class={"zfj-renewal " + sx.zfjRenewal}
+        class={["zfj-renewal", sx.zfjRenewal]}
       >
         <summary data-s-ziweifeixingjicontinuation="">
           {"初转以后，凭什么继续转忌"}

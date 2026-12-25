@@ -1,17 +1,19 @@
+import type { RuleAssessment } from "./qimenReportTypes";
 import { sx } from "./QimenRuleAssessment.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
 import { debtLocationLines } from "../qimenDebtLocationScope.js";
 import "./QimenRuleAssessment.css";
-export default function QimenRuleAssessment(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenRuleAssessment(props: {
+  assessment?: RuleAssessment;
+}) {
   return (
     <>
       <Show when={props.assessment}>
         <details
           data-s-qimenruleassessment=""
-          class={"qm-rule-assessment " + sx.qmRuleAssessment}
+          class={["qm-rule-assessment", sx.qmRuleAssessment]}
         >
           <summary data-s-qimenruleassessment="">
             {props.assessment.issued

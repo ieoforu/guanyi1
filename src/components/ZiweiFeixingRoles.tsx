@@ -83,7 +83,7 @@ export default function ZiweiFeixingRoles(incoming: any = {}) {
         </p>
         <div
           data-s-ziweifeixingroles=""
-          class={"zf-role-controls " + sx.zfRoleControls}
+          class={["zf-role-controls", sx.zfRoleControls]}
         >
           <label data-s-ziweifeixingroles="">
             {"本次体宫"}

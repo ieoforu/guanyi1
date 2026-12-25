@@ -1,11 +1,10 @@
-import { selectValue, derived, makeEmitter } from "../state";
+import { selectValue, derived } from "../state";
 import { sx } from "./ZiweiPalaceNavigator.stylex";
 import { For, Show, merge } from "solid-js";
 
 import "./ZiweiPalaceNavigator.css";
 export default function ZiweiPalaceNavigator(incoming: any = {}) {
   const props = merge({ full: false }, incoming);
-  const emit = makeEmitter(props);
   const selected = derived(() =>
     props.model?.rows?.find((r) => r.branchIndex === props.selectedBranch),
   );
@@ -13,11 +12,11 @@ export default function ZiweiPalaceNavigator(incoming: any = {}) {
     const value = event.target.value;
     if (value === "") return;
     const row = props.model?.rows?.find((r) => r.branchIndex === Number(value));
-    if (row?.status === "ready") emit("select-palace", row);
+    if (row?.status === "ready") props.onSelectPalace?.(row);
   }
   function read(event) {
     if (selected.value?.status === "ready")
-      emit("read-palace", {
+      props.onReadPalace?.({
         row: selected.value,
         returnElement: event.currentTarget,
       });
@@ -28,7 +27,7 @@ export default function ZiweiPalaceNavigator(incoming: any = {}) {
       <section
         data-s-ziweipalacenavigator=""
         aria-label="主盘宫位选择与细读"
-        class={"zpn " + sx.zpn}
+        class={["zpn", sx.zpn]}
       >
         <Show when={props.full}>
           <p data-s-ziweipalacenavigator="" class="zpn-hint">
@@ -86,7 +85,7 @@ export default function ZiweiPalaceNavigator(incoming: any = {}) {
         </Show>
         <div
           data-s-ziweipalacenavigator=""
-          class={"zpn-actions " + sx.zpnActions}
+          class={["zpn-actions", sx.zpnActions]}
         >
           <button
             data-s-ziweipalacenavigator=""
@@ -103,7 +102,7 @@ export default function ZiweiPalaceNavigator(incoming: any = {}) {
             disabled={selected.value?.status !== "ready"}
             aria-describedby="zp-navigator-selection"
             onClick={() => {
-              emit("locate-palace", selected.value);
+              props.onLocatePalace?.(selected.value);
             }}
           >
             {"在盘面定位所选宫"}

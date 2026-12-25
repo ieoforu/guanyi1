@@ -20,7 +20,7 @@ export default function ZiweiCandidateTimeReview(incoming: any = {}) {
       <section
         data-s-ziweicandidatetimereview=""
         aria-label={props.label + "出生时间明细"}
-        class={"zctr " + sx.zctr}
+        class={["zctr", sx.zctr]}
       >
         <Show
           when={review.value.status !== "ready"}

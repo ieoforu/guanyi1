@@ -1,16 +1,18 @@
+import type { Timing } from "./qimenReportTypes";
 import { sx } from "./QimenInstrumentTiming.stylex";
 import { For, Show } from "solid-js";
 
 import "./QimenInstrumentTiming.css";
-export default function QimenInstrumentTiming(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenInstrumentTiming(props: {
+  instrumentTiming?: Timing["instrumentTiming"];
+}) {
   return (
     <>
       <Show when={props.instrumentTiming}>
         <details
           data-s-qimeninstrumenttiming=""
-          class={"qm-instrument-timing " + sx.qmInstrumentTiming}
+          class={["qm-instrument-timing", sx.qmInstrumentTiming]}
         >
           <summary data-s-qimeninstrumenttiming="">
             {"天盘六仪冲合 · 后续取法的条件"}

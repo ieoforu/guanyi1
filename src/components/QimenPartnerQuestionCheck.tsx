@@ -1,15 +1,17 @@
 import { sx } from "./QimenPartnerQuestionCheck.stylex";
-import { For, Show } from "solid-js";
-import { derived } from "../state";
+import { For, Show, createMemo } from "solid-js";
+
 import {
   analysePartnerQuestion,
   partnerTargetLabel,
 } from "../qimenPartnerQuestion.js";
 import { questionAspects } from "../data/qimenProtocols.js";
 import "./QimenPartnerQuestionCheck.css";
-export default function QimenPartnerQuestionCheck(incoming: any = {}) {
-  const props = incoming;
-  const rows = derived(() =>
+
+export default function QimenPartnerQuestionCheck(props: {
+  questions: string[];
+}) {
+  const rows = createMemo(() =>
     props.questions.slice(0, 8).map((question, i) => ({
       index: i + 1,
       question,
@@ -20,17 +22,17 @@ export default function QimenPartnerQuestionCheck(incoming: any = {}) {
 
   return (
     <>
-      <Show when={rows.value.length}>
+      <Show when={rows().length}>
         <details
           data-s-qimenpartnerquestioncheck=""
-          class={"qm-partner-question-check " + sx.qmPartnerQuestionCheck}
+          class={["qm-partner-question-check", sx.qmPartnerQuestionCheck]}
         >
           <summary data-s-qimenpartnerquestioncheck="">
             {"核对提问对象与当前判断范围"}
-            <Show when={rows.value.some((r) => r.scope.issues.length)}>
+            <Show when={rows().some((r) => r.scope.issues.length)}>
               <span data-s-qimenpartnerquestioncheck="">
                 {" · 有"}
-                {rows.value.filter((r) => r.scope.issues.length).length}
+                {rows().filter((r) => r.scope.issues.length).length}
                 {"题涉及未核环节"}
               </span>
             </Show>
@@ -40,7 +42,7 @@ export default function QimenPartnerQuestionCheck(incoming: any = {}) {
               "以下按本题文字识别，不改写原题。若人物或目标识别不对，请先把原题写明确。当前合伙模块能核对部分利害与收益线索，尚不能完整判断最终盈利。"
             }
           </p>
-          <For each={rows.value}>
+          <For each={rows()}>
             {(r) => (
               <section data-s-qimenpartnerquestioncheck="">
                 <h4 data-s-qimenpartnerquestioncheck="">

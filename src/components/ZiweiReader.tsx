@@ -1,24 +1,20 @@
-import {
-  selectValue,
-  cell,
-  draft as mutableCell,
-  derived,
-  observe,
-  onMount,
-  afterRender,
-  onCleanup,
-  classes,
-  nodeRef,
-  cssValues,
-} from "../state";
+import { selectValue } from "../dom";
 import "./ziweiChartShell.css";
 import "./ziweiMobile.css";
 import { sx } from "./ZiweiReader.stylex";
 import { Group, asyncPage } from "../ui";
-import { For, Show } from "solid-js";
+import {
+  For,
+  Show,
+  onSettled,
+  createSignal,
+  createStore,
+  createMemo,
+  snapshot,
+} from "solid-js";
 
 import { History, Trash2, ChevronDown } from "../icons";
-import ZiweiBirthFields from "./ZiweiBirthFields.tsx";
+import ZiweiBirthFields, { type BirthForm } from "./ZiweiBirthFields.tsx";
 import ZiweiTrineLines from "./ZiweiTrineLines.tsx";
 import {
   buildProfessionalChart,
@@ -42,35 +38,39 @@ import {
 } from "../ziweiHistory.js";
 import { firstZiweiQueryDate } from "../ziweiPeriodBasis.js";
 import "./ZiweiReader.css";
-export default function ZiweiReader(incoming: any = {}) {
-  const props = incoming;
-  const ZiweiPlainReading = asyncPage(() => import("./ZiweiPlainReading.tsx"));
-  const form = mutableCell(birthDefaults()),
-    label = cell(""),
-    remember = cell(true),
-    history = cell([]),
-    historyPanel = cell(null);
-  const packet = cell(null),
-    slot = cell(""),
-    isDemo = cell(true),
-    error = cell(""),
-    notice = cell(""),
-    storageNote = cell("");
-  const building = cell(false),
-    board = cell(null),
-    reader = cell(null),
-    tab = cell("palace"),
-    branch = cell(null);
-  const candidate = derived(() =>
-    packet.value?.candidates.find((c) => c.id === slot.value),
+const ZiweiPlainReading = asyncPage(() => import("./ZiweiPlainReading.tsx"));
+export default function ZiweiReader() {
+  const [form, setForm] = createStore<BirthForm>(birthDefaults());
+  const example = buildProfessionalChart({
+    ...birthDefaults(),
+    date: "1990-06-15",
+    time: "12:00",
+    gender: "男",
+    province: 110000,
+    city: 110101,
+    longitude: 116.4074,
+  });
+  const natalBranch = (c) =>
+    c?.chart.palaces.find((p) => p.name === "命宫")?.branchIndex ?? null;
+  const [label, setLabel] = createSignal(""),
+    [remember, setRemember] = createSignal(true),
+    [history, setHistory] = createSignal([]);
+  let historyPanel!: HTMLDetailsElement,
+    board: HTMLDivElement,
+    reader: HTMLDivElement;
+  const [packet, setPacket] = createSignal(example),
+    [slot, setSlot] = createSignal(example.candidates[0].id),
+    [isDemo, setIsDemo] = createSignal(true),
+    [error, setError] = createSignal(""),
+    [notice, setNotice] = createSignal(""),
+    [storageNote, setStorageNote] = createSignal("");
+  const [building, setBuilding] = createSignal(false),
+    [tab, setTab] = createSignal("palace"),
+    [natal, setNatal] = createSignal(natalBranch(example.candidates[0]));
+  const candidate = createMemo(() =>
+    packet()?.candidates.find((c) => c.id === slot()),
   );
-  const chart = derived(() => candidate.value?.chart);
-  const selected = derived(() =>
-    chart.value?.palaces.find((p) => p.branchIndex === branch.value),
-  );
-  const related = derived(() =>
-    selected.value ? [4, 8, 6].map((n) => (branch.value + n) % 12) : [],
-  );
+  const chart = createMemo(() => candidate()?.chart);
   const today = () =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Shanghai",
@@ -78,19 +78,19 @@ export default function ZiweiReader(incoming: any = {}) {
       month: "2-digit",
       day: "2-digit",
     }).format(new Date());
-  const date = cell(today()),
+  const [date, setDate] = createSignal(today()),
     hour = 0;
-  const first = derived(() =>
-    candidate.value ? firstZiweiQueryDate(candidate.value.options, hour) : "",
+  const first = createMemo(() =>
+    candidate() ? firstZiweiQueryDate(candidate().options, hour) : "",
   );
-  const scope = derived(() =>
-    ["decadal", "yearly"].includes(tab.value) ? tab.value : "origin",
+  const scope = createMemo(() =>
+    ["decadal", "yearly"].includes(tab()) ? tab() : "origin",
   );
-  const query = derived(() => {
-    if (!candidate.value || scope.value === "origin") return {};
+  const query = createMemo(() => {
+    if (!candidate() || scope() === "origin") return {};
     try {
       return {
-        periods: professionalPeriods(candidate.value, date.value, hour),
+        periods: professionalPeriods(candidate(), date(), hour),
       };
     } catch (e) {
       return {
@@ -98,176 +98,173 @@ export default function ZiweiReader(incoming: any = {}) {
       };
     }
   });
-  const layer = derived(() =>
-    reviewZiweiBoardLayer(scope.value, query.value.periods),
+  const layer = createMemo(() =>
+    reviewZiweiBoardLayer(scope(), query().periods),
   );
-  const active = derived(() =>
-    layer.value.status === "ready" ? query.value.periods[scope.value] : null,
+  const active = createMemo(() =>
+    layer().status === "ready" ? query().periods[scope()] : null,
   );
-  const marks = derived(() =>
-    active.value ? periodTransformations(candidate.value, active.value) : [],
+  const branch = createMemo(() =>
+    scope() === "origin"
+      ? natal()
+      : (chart()?.palaces.find((p) => p.index === active()?.index)
+          ?.branchIndex ?? null),
   );
-  const identity = (p) => describeZiweiBoardPalace(p, layer.value);
+  const selected = createMemo(() =>
+    chart()?.palaces.find((p) => p.branchIndex === branch()),
+  );
+  const related = createMemo(() =>
+    selected() ? [4, 8, 6].map((n) => (branch() + n) % 12) : [],
+  );
+  const marks = createMemo(() =>
+    active() ? periodTransformations(candidate(), active()) : [],
+  );
+  const identity = (p) => describeZiweiBoardPalace(p, layer());
   const marksFor = (s) =>
-    marks.value.filter((m) => m.star === s.name && m.branch === s.branch);
+    marks().filter((m) => m.star === s.name && m.branch === s.branch);
   let token = 0;
   function cancel() {
     token++;
-    building.value = false;
+    setBuilding(false);
   }
-  onCleanup(cancel);
+
   function reset() {
     cancel();
-    packet.value = null;
-    slot.value = "";
-    branch.value = null;
-    tab.value = "palace";
-    notice.value = "";
-    error.value = "";
-    isDemo.value = false;
+    setPacket(null);
+    setSlot("");
+    setNatal(null);
+    setTab("palace");
+    setNotice("");
+    setError("");
+    setIsDemo(false);
   }
-  observe(form, reset, {
-    deep: true,
-    flush: "sync",
-  });
+  function changeBirth(patch: Partial<BirthForm>) {
+    if (Object.entries(patch).every(([key, value]) => form[key] === value))
+      return;
+    reset();
+    setForm((draft) => {
+      Object.assign(draft, patch);
+    });
+  }
   function demo() {
     reset();
-    isDemo.value = true;
-    packet.value = buildProfessionalChart({
-      ...birthDefaults(),
-      date: "1990-06-15",
-      time: "12:00",
-      gender: "男",
-      province: 110000,
-      city: 110101,
-      longitude: 116.4074,
-    });
-    activate(packet.value.candidates[0].id);
+    setIsDemo(true);
+    setPacket(example);
+    activate(example.candidates[0].id, false, example);
   }
   function clear() {
-    form.value = birthDefaults();
-    label.value = "";
-    notice.value = "当前资料已清空。";
+    reset();
+    setForm(() => birthDefaults());
+    setLabel("");
+    setNotice("当前资料已清空。");
   }
   function refresh() {
     try {
-      history.value = readHistory(localStorage);
+      setHistory(readHistory(localStorage));
     } catch {
-      storageNote.value = "当前浏览器无法读取历史排盘。";
+      setStorageNote("当前浏览器无法读取历史排盘。");
     }
   }
-  onMount(() => {
+  onSettled(() => {
     refresh();
     window.addEventListener("storage", refresh);
+    return () => {
+      token++;
+      window.removeEventListener("storage", refresh);
+    };
   });
-  onCleanup(() => window.removeEventListener("storage", refresh));
   function remove(row) {
     if (!row && !window.confirm("清空这台设备上的全部紫微排盘历史？")) return;
     try {
-      history.value = storeHistory(
-        localStorage,
-        row
-          ? readHistory(localStorage).filter(
-              (r) => r.saved !== row.saved || r.slot !== row.slot,
-            )
-          : [],
+      setHistory(
+        storeHistory(
+          localStorage,
+          row
+            ? readHistory(localStorage).filter(
+                (r) => r.saved !== row.saved || r.slot !== row.slot,
+              )
+            : [],
+        ),
       );
-      storageNote.value = "";
+      setStorageNote("");
     } catch {
-      storageNote.value = "删除失败，请检查浏览器的存储权限。";
+      setStorageNote("删除失败，请检查浏览器的存储权限。");
     }
   }
-  function activate(id, save = false) {
-    slot.value = id;
-    if (!candidate.value) return;
-    date.value = today() < first.value ? first.value : today();
-    tab.value = "palace";
-    branch.value = chart.value.palaces.find(
-      (p) => p.name === "命宫",
-    ).branchIndex;
-    if (save && remember.value && !isDemo.value) {
+  function activate(id: string, save = false, data = packet()) {
+    const next = data?.candidates.find((c) => c.id === id);
+    if (!next) return;
+    setSlot(id);
+    const earliest = firstZiweiQueryDate(next.options, hour);
+    const now = today();
+    setDate(now < earliest ? earliest : now);
+    setTab("palace");
+    setNatal(natalBranch(next));
+    if (save && remember() && !isDemo()) {
       try {
-        history.value = addHistory(
-          localStorage,
-          birthRecord(form.value, id, label.value),
+        setHistory(
+          addHistory(localStorage, birthRecord(snapshot(form), id, label())),
         );
-        storageNote.value = "";
-        notice.value = "已保存到本机历史排盘。";
+        setStorageNote("");
+        setNotice("已保存到本机历史排盘。");
       } catch {
-        storageNote.value = "排盘成功，但浏览器未能保存记录。";
+        setStorageNote("排盘成功，但浏览器未能保存记录。");
       }
     }
   }
-  function reveal(element) {
-    afterRender(() =>
-      element.value?.scrollIntoView({
-        block: "start",
-      }),
-    );
+  function reveal(element: () => HTMLElement) {
+    const requested = token;
+    onSettled(() => {
+      const target = element();
+      if (requested === token && target?.isConnected)
+        target.scrollIntoView({ block: "start" });
+    });
   }
   async function create(record = null) {
     reset();
     const version = token;
-    building.value = true;
+    setBuilding(true);
     try {
-      const input = professionalFormInput(form.value);
+      const input = professionalFormInput(record?.form ?? snapshot(form));
       const result = await buildProfessionalChartAsync(input, {
         shouldCancel: (): boolean => version !== token,
         yieldControl: () => new Promise((resolve) => setTimeout(resolve, 0)),
       });
       if (version !== token || result.status === "cancelled") return;
       if (result.status === "failed") throw result.error;
-      packet.value = result.packet;
-      const rows = packet.value.candidates;
+      setPacket(result.packet);
+      const rows = result.packet.candidates;
       if (record && !rows.some((c) => c.id === record.slot)) {
-        error.value = "原先选择的出生时段无法还原，请确认资料后再排盘。";
-        packet.value = null;
+        setError("原先选择的出生时段无法还原，请确认资料后再排盘。");
+        setPacket(null);
         return;
       }
       if (record || rows.length === 1)
-        activate(record?.slot || rows[0].id, !record);
-      reveal(board);
+        activate(record?.slot || rows[0].id, !record, result.packet);
+      reveal(() => board);
     } catch (e) {
-      if (version === token) error.value = e.message;
+      if (version === token) setError(e.message);
     } finally {
-      if (version === token) building.value = false;
+      if (version === token) setBuilding(false);
     }
   }
   function restore(row) {
-    form.value = {
-      ...row.form,
-    };
-    label.value = row.label;
-    historyPanel.value.open = false;
+    setForm(() => ({ ...birthDefaults(), ...row.form }));
+    setLabel(row.label);
+    historyPanel.open = false;
     create(row);
   }
   function openPalace(p) {
-    tab.value = "palace";
-    branch.value = p.branchIndex;
-    reveal(reader);
+    setTab("palace");
+    setNatal(p.branchIndex);
+    reveal(() => reader);
   }
   function changeTab(key) {
-    if (key === "natal" || (key === "palace" && tab.value !== "palace"))
-      branch.value = chart.value.palaces.find(
-        (p) => p.name === "命宫",
-      ).branchIndex;
-    tab.value = key;
-    reveal(reader);
+    if (key === "natal" || (key === "palace" && tab() !== "palace"))
+      setNatal(natalBranch(candidate()));
+    setTab(key);
+    reveal(() => reader);
   }
-  observe(
-    [active, scope],
-    () => {
-      if (scope.value !== "origin")
-        branch.value =
-          chart.value?.palaces.find((p) => p.index === active.value?.index)
-            ?.branchIndex ?? null;
-    },
-    {
-      flush: "post",
-    },
-  );
-  demo();
-
   return (
     <>
       <section
@@ -288,23 +285,25 @@ export default function ZiweiReader(incoming: any = {}) {
         </header>
         <details
           data-s-ziweireader=""
-          ref={nodeRef(historyPanel)}
+          ref={(el) => {
+            historyPanel = el;
+          }}
           class="zr-history"
         >
           <summary data-s-ziweireader="">
             <History scope={{ "data-s-ziweireader": "" }} size={17} />
             {"历史排盘 "}
             <small data-s-ziweireader="">
-              {history.value.length}
+              {history().length}
               {" 份"}
             </small>
             <ChevronDown scope={{ "data-s-ziweireader": "" }} size={16} />
           </summary>
           <Show
-            when={!history.value.length}
+            when={!history().length}
             fallback={
               <Group>
-                <For each={history.value}>
+                <For each={history()}>
                   {(row) => (
                     <div data-s-ziweireader="">
                       <button
@@ -361,40 +360,38 @@ export default function ZiweiReader(incoming: any = {}) {
           class="zp-form"
           onSubmit={($event) => {
             $event.preventDefault();
-            {
-              create();
-            }
+            void create();
           }}
         >
-          <ZiweiBirthFields model={form} />
-          <div data-s-ziweireader="" class={"zr-save " + sx.zrSave}>
+          <ZiweiBirthFields model={form} onChange={changeBirth} />
+          <div data-s-ziweireader="" class={["zr-save", sx.zrSave]}>
             <label data-s-ziweireader="">
               <input
                 data-s-ziweireader=""
                 type="checkbox"
-                checked={remember.value}
+                checked={remember()}
                 onChange={($event) => {
-                  remember.value = $event.currentTarget.checked;
+                  setRemember($event.currentTarget.checked);
                 }}
               />
               {"保存到本机历史"}
             </label>
-            <Show when={remember.value}>
+            <Show when={remember()}>
               <input
                 data-s-ziweireader=""
-                value={label.value}
+                value={label()}
                 type="text"
                 maxlength="24"
                 aria-label="排盘备注"
                 placeholder="备注（选填）"
                 onInput={($event) => {
-                  label.value = $event.currentTarget.value.trim();
+                  setLabel($event.currentTarget.value.trim());
                 }}
               />
             </Show>
           </div>
           <p data-s-ziweireader="" class="zp-note">
-            {remember.value
+            {remember()
               ? "出生资料仅存在此浏览器，保留最近 30 份。共用设备建议取消勾选。"
               : "本次不保存出生资料。"}
           </p>
@@ -402,12 +399,12 @@ export default function ZiweiReader(incoming: any = {}) {
             <button
               data-s-ziweireader=""
               type="submit"
-              disabled={building.value}
+              disabled={building()}
               class="zp-primary"
             >
-              {building.value ? "正在排盘…" : "生成命盘"}
+              {building() ? "正在排盘…" : "生成命盘"}
             </button>
-            <Show when={building.value}>
+            <Show when={building()}>
               <button
                 data-s-ziweireader=""
                 type="button"
@@ -423,7 +420,7 @@ export default function ZiweiReader(incoming: any = {}) {
               class="zp-text"
               onClick={() => {
                 demo();
-                reveal(board);
+                reveal(() => board);
               }}
             >
               {"查看示例"}
@@ -437,50 +434,56 @@ export default function ZiweiReader(incoming: any = {}) {
               {"清空资料"}
             </button>
           </div>
-          <Show when={error.value || storageNote.value}>
+          <Show when={error() || storageNote()}>
             <p data-s-ziweireader="" role="alert" class="zp-error">
-              {error.value || storageNote.value}
+              {error() || storageNote()}
             </p>
           </Show>
-          <Show when={notice.value}>
+          <Show when={notice()}>
             <p data-s-ziweireader="" role="status" class="zp-note">
-              {notice.value}
+              {notice()}
             </p>
           </Show>
         </form>
-        <div data-s-ziweireader="" ref={nodeRef(board)} class="zr-board">
-          <Show when={packet.value?.status === "held"}>
+        <div
+          data-s-ziweireader=""
+          ref={(el) => {
+            board = el;
+          }}
+          class="zr-board"
+        >
+          <Show when={packet()?.status === "held"}>
             <p data-s-ziweireader="" role="alert" class="zp-message">
-              {packet.value.reason}
+              {packet().reason}
             </p>
           </Show>
           <Show
             when={
-              packet.value?.invalidSamples ||
-              packet.value?.unavailableCandidates?.length
+              packet()?.invalidSamples ||
+              packet()?.unavailableCandidates?.length
             }
           >
             <p data-s-ziweireader="" class="zp-note">
               {"部分时段无法排盘，请确认出生时间。"}
             </p>
           </Show>
-          <Show when={packet.value?.candidates.length > 1}>
+          <Show when={packet()?.candidates.length > 1}>
             <label
               data-s-ziweireader=""
-              class={"zr-candidates " + sx.zrCandidates}
+              class={["zr-candidates", sx.zrCandidates]}
             >
               {"这个时间有多种可能，请选择一份查看 "}
               <select
                 data-s-ziweireader=""
-                ref={selectValue(() => slot.value)}
+                ref={selectValue(() => slot())}
                 onChange={($event) => {
-                  activate($event.target.value, true);
+                  activate($event.currentTarget.value, true);
                 }}
               >
                 <option data-s-ziweireader="" disabled={true} value="">
                   {"选择出生时段"}
                 </option>
-                <For each={packet.value.candidates}>
+                <For each={packet().candidates}>
                   {(c) => (
                     <option data-s-ziweireader="" value={c.id}>
                       {c.recordRangeStart.slice(0, 19).replace("T", " ")}
@@ -496,14 +499,14 @@ export default function ZiweiReader(incoming: any = {}) {
               </select>
             </label>
           </Show>
-          <Show when={chart.value}>
+          <Show when={chart()}>
             <Group>
               <div data-s-ziweireader="" class="zp-board-label">
                 <span data-s-ziweireader="">
-                  {isDemo.value ? "示例命盘" : label.value || "我的命盘"}
+                  {isDemo() ? "示例命盘" : label() || "我的命盘"}
                 </span>
                 <span data-s-ziweireader="">
-                  {active.value ? layer.value.label : "本命"}
+                  {active() ? layer().label : "本命"}
                   {"盘"}
                 </span>
                 <span data-s-ziweireader="">{"点选宫位，查看本命解读"}</span>
@@ -515,14 +518,15 @@ export default function ZiweiReader(incoming: any = {}) {
                   aria-label="紫微十二宫命盘"
                   class="zp-board"
                 >
-                  <For each={chart.value.palaces}>
+                  <For each={chart().palaces}>
                     {(p) => (
                       <div
                         data-s-ziweireader=""
-                        style={cssValues({
-                          gridRow: ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
-                          gridColumn: ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
-                        })}
+                        style={{
+                          "grid-row": ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
+                          "grid-column":
+                            ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
+                        }}
                         class="zp-palace-slot"
                       >
                         <button
@@ -530,7 +534,7 @@ export default function ZiweiReader(incoming: any = {}) {
                           type="button"
                           data-branch-index={p.branchIndex}
                           aria-pressed={
-                            branch.value === p.branchIndex ? "true" : "false"
+                            branch() === p.branchIndex ? "true" : "false"
                           }
                           aria-label={identity(p).accessibleName}
                           aria-describedby={
@@ -539,11 +543,14 @@ export default function ZiweiReader(incoming: any = {}) {
                             " zr-misc-" +
                             p.branchIndex
                           }
-                          class={classes("zp-palace", {
-                            "is-selected": branch.value === p.branchIndex,
-                            "is-related": related.value.includes(p.branchIndex),
-                            "is-period": active.value?.index === p.index,
-                          })}
+                          class={[
+                            "zp-palace",
+                            {
+                              "is-selected": branch() === p.branchIndex,
+                              "is-related": related().includes(p.branchIndex),
+                              "is-period": active()?.index === p.index,
+                            },
+                          ]}
                           onClick={() => {
                             openPalace(p);
                           }}
@@ -567,7 +574,7 @@ export default function ZiweiReader(incoming: any = {}) {
                                   <Show when={s.mutagen}>
                                     <b
                                       data-s-ziweireader=""
-                                      class={classes("mut-" + s.mutagen)}
+                                      class={"mut-" + s.mutagen}
                                     >
                                       {s.mutagen}
                                     </b>
@@ -575,7 +582,7 @@ export default function ZiweiReader(incoming: any = {}) {
                                   <For each={marksFor(s)}>
                                     {(m) => (
                                       <em data-s-ziweireader="">
-                                        {scope.value === "yearly" ? "年" : "运"}
+                                        {scope() === "yearly" ? "年" : "运"}
                                         {m.kind}
                                       </em>
                                     )}
@@ -596,10 +603,7 @@ export default function ZiweiReader(incoming: any = {}) {
                           >
                             <For each={p.supportStars}>
                               {(s) => (
-                                <span
-                                  data-s-ziweireader=""
-                                  class={classes(s.type)}
-                                >
+                                <span data-s-ziweireader="" class={s.type}>
                                   <span
                                     data-s-ziweireader=""
                                     class="zr-star-name"
@@ -614,7 +618,7 @@ export default function ZiweiReader(incoming: any = {}) {
                                   <Show when={s.mutagen}>
                                     <b
                                       data-s-ziweireader=""
-                                      class={classes("mut-" + s.mutagen)}
+                                      class={"mut-" + s.mutagen}
                                     >
                                       {s.mutagen}
                                     </b>
@@ -622,7 +626,7 @@ export default function ZiweiReader(incoming: any = {}) {
                                   <For each={marksFor(s)}>
                                     {(m) => (
                                       <em data-s-ziweireader="">
-                                        {scope.value === "yearly" ? "年" : "运"}
+                                        {scope() === "yearly" ? "年" : "运"}
                                         {m.kind}
                                       </em>
                                     )}
@@ -653,7 +657,7 @@ export default function ZiweiReader(incoming: any = {}) {
                             <strong data-s-ziweireader="">
                               {identity(p).displayName}
                             </strong>
-                            <Show when={active.value}>
+                            <Show when={active()}>
                               <span data-s-ziweireader="">
                                 {"本"}
                                 {p.name}
@@ -667,10 +671,10 @@ export default function ZiweiReader(incoming: any = {}) {
                       </div>
                     )}
                   </For>
-                  <Show when={selected.value}>
+                  <Show when={selected()}>
                     <ZiweiTrineLines
-                      branchIndex={branch.value}
-                      related={related.value}
+                      branchIndex={branch()}
+                      related={related()}
                       label="三方四正"
                     />
                   </Show>
@@ -680,30 +684,30 @@ export default function ZiweiReader(incoming: any = {}) {
                     </p>
                     <h3 data-s-ziweireader="">{"紫微斗数"}</h3>
                     <p data-s-ziweireader="">
-                      {chart.value.gender}
+                      {chart().gender}
                       {"命 · "}
-                      {chart.value.fiveElementsClass}
+                      {chart().fiveElementsClass}
                     </p>
                     <p data-s-ziweireader="">
-                      {candidate.value.time.calculationTime
-                        .slice(0, 16)
+                      {candidate()
+                        .time.calculationTime.slice(0, 16)
                         .replace("T", " ")}
                       <br data-s-ziweireader="" />
-                      {chart.value.lunarDate}
+                      {chart().lunarDate}
                       {" · "}
-                      {chart.value.time}
+                      {chart().time}
                     </p>
                     <p data-s-ziweireader="" class="zp-fourpillars">
-                      {chart.value.chineseDate}
+                      {chart().chineseDate}
                     </p>
-                    <Show when={active.value}>
+                    <Show when={active()}>
                       <p data-s-ziweireader="" class="zp-center-period">
-                        {date.value}
+                        {date()}
                         {" · "}
-                        {layer.value.label}
+                        {layer().label}
                         <br data-s-ziweireader="" />
                         {"虚岁 "}
-                        {query.value.periods.age.nominalAge}
+                        {query().periods.age.nominalAge}
                       </p>
                     </Show>
                   </div>
@@ -712,11 +716,11 @@ export default function ZiweiReader(incoming: any = {}) {
               <details data-s-ziweireader="" class="zr-levels">
                 <summary data-s-ziweireader="">
                   {"亮度说明 · "}
-                  {chart.value.brightnessTable === "iztro"
+                  {chart().brightnessTable === "iztro"
                     ? "iztro 原表"
                     : "观易补表"}
                 </summary>
-                <Show when={chart.value.brightnessTable === "extended"}>
+                <Show when={chart().brightnessTable === "extended"}>
                   <p data-s-ziweireader="">
                     {
                       "沿用 iztro 原有标注，按本命地支补充辅煞和杂曜。参照 destiny-core 通用表，左右取中州表，禄存取全书表。不同流派有差异，可在「更多设置」中改用原表。"
@@ -731,13 +735,15 @@ export default function ZiweiReader(incoming: any = {}) {
               </details>
               <div
                 data-s-ziweireader=""
-                ref={nodeRef(reader)}
+                ref={(el) => {
+                  reader = el;
+                }}
                 class="zr-anchor"
               >
                 <nav
                   data-s-ziweireader=""
                   aria-label="解盘"
-                  class={"zr-tabs " + sx.zrTabs}
+                  class={["zr-tabs", sx.zrTabs]}
                 >
                   <For
                     each={Object.entries({
@@ -751,7 +757,7 @@ export default function ZiweiReader(incoming: any = {}) {
                       <button
                         data-s-ziweireader=""
                         type="button"
-                        aria-pressed={tab.value === key ? "true" : "false"}
+                        aria-pressed={tab() === key ? "true" : "false"}
                         onClick={() => {
                           changeTab(key);
                         }}
@@ -762,19 +768,19 @@ export default function ZiweiReader(incoming: any = {}) {
                   </For>
                 </nav>
                 <ZiweiPlainReading
-                  candidate={candidate.value}
-                  tab={tab.value}
-                  selected={selected.value}
-                  query={query.value}
-                  date={date.value}
-                  first={first.value}
+                  candidate={candidate()}
+                  tab={tab()}
+                  selected={selected()}
+                  query={query()}
+                  date={date()}
+                  first={first()}
                   hour={hour}
                   onSelect={openPalace}
                   onDate={($event) => {
-                    date.value = $event;
+                    setDate($event);
                   }}
                   onBoard={() => {
-                    reveal(board);
+                    reveal(() => board);
                   }}
                   onTab={changeTab}
                 />

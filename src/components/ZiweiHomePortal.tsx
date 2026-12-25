@@ -1,20 +1,17 @@
 import { sx } from "./ZiweiHomePortal.stylex";
 import { Group } from "../ui";
-import { makeEmitter } from "../state";
+
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
 import ScrollCopy from "./ScrollCopy.tsx";
 import InkText from "./InkText.tsx";
 import "./ZiweiHomePortal.css";
-export default function ZiweiHomePortal(incoming: any = {}) {
-  const props = incoming;
-  const emit = makeEmitter(props);
-
+export default function ZiweiHomePortal(props: { onEnter: () => void }) {
   return (
     <>
       <section
         data-s-ziweihomeportal=""
         aria-labelledby="ziwei-home-title"
-        class={"zw-home-portal " + sx.zwHomePortal}
+        class={["zw-home-portal", sx.zwHomePortal]}
       >
         <ZiweiOrbit
           compact={true}
@@ -28,7 +25,7 @@ export default function ZiweiHomePortal(incoming: any = {}) {
             <Group>
               <span
                 data-s-ziweihomeportal=""
-                class={"zw-home-eyebrow " + sx.zwHomeEyebrow}
+                class={["zw-home-eyebrow", sx.zwHomeEyebrow]}
               >
                 {"紫微斗数 / 星河与人生"}
               </span>
@@ -43,12 +40,7 @@ export default function ZiweiHomePortal(incoming: any = {}) {
                 <br data-s-ziweihomeportal="" />
                 {"从天地的流转，回到与你有关的人生。"}
               </p>
-              <button
-                data-s-ziweihomeportal=""
-                onClick={() => {
-                  emit("enter");
-                }}
-              >
+              <button data-s-ziweihomeportal="" onClick={() => props.onEnter()}>
                 {"探索紫微斗数"}
               </button>
               <small data-s-ziweihomeportal="">

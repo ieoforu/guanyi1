@@ -1,32 +1,37 @@
 import { sx } from "./TaijiDial.stylex";
-import { merge } from "solid-js";
-import { cell, onCleanup, classes, makeEmitter, nodeRef } from "../state";
+import { createSignal, onCleanup } from "solid-js";
 import { cycleSeconds, turnSeconds } from "../three/genesisTimeline.js";
 import "./TaijiDial.css";
-export default function TaijiDial(incoming: any = {}) {
-  const props = merge({ paused: false }, incoming);
-  const emit = makeEmitter(props);
-  const dial = cell(null),
-    held = cell(false);
-  let pointer = null,
-    timer,
-    angle = null,
+export type DialHandle = { showTime: (seconds: number) => void };
+type DialProps = {
+  paused: boolean;
+  ref: (dial: DialHandle) => void;
+  onHold: (active: boolean) => void;
+  onTurn: (delta: number) => void;
+  onToggle: () => void;
+};
+export default function TaijiDial(incoming: DialProps) {
+  let dial!: HTMLButtonElement;
+  const [held, setHeld] = createSignal(false);
+  let pointer: number | null = null,
+    timer: ReturnType<typeof setTimeout>,
+    angle: number | null = null,
     tap = false;
-  let x0, y0, cx, cy;
+  let x0: number, y0: number, cx: number, cy: number;
 
   // Apply the current frame directly, without re-rendering the page every tick.
-  function showTime(seconds) {
-    dial.value.style.setProperty("--turn", seconds / cycleSeconds);
+  function showTime(seconds: number) {
+    dial.style.setProperty("--turn", String(seconds / cycleSeconds));
   }
-  function direction(x, y) {
+  function direction(x: number, y: number) {
     // A finger crossing the centre has no reliable angle.
     return Math.hypot(x - cx, y - cy) < 10 ? null : Math.atan2(y - cy, x - cx);
   }
-  function start(e) {
+  function start(e: PointerEvent) {
     if (pointer !== null || !e.isPrimary || e.button !== 0) return;
     pointer = e.pointerId;
-    dial.value.setPointerCapture(pointer);
-    const box = dial.value.getBoundingClientRect();
+    dial.setPointerCapture(pointer);
+    const box = dial.getBoundingClientRect();
     cx = box.left + box.width / 2;
     cy = box.top + box.height / 2;
     x0 = e.clientX;
@@ -34,14 +39,14 @@ export default function TaijiDial(incoming: any = {}) {
     tap = true;
     timer = setTimeout(() => {
       tap = false;
-      held.value = true;
+      setHeld(true);
       angle = direction(x0, y0);
-      emit("hold", true);
+      incoming.onHold(true);
     }, 380);
   }
-  function move(e) {
+  function move(e: PointerEvent) {
     if (e.pointerId !== pointer) return;
-    if (!held.value) {
+    if (!held()) {
       if (Math.hypot(e.clientX - x0, e.clientY - y0) > 12) {
         tap = false;
         clearTimeout(timer);
@@ -49,34 +54,41 @@ export default function TaijiDial(incoming: any = {}) {
       return;
     }
     const next = direction(e.clientX, e.clientY);
-    if (angle !== null && next !== null) emit("turn", turnSeconds(angle, next));
+    if (angle !== null && next !== null)
+      incoming.onTurn(turnSeconds(angle, next));
     angle = next;
   }
-  function finish(e) {
+  function finish(e: PointerEvent) {
     if (e.pointerId !== pointer) return;
     clearTimeout(timer);
     pointer = null;
-    if (held.value) {
-      held.value = false;
-      emit("hold", false);
-    } else if (tap && e.type === "pointerup") emit("toggle");
+    if (held()) {
+      setHeld(false);
+      incoming.onHold(false);
+    } else if (tap && e.type === "pointerup") incoming.onToggle();
   }
   onCleanup(() => clearTimeout(timer));
-  props.expose?.({
+  incoming.ref({
     showTime,
   });
   return (
     <>
       <button
         data-s-taijidial=""
-        ref={nodeRef(dial)}
+        ref={(el) => {
+          dial = el;
+        }}
         type="button"
-        aria-label={props.paused ? "继续播放" : "暂停播放"}
+        aria-label={incoming.paused ? "继续播放" : "暂停播放"}
         aria-description="长按后顺时针快进，逆时针回放，一圈为整段动画。也可用左右方向键。"
-        class={classes("taiji-dial", sx.taijiDial, {
-          held: held.value,
-          paused: props.paused,
-        })}
+        class={[
+          "taiji-dial",
+          sx.taijiDial,
+          {
+            held: held(),
+            paused: incoming.paused,
+          },
+        ]}
         onPointerDown={start}
         onPointerMove={move}
         onPointerUp={finish}
@@ -91,25 +103,14 @@ export default function TaijiDial(incoming: any = {}) {
         onTouchEnd={($event) => {
           $event.stopPropagation();
         }}
-        onClick={($event) => {
-          $event.preventDefault();
-          {
-            $event.detail === 0 && emit("toggle");
-          }
+        onClick={(event) => {
+          event.preventDefault();
+          if (event.detail === 0) incoming.onToggle();
         }}
-        onKeyDown={($event) => {
-          (($event) => {
-            if ($event.key !== "ArrowLeft") return;
-            $event.preventDefault();
-            {
-              emit("turn", -1);
-            }
-          })($event);
-          if ($event.key !== "ArrowRight") return;
-          $event.preventDefault();
-          {
-            emit("turn", 1);
-          }
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          incoming.onTurn(event.key === "ArrowLeft" ? -1 : 1);
         }}
       >
         <svg data-s-taijidial="" viewBox="0 0 100 100" aria-hidden="true">
@@ -142,7 +143,7 @@ export default function TaijiDial(incoming: any = {}) {
             transform="rotate(-90 50 50)"
             class="elapsed"
           />
-          <g data-s-taijidial="" class={"fish " + sx.fish}>
+          <g data-s-taijidial="" class={["fish", sx.fish]}>
             <circle
               data-s-taijidial=""
               cx="50"

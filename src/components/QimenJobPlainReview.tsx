@@ -1,16 +1,18 @@
+import type { jobPlainReview } from "../qimenJobPlainReview.js";
 import { sx } from "./QimenJobPlainReview.stylex";
 import { For, Show } from "solid-js";
 
 import "./QimenJobPlainReview.css";
-export default function QimenJobPlainReview(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenJobPlainReview(props: {
+  review?: ReturnType<typeof jobPlainReview>;
+}) {
   return (
     <>
       <Show when={props.review}>
         <details
           data-s-qimenjobplainreview=""
-          class={"qm-job-plain-review " + sx.qmJobPlainReview}
+          class={["qm-job-plain-review", sx.qmJobPlainReview]}
         >
           <summary data-s-qimenjobplainreview="">{props.review.title}</summary>
           <p data-s-qimenjobplainreview="">{props.review.guide}</p>

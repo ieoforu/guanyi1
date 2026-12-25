@@ -19,7 +19,7 @@ export default function ZiweiFeixingProfileLu(incoming: any = {}) {
     <>
       <details
         data-s-ziweifeixingprofilelu=""
-        class={"zf-profile-lu " + sx.zfProfileLu}
+        class={["zf-profile-lu", sx.zfProfileLu]}
       >
         <summary data-s-ziweifeixingprofilelu="">
           {"按主题体用，分开核对禄与搭桥"}
@@ -44,7 +44,7 @@ export default function ZiweiFeixingProfileLu(incoming: any = {}) {
                 </summary>
                 <ul
                   data-s-ziweifeixingprofilelu=""
-                  class={"zf-profile-palaces " + sx.zfProfilePalaces}
+                  class={["zf-profile-palaces", sx.zfProfilePalaces]}
                 >
                   <For each={r.value.palaces}>
                     {(p) => (

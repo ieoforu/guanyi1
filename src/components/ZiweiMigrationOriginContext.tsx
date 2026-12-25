@@ -1,11 +1,10 @@
 import { sx } from "./ZiweiMigrationOriginContext.stylex";
 import { Show } from "solid-js";
-import { makeEmitter } from "../state";
+
 import ZiweiCitationLink from "./ZiweiCitationLink.tsx";
 import "./ZiweiMigrationOriginContext.css";
 export default function ZiweiMigrationOriginContext(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
 
   return (
     <>
@@ -15,7 +14,7 @@ export default function ZiweiMigrationOriginContext(incoming: any = {}) {
           data-origin-context=""
           tabindex="-1"
           aria-label="本次原位核对"
-          class={"zmoc " + sx.zmoc}
+          class={["zmoc", sx.zmoc]}
         >
           <h4 data-s-ziweimigrationorigincontext="">
             {"正在核对："}
@@ -95,7 +94,7 @@ export default function ZiweiMigrationOriginContext(incoming: any = {}) {
             data-s-ziweimigrationorigincontext=""
             type="button"
             onClick={() => {
-              emit("locate-star");
+              props.onLocateStar?.();
             }}
           >
             {"查看"}

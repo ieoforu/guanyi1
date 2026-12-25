@@ -1,6 +1,6 @@
 import { Group } from "../ui";
 import { For } from "solid-js";
-import { makeEmitter } from "../state";
+
 import { ArrowRight, ArrowUpRight, RotateCcw } from "../icons";
 import InkText from "./InkText.tsx";
 import ScrollCopy from "./ScrollCopy.tsx";
@@ -8,10 +8,12 @@ import FiveElementsFlow from "./FiveElementsFlow.tsx";
 import LaterHeavenBagua from "./LaterHeavenBagua.tsx";
 import ZiweiHomePortal from "./ZiweiHomePortal.tsx";
 import { QIMEN_CAST_ENABLED } from "../availability.js";
-export default function HomeSections(incoming: any = {}) {
-  const props = incoming;
-  const emit = makeEmitter(props);
-
+export default function HomeSections(props: {
+  onReplay: () => void;
+  onLibrary: () => void;
+  onQimen: () => void;
+  onZiwei: () => void;
+}) {
   return (
     <>
       <FiveElementsFlow />
@@ -46,12 +48,7 @@ export default function HomeSections(incoming: any = {}) {
                 <br />
                 {"在天、地、人、神的交织中，认识另一种观察世界的方式。"}
               </p>
-              <button
-                class="origin-explore"
-                onClick={() => {
-                  emit("qimen");
-                }}
-              >
+              <button class="origin-explore" onClick={() => props.onQimen()}>
                 {"探索奇门遁甲 "}
                 <span>
                   <ArrowUpRight size={16} />
@@ -72,29 +69,17 @@ export default function HomeSections(incoming: any = {}) {
               <div class="origin-question-actions">
                 <button
                   class="origin-gold-button"
-                  onClick={() => {
-                    emit("qimen");
-                  }}
+                  onClick={() => props.onQimen()}
                 >
                   {QIMEN_CAST_ENABLED ? "奇门起局" : "奇门研习"}{" "}
                   <ArrowUpRight size={17} />
                 </button>
-                <button
-                  class="origin-link"
-                  onClick={() => {
-                    emit("library");
-                  }}
-                >
+                <button class="origin-link" onClick={() => props.onLibrary()}>
                   {"先读一卦 "}
                   <ArrowRight size={16} />
                 </button>
               </div>
-              <button
-                class="origin-replay"
-                onClick={() => {
-                  emit("replay");
-                }}
-              >
+              <button class="origin-replay" onClick={() => props.onReplay()}>
                 <RotateCcw size={13} />
                 {" 再观一次天地初生"}
               </button>
@@ -102,11 +87,7 @@ export default function HomeSections(incoming: any = {}) {
           )}
         />
       </section>
-      <ZiweiHomePortal
-        onEnter={() => {
-          emit("ziwei");
-        }}
-      />
+      <ZiweiHomePortal onEnter={props.onZiwei} />
     </>
   );
 }

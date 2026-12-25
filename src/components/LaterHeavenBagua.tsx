@@ -1,29 +1,17 @@
 import { sx } from "./LaterHeavenBagua.stylex";
 import { Group } from "../ui";
-import { For, Show } from "solid-js";
-import {
-  cell,
-  derived,
-  onMount,
-  onCleanup,
-  classes,
-  nodeRef,
-  cssValues,
-} from "../state";
+import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { Pause, Play } from "../icons";
 import InkText from "./InkText.tsx";
 import ScrollCopy from "./ScrollCopy.tsx";
 import { laterHeaven, cosmologySources } from "../data/cosmology";
 import "./LaterHeavenBagua.css";
-export default function LaterHeavenBagua(incoming: any = {}) {
-  const props = incoming;
-  const root = cell(null),
-    active = cell(0),
-    turn = cell(0),
-    running = cell(true),
-    visible = cell(false);
-  let timer, observer;
-  const current = derived(() => laterHeaven[active.value]);
+export default function LaterHeavenBagua() {
+  let root!: HTMLElement;
+  const [active, setActive] = createSignal(0);
+  const [turn, setTurn] = createSignal(0);
+  const [running, setRunning] = createSignal(true);
+  const current = createMemo(() => laterHeaven[active()]);
   const points = laterHeaven.map((g, i) => {
     const a = Math.PI + (i * Math.PI) / 4;
     return {
@@ -32,41 +20,50 @@ export default function LaterHeavenBagua(incoming: any = {}) {
       y: 300 + Math.sin(a) * 207,
     };
   });
-  function choose(i) {
-    active.value = i;
-    turn.value = i;
-    running.value = false;
+  function choose(i: number) {
+    setActive(i);
+    setTurn(i);
+    setRunning(false);
   }
-  onMount(() => {
-    running.value = !matchMedia("(prefers-reduced-motion:reduce)").matches;
-    observer = new IntersectionObserver(
-      ([e]) => (visible.value = e.isIntersecting),
-      {
-        threshold: 0.15,
+  onSettled(() => {
+    let visible = false;
+    const motion = matchMedia("(prefers-reduced-motion:reduce)");
+    const syncMotion = () => {
+      if (motion.matches) setRunning(false);
+    };
+    setRunning(!motion.matches);
+    motion.addEventListener("change", syncMotion);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
       },
+      { threshold: 0.15 },
     );
-    observer.observe(root.value);
-    timer = setInterval(() => {
-      if (visible.value && running.value) {
-        active.value = (active.value + 1) % 8;
-        turn.value++;
+    observer.observe(root);
+    const timer = setInterval(() => {
+      if (visible && running() && !document.hidden) {
+        setActive((i) => (i + 1) % laterHeaven.length);
+        setTurn((i) => i + 1);
       }
     }, 2200);
-  });
-  onCleanup(() => {
-    clearInterval(timer);
-    observer?.disconnect();
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      motion.removeEventListener("change", syncMotion);
+    };
   });
 
   return (
     <>
       <section
         data-s-laterheavenbagua=""
-        ref={nodeRef(root)}
+        ref={(el) => {
+          root = el;
+        }}
         aria-labelledby="later-heaven-title"
-        style={cssValues({
-          "--gua-color": current.value.color,
-        })}
+        style={{
+          "--gua-color": current().color,
+        }}
         class="later-heaven cosmos-section"
       >
         <ScrollCopy
@@ -90,17 +87,17 @@ export default function LaterHeavenBagua(incoming: any = {}) {
             </Group>
           )}
         />
-        <div data-s-laterheavenbagua="" class={"later-art " + sx.laterArt}>
+        <div data-s-laterheavenbagua="" class={["later-art", sx.laterArt]}>
           <div
             data-s-laterheavenbagua=""
             aria-hidden="true"
-            class={"later-aura " + sx.laterAura}
+            class={["later-aura", sx.laterAura]}
           />
           <svg
             data-s-laterheavenbagua=""
             viewBox="0 0 600 600"
             role="img"
-            aria-label={`后天八卦，南上北下，当前${current.value.name}卦，${current.value.direction}方，五行属${current.value.element}`}
+            aria-label={`后天八卦，南上北下，当前${current().name}卦，${current().direction}方，五行属${current().element}`}
           >
             <defs data-s-laterheavenbagua="">
               <radialGradient data-s-laterheavenbagua="" id="later-core">
@@ -154,7 +151,7 @@ export default function LaterHeavenBagua(incoming: any = {}) {
             </For>
             <g
               data-s-laterheavenbagua=""
-              transform={`rotate(${turn.value * 45 - 90} 300 300)`}
+              transform={`rotate(${turn() * 45 - 90} 300 300)`}
               class="later-pointer"
             >
               <path
@@ -174,28 +171,28 @@ export default function LaterHeavenBagua(incoming: any = {}) {
                 <g
                   data-s-laterheavenbagua=""
                   transform={`translate(${g.x},${g.y})`}
-                  style={cssValues({
+                  style={{
                     color: g.color,
-                  })}
-                  class={classes(
+                  }}
+                  class={[
                     {
-                      "is-lit": active.value === i(),
+                      "is-lit": active() === i(),
                     },
                     "later-gua",
-                  )}
+                  ]}
                 >
                   <circle
                     data-s-laterheavenbagua=""
                     r="49"
                     fill="currentColor"
-                    class={"later-node-glow " + sx.laterNodeGlow}
+                    class={["later-node-glow", sx.laterNodeGlow]}
                   />
                   <circle
                     data-s-laterheavenbagua=""
                     r="42"
                     fill="#05090b"
                     stroke="currentColor"
-                    class={"later-node-border " + sx.laterNodeBorder}
+                    class={["later-node-border", sx.laterNodeBorder]}
                   />
                   <For each={g.bits}>
                     {(bit, j) => (
@@ -239,9 +236,9 @@ export default function LaterHeavenBagua(incoming: any = {}) {
                 x="300"
                 y="284"
                 text-anchor="middle"
-                fill={current.value.color}
+                fill={current().color}
               >
-                {current.value.name}
+                {current().name}
               </text>
               <text
                 data-s-laterheavenbagua=""
@@ -250,11 +247,11 @@ export default function LaterHeavenBagua(incoming: any = {}) {
                 text-anchor="middle"
                 class="later-center-sub"
               >
-                {current.value.image}
+                {current().image}
                 {" · "}
-                {current.value.direction}
+                {current().direction}
                 {" · "}
-                {current.value.element}
+                {current().element}
               </text>
               <text
                 data-s-laterheavenbagua=""
@@ -263,7 +260,7 @@ export default function LaterHeavenBagua(incoming: any = {}) {
                 text-anchor="middle"
                 class="later-center-caption"
               >
-                {current.value.phrase}
+                {current().phrase}
               </text>
             </g>
           </svg>
@@ -271,16 +268,16 @@ export default function LaterHeavenBagua(incoming: any = {}) {
         <div
           data-s-laterheavenbagua=""
           aria-label="选择后天八卦"
-          class={"later-steps " + sx.laterSteps}
+          class={["later-steps", sx.laterSteps]}
         >
           <For each={laterHeaven}>
             {(g, i) => (
               <button
                 data-s-laterheavenbagua=""
-                aria-pressed={active.value === i() ? "true" : "false"}
-                style={cssValues({
+                aria-pressed={active() === i() ? "true" : "false"}
+                style={{
                   "--step-color": g.color,
-                })}
+                }}
                 onClick={() => {
                   choose(i());
                 }}
@@ -292,14 +289,14 @@ export default function LaterHeavenBagua(incoming: any = {}) {
           </For>
           <button
             data-s-laterheavenbagua=""
-            aria-label={running.value ? "暂停后天八卦循环" : "播放后天八卦循环"}
+            aria-label={running() ? "暂停后天八卦循环" : "播放后天八卦循环"}
             class="later-pause"
             onClick={() => {
-              running.value = !running.value;
+              setRunning((value) => !value);
             }}
           >
             <Show
-              when={running.value}
+              when={running()}
               fallback={
                 <Play scope={{ "data-s-laterheavenbagua": "" }} size={13} />
               }

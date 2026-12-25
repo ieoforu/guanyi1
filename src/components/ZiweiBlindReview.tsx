@@ -5,7 +5,6 @@ import {
   derived,
   observe,
   onCleanup,
-  makeEmitter,
 } from "../state";
 import { sx } from "./ZiweiBlindReview.stylex";
 import { Group } from "../ui";
@@ -21,7 +20,6 @@ import {
 import "./ZiweiBlindReview.css";
 export default function ZiweiBlindReview(incoming: any = {}) {
   const props = merge({ disabled: false }, incoming);
-  const emit = makeEmitter(props);
   const rows = cell([]),
     answers = mutableCell({}),
     error = cell(""),
@@ -40,7 +38,7 @@ export default function ZiweiBlindReview(incoming: any = {}) {
     finished.value = false;
     notice.value = "";
     error.value = "";
-    emit("mask", false);
+    props.onMask?.(false);
   }
   onCleanup(() => {
     token++;
@@ -98,7 +96,7 @@ export default function ZiweiBlindReview(incoming: any = {}) {
           ]),
         );
         rows.value = cases;
-        emit("mask", true);
+        props.onMask?.(true);
       } else if (mode === "save") {
         download(answerBlindSheet(rows.value, answers.value, day), "return");
         finished.value = true;
@@ -111,7 +109,7 @@ export default function ZiweiBlindReview(incoming: any = {}) {
           day,
         );
         if (active()) {
-          emit("update-records", records);
+          props.onUpdateRecords?.(records);
           notice.value = "回执已核对并合并。请在上方重新导出个人记录。";
         }
       }
@@ -127,7 +125,7 @@ export default function ZiweiBlindReview(incoming: any = {}) {
       <details
         data-s-ziweiblindreview=""
         open={rows.value.length > 0 || undefined}
-        class={"blind " + sx.blind}
+        class={["blind", sx.blind]}
       >
         <summary data-s-ziweiblindreview="">
           {"独立盲核 · 隐藏两种判断"}

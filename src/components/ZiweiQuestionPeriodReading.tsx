@@ -1,11 +1,4 @@
-import {
-  selectValue,
-  cell,
-  derived,
-  observe,
-  onCleanup,
-  makeEmitter,
-} from "../state";
+import { selectValue, cell, derived, observe, onCleanup } from "../state";
 import { sx } from "./ZiweiQuestionPeriodReading.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
@@ -20,7 +13,6 @@ import ZiweiPeriodSourceMonth from "./ZiweiPeriodSourceMonth.tsx";
 import "./ZiweiQuestionPeriodReading.css";
 export default function ZiweiQuestionPeriodReading(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const targets = derived(() =>
     ziweiQuestionPeriodTargets(
       props.candidate,
@@ -131,7 +123,7 @@ export default function ZiweiQuestionPeriodReading(incoming: any = {}) {
       )
       .join("、");
   function openSegment(segment, event) {
-    emit("select-date", {
+    props.onSelectDate?.({
       date: segment.start,
       scope: "monthly",
       destination: "query",
@@ -145,7 +137,7 @@ export default function ZiweiQuestionPeriodReading(incoming: any = {}) {
         <details
           data-s-ziweiquestionperiodreading=""
           aria-label="本项期限内的年月层阅读"
-          class={"zqp " + sx.zqp}
+          class={["zqp", sx.zqp]}
         >
           <summary data-s-ziweiquestionperiodreading="">
             {"把所问期限展开：逐段查看年月层联系"}

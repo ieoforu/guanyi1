@@ -30,7 +30,7 @@ export default function ZiweiLuBrightnessReview(incoming: any = {}) {
               </p>
               <div
                 data-s-ziweilubrightnessreview=""
-                class={"zlb-rows " + sx.zlbRows}
+                class={["zlb-rows", sx.zlbRows]}
               >
                 <For each={r.value.rows}>
                   {(row) => (

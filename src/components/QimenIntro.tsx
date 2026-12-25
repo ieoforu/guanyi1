@@ -1,12 +1,14 @@
-import { For } from "solid-js";
-import { cell, classes, makeEmitter } from "../state";
+import { For, createSignal } from "solid-js";
+
 import { ArrowUpRight, ArrowLeft } from "../icons";
 import InkText from "./InkText.tsx";
-export default function QimenIntro(incoming: any = {}) {
+export default function QimenIntro(incoming: {
+  onCast?: () => void;
+  onHome?: () => void;
+}) {
   const props = incoming;
-  const emit = makeEmitter(props);
-  const active = cell("地"),
-    selected = cell(4);
+  const [active, setActive] = createSignal("地"),
+    [selected, setSelected] = createSignal(4);
   const layers = {
     天: "天盘，以九星观察时机与变化。",
     地: "地盘，以洛书九宫建立空间与方位。",
@@ -82,12 +84,12 @@ export default function QimenIntro(incoming: any = {}) {
                 {(p, i) => (
                   <button
                     aria-label={p.name + "，" + p.direction}
-                    aria-pressed={selected.value === i() ? "true" : "false"}
-                    class={classes({
-                      chosen: selected.value === i(),
-                    })}
+                    aria-pressed={selected() === i() ? "true" : "false"}
+                    class={{
+                      chosen: selected() === i(),
+                    }}
                     onClick={() => {
-                      selected.value = i();
+                      setSelected(i());
                     }}
                   >
                     <b>{p.image}</b>
@@ -113,12 +115,12 @@ export default function QimenIntro(incoming: any = {}) {
               <For each={Object.entries(layers)}>
                 {([k, _]) => (
                   <button
-                    aria-pressed={active.value === k ? "true" : "false"}
-                    class={classes({
-                      active: active.value === k,
-                    })}
+                    aria-pressed={active() === k ? "true" : "false"}
+                    class={{
+                      active: active() === k,
+                    }}
                     onClick={() => {
-                      active.value = k;
+                      setActive(k);
                     }}
                   >
                     {k}
@@ -127,14 +129,14 @@ export default function QimenIntro(incoming: any = {}) {
               </For>
             </div>
             <p aria-live="polite" class="qimen-layer-text">
-              {layers[active.value]}
+              {layers[active()]}
             </p>
             <div aria-live="polite" class="qimen-palace-note">
-              <b>{palaces[selected.value].name}</b>
+              <b>{palaces[selected()].name}</b>
               <span>
-                {palaces[selected.value].direction}
+                {palaces[selected()].direction}
                 {" · "}
-                {palaces[selected.value].image}
+                {palaces[selected()].image}
               </span>
               <small>{"九宫方位示意 · 上南下北"}</small>
             </div>
@@ -151,7 +153,7 @@ export default function QimenIntro(incoming: any = {}) {
           <button
             class="origin-gold-button"
             onClick={() => {
-              emit("cast");
+              props.onCast?.();
             }}
           >
             {"体验梅花起卦 "}
@@ -160,7 +162,7 @@ export default function QimenIntro(incoming: any = {}) {
           <button
             class="origin-link"
             onClick={() => {
-              emit("home");
+              props.onHome?.();
             }}
           >
             <ArrowLeft size={15} />

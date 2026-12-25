@@ -1,7 +1,6 @@
-import { selectValue, cell, derived } from "../state";
 import { sx } from "./ZiweiLiangReading.stylex";
 import { Group } from "../ui";
-import { For, Show } from "solid-js";
+import { For, Show, createSignal, createMemo } from "solid-js";
 
 import { adaptLiangCandidate } from "../ziweiLiangAdapter.js";
 import { readLiangTopic } from "../ziweiLiangTopics.js";
@@ -13,39 +12,44 @@ import {
 import { selectLiangScope } from "../ziweiLiangScope.js";
 import { projectLiangLayers } from "../ziweiLiangLayers.js";
 import "./ZiweiLiangReading.css";
-export default function ZiweiLiangReading(incoming: any = {}) {
-  const props = incoming;
-  const topic = cell("事业与职业"),
-    stage = cell("不指定"),
-    timeOpen = cell(false);
-  const reference = derived(() => adaptLiangCandidate(props.candidate));
-  const reading = derived(() => readLiangTopic(reference.value, topic.value));
-  const scope = derived(
+import type { ReadingProps } from "./ZiweiPlainReading";
+type LiangProps = Pick<ReadingProps, "candidate" | "date" | "hour"> &
+  Pick<ReadingProps["query"], "periods">;
+export default function ZiweiLiangReading(props: LiangProps) {
+  const [topic, setTopic] = createSignal("事业与职业"),
+    [stage, setStage] = createSignal("不指定"),
+    [timeOpen, setTimeOpen] = createSignal(false);
+  const reference = createMemo(() => adaptLiangCandidate(props.candidate));
+  const reading = createMemo(() => readLiangTopic(reference(), topic()));
+  const scope = createMemo(() => {
+    const question = reading().topic?.question;
+    if (!question) return null;
+    const scope = selectLiangScope(reference(), question);
+    return scope.status === "ready" && "summary" in scope && "profile" in scope
+      ? scope
+      : null;
+  });
+  const time = createMemo(
     () =>
-      reading.value.topic?.question &&
-      selectLiangScope(reference.value, reading.value.topic.question),
+      projectLiangLayers(
+        props.candidate,
+        props.date,
+        props.hour,
+        props.periods,
+        reading().topic?.from,
+      ),
+    { lazy: true },
   );
-  const time = derived(() =>
-    projectLiangLayers(
-      props.candidate,
-      props.date,
-      props.hour,
-      props.periods,
-      reading.value.topic.from,
-    ),
-  );
-  const observations = derived(
+  const observations = createMemo(
     () =>
-      reading.value.links?.filter(
+      reading().links?.filter(
         (r) =>
           r.reading &&
           !r.section.caveat &&
           (!r.section.relevance || r.section.relevance === "direct"),
       ) || [],
   );
-  const example = derived(() =>
-    modernReading(reading.value.topic, stage.value),
-  );
+  const example = createMemo(() => modernReading(reading().topic, stage()));
   const describe = (e) =>
     e.from +
     e.stem +
@@ -61,22 +65,22 @@ export default function ZiweiLiangReading(incoming: any = {}) {
 
   return (
     <>
-      <div data-s-ziweiliangreading="" class={"fx-reader " + sx.fxReader}>
+      <div data-s-ziweiliangreading="" class={["fx-reader", sx.fxReader]}>
         <Show
-          when={reading.value.status === "held"}
+          when={reading().status === "held"}
           fallback={
             <Group>
               <div
                 data-s-ziweiliangreading=""
-                class={"fx-select " + sx.fxSelect}
+                class={["fx-select", sx.fxSelect]}
               >
                 <label data-s-ziweiliangreading="">
                   {"想看什么"}
                   <select
                     data-s-ziweiliangreading=""
-                    ref={selectValue(() => topic.value)}
+                    value={topic()}
                     onChange={($event) => {
-                      topic.value = $event.currentTarget.value;
+                      setTopic($event.currentTarget.value);
                     }}
                   >
                     <For each={liangTopics}>
@@ -90,9 +94,9 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                   {"举例情境"}
                   <select
                     data-s-ziweiliangreading=""
-                    ref={selectValue(() => stage.value)}
+                    value={stage()}
                     onChange={($event) => {
-                      stage.value = $event.currentTarget.value;
+                      setStage($event.currentTarget.value);
                     }}
                   >
                     <For each={Object.keys(lifeStages)}>
@@ -103,17 +107,17 @@ export default function ZiweiLiangReading(incoming: any = {}) {
               </div>
               <h4 data-s-ziweiliangreading="">
                 {"本命 · "}
-                {reading.value.topic.from}
+                {reading().topic.from}
                 {"与"}
-                {reading.value.topic.to}
+                {reading().topic.to}
               </h4>
-              <p data-s-ziweiliangreading="">{reading.value.summary}</p>
-              <Show when={observations.value.length}>
+              <p data-s-ziweiliangreading="">{reading().summary}</p>
+              <Show when={observations().length}>
                 <Group>
                   <small data-s-ziweiliangreading="">
                     {"课件中的观察角度"}
                   </small>
-                  <For each={observations.value}>
+                  <For each={observations()}>
                     {(r) => (
                       <p data-s-ziweiliangreading="">
                         {r.edge.star}
@@ -127,14 +131,14 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                 </Group>
               </Show>
               <small data-s-ziweiliangreading="">{"观易生活对照"}</small>
-              <p data-s-ziweiliangreading="">{example.value}</p>
+              <p data-s-ziweiliangreading="">{example()}</p>
               <details data-s-ziweiliangreading="">
                 <summary data-s-ziweiliangreading="">
                   {"逐条查依据 · "}
-                  {reading.value.rows.length}
+                  {reading().rows.length}
                   {" 条"}
                 </summary>
-                <For each={reading.value.rows}>
+                <For each={reading().rows}>
                   {(r) => (
                     <article data-s-ziweiliangreading="">
                       <strong data-s-ziweiliangreading="">
@@ -189,27 +193,27 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                   }
                 </p>
               </details>
-              <Show when={scope.value?.status === "ready"}>
+              <Show when={scope()}>
                 <details data-s-ziweiliangreading="">
                   <summary data-s-ziweiliangreading="">
                     {"另看"}
-                    {reading.value.topic.question}
+                    {reading().topic.question}
                     {" · 体用与串联"}
                   </summary>
                   <p data-s-ziweiliangreading="">
-                    {scope.value.profile.description}
+                    {scope().profile.description}
                   </p>
-                  <p data-s-ziweiliangreading="">{scope.value.summary}</p>
+                  <p data-s-ziweiliangreading="">{scope().summary}</p>
                   <a
                     data-s-ziweiliangreading=""
-                    href={scope.value.profile.source.url}
+                    href={scope().profile.source.url}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {scope.value.profile.source.locator}
+                    {scope().profile.source.locator}
                     {" ↗"}
                   </a>
-                  <For each={scope.value.paths}>
+                  <For each={scope().paths}>
                     {(p) => (
                       <article data-s-ziweiliangreading="">
                         <strong data-s-ziweiliangreading="">
@@ -251,21 +255,21 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                 <details
                   data-s-ziweiliangreading=""
                   onToggle={($event) => {
-                    timeOpen.value = $event.currentTarget.open;
+                    setTimeOpen($event.currentTarget.open);
                   }}
                 >
                   <summary data-s-ziweiliangreading="">
                     {"本命、大限与流年 · "}
                     {props.date}
                   </summary>
-                  <Show when={timeOpen.value}>
+                  <Show when={timeOpen()}>
                     <Group>
-                      <For each={time.value.layers}>
+                      <For each={time().layers}>
                         {(l) => (
                           <article data-s-ziweiliangreading="">
                             <strong data-s-ziweiliangreading="">
                               {l.label}
-                              {reading.value.topic.from}
+                              {reading().topic.from}
                             </strong>
                             <Show
                               when={l.status === "ready"}
@@ -306,13 +310,13 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                           </article>
                         )}
                       </For>
-                      <Show when={time.value.reason}>
-                        <p data-s-ziweiliangreading="">{time.value.reason}</p>
+                      <Show when={time().reason}>
+                        <p data-s-ziweiliangreading="">{time().reason}</p>
                       </Show>
                       <small data-s-ziweiliangreading="">
                         {"查询日按子时定位"}
                       </small>
-                      <For each={time.value.timing}>
+                      <For each={time().timing}>
                         {(r) => (
                           <p data-s-ziweiliangreading="">
                             {r.label}
@@ -321,23 +325,23 @@ export default function ZiweiLiangReading(incoming: any = {}) {
                           </p>
                         )}
                       </For>
-                      <p data-s-ziweiliangreading="">{time.value.boundary}</p>
+                      <p data-s-ziweiliangreading="">{time().boundary}</p>
                     </Group>
                   </Show>
                 </details>
               </Show>
               <small data-s-ziweiliangreading="">
-                {reference.value.profile.version}
+                {reference().profile.version}
                 {" · 当前"}
-                {reference.value.table}
+                {reference().table}
                 {" · "}
                 {props.candidate.time?.policyLabel}
               </small>
               <small data-s-ziweiliangreading="">
-                {reference.value.profile.boundary}{" "}
+                {reference().profile.boundary}{" "}
                 <a
                   data-s-ziweiliangreading=""
-                  href={reference.value.graph.sources[0].url}
+                  href={reference().graph.sources[0].url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -347,7 +351,7 @@ export default function ZiweiLiangReading(incoming: any = {}) {
             </Group>
           }
         >
-          <p data-s-ziweiliangreading="">{reading.value.reason}</p>
+          <p data-s-ziweiliangreading="">{reading().reason}</p>
         </Show>
       </div>
     </>

@@ -7,9 +7,7 @@ import {
   afterRender,
   onCleanup,
   markRaw,
-  classes,
   nodeRef,
-  cssValues,
   toNumber,
 } from "../state";
 import "./ziweiChartShell.css";
@@ -1586,7 +1584,10 @@ export default function ZiweiProfessional(incoming: any = {}) {
             create();
           }}
         >
-          <ZiweiBirthFields model={form}>
+          <ZiweiBirthFields
+            model={form.value}
+            onChange={(patch) => Object.assign(form.value, patch)}
+          >
             <Show when={form.value.ageDivide === "birthday"}>
               <p class="zp-note">
                 {
@@ -1739,9 +1740,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
         >
           <Group>
             <div
-              class={classes("zp-board-label", {
-                "with-reader": selected.value && view.value !== "all",
-              })}
+              class={[
+                "zp-board-label",
+                {
+                  "with-reader": selected.value && view.value !== "all",
+                },
+              ]}
             >
               <Show when={isDemo.value}>
                 <span>{"教学示例"}</span>
@@ -1757,20 +1761,26 @@ export default function ZiweiProfessional(incoming: any = {}) {
                 ref={nodeRef(chartElement)}
                 role="group"
                 aria-label="紫微十二宫命盘"
-                class={classes("zp-board", {
-                  "zp-all": view.value === "all",
-                })}
+                class={[
+                  "zp-board",
+                  {
+                    "zp-all": view.value === "all",
+                  },
+                ]}
               >
                 <For each={palaces.value}>
                   {(p) => (
                     <div
-                      style={cssValues({
-                        gridRow: ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
-                        gridColumn: ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
-                      })}
-                      class={classes("zp-palace-slot", {
-                        "has-reader": selectedBranch.value === p.branchIndex,
-                      })}
+                      style={{
+                        "grid-row": ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
+                        "grid-column": ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
+                      }}
+                      class={[
+                        "zp-palace-slot",
+                        {
+                          "has-reader": selectedBranch.value === p.branchIndex,
+                        },
+                      ]}
                     >
                       <button
                         type="button"
@@ -1786,11 +1796,15 @@ export default function ZiweiProfessional(incoming: any = {}) {
                             ? "true"
                             : "false"
                         }
-                        class={classes("zp-palace", {
-                          "is-selected": selectedBranch.value === p.branchIndex,
-                          "is-related": related.value.includes(p.branchIndex),
-                          "is-period": activePeriod.value?.index === p.index,
-                        })}
+                        class={[
+                          "zp-palace",
+                          {
+                            "is-selected":
+                              selectedBranch.value === p.branchIndex,
+                            "is-related": related.value.includes(p.branchIndex),
+                            "is-period": activePeriod.value?.index === p.index,
+                          },
+                        ]}
                         onClick={() => {
                           selectPalace(p);
                         }}
@@ -1821,9 +1835,7 @@ export default function ZiweiProfessional(incoming: any = {}) {
                                 <strong>{s.name}</strong>
                                 <small>{s.brightness}</small>
                                 <Show when={s.mutagen}>
-                                  <b class={classes("mut-" + s.mutagen)}>
-                                    {s.mutagen}
-                                  </b>
+                                  <b class={"mut-" + s.mutagen}>{s.mutagen}</b>
                                 </Show>
                                 <For each={periodMarks(p, s)}>
                                   {(m) => (
@@ -1844,13 +1856,13 @@ export default function ZiweiProfessional(incoming: any = {}) {
                           <span class="zp-minor">
                             <For each={p.supportStars}>
                               {(s) => (
-                                <span class={classes(s.type)}>
+                                <span class={s.type}>
                                   {s.name}
                                   <Show when={s.brightness}>
                                     <small>{s.brightness}</small>
                                   </Show>
                                   <Show when={s.mutagen}>
-                                    <b class={classes("mut-" + s.mutagen)}>
+                                    <b class={"mut-" + s.mutagen}>
                                       {s.mutagen}
                                     </b>
                                   </Show>
@@ -2030,7 +2042,7 @@ export default function ZiweiProfessional(incoming: any = {}) {
                 <For each={transformations.value}>
                   {(t) => (
                     <p>
-                      <b class={classes("mut-" + t.kind)}>{t.kind}</b>
+                      <b class={"mut-" + t.kind}>{t.kind}</b>
                       {t.star}
                       <small>
                         {t.palace}
@@ -2090,9 +2102,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                     />
                     <span
                       aria-hidden="true"
-                      class={classes("zp-value", {
-                        empty: !periodDate.value,
-                      })}
+                      class={[
+                        "zp-value",
+                        {
+                          empty: !periodDate.value,
+                        },
+                      ]}
                     >
                       {periodDate.value || "选择日期"}
                     </span>
@@ -2369,9 +2384,9 @@ export default function ZiweiProfessional(incoming: any = {}) {
                         aria-pressed={
                           flightKinds.value.includes(kind) ? "true" : "false"
                         }
-                        style={cssValues({
+                        style={{
                           color,
-                        })}
+                        }}
                         onClick={() => {
                           flightKinds.value = flightKinds.value.includes(kind)
                             ? flightKinds.value.filter((k) => k !== kind)
@@ -2431,9 +2446,9 @@ export default function ZiweiProfessional(incoming: any = {}) {
                   >
                     {(f) => (
                       <li
-                        style={cssValues({
+                        style={{
                           color: ZIWEI_FLIGHT_COLORS[f.kind],
-                        })}
+                        }}
                       >
                         {f.from}
                         {flightSource.value === "palace"
@@ -2644,12 +2659,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                         data-reading-kind="major"
                         tabindex="-1"
                         aria-label={s.name + "的本命象意与状态"}
-                        class={classes({
+                        class={{
                           "zp-origin-star":
                             migrationOriginContext.value?.star === s.name ||
                             isLayerStar(s.name, "major"),
                           "zp-lookup-star": isLookupStar(s.name, "major"),
-                        })}
+                        }}
                       >
                         <Show
                           when={migrationOriginContext.value?.star === s.name}
@@ -2781,12 +2796,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                             data-reading-kind="support"
                             tabindex="-1"
                             aria-label={s.name + "的本命象意与状态"}
-                            class={classes({
+                            class={{
                               "zp-origin-star":
                                 migrationOriginContext.value?.star === s.name ||
                                 isLayerStar(s.name, "support"),
                               "zp-lookup-star": isLookupStar(s.name, "support"),
-                            })}
+                            }}
                           >
                             <Show
                               when={
@@ -2910,12 +2925,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                             data-reading-star={s.name}
                             data-reading-kind="adjective"
                             tabindex="-1"
-                            class={classes({
+                            class={{
                               "zp-lookup-star": isLookupStar(
                                 s.name,
                                 "adjective",
                               ),
-                            })}
+                            }}
                           >
                             <span>
                               {s.name}
@@ -2943,9 +2958,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                   <p
                     data-cycle-field="changsheng12"
                     tabindex="-1"
-                    class={classes("zp-cycle-entry", {
-                      "is-located": locatedCycle.value === "changsheng12",
-                    })}
+                    class={[
+                      "zp-cycle-entry",
+                      {
+                        "is-located": locatedCycle.value === "changsheng12",
+                      },
+                    ]}
                   >
                     {"长生十二神（软件清单）："}
                     {selected.value.changsheng12 || "本项资料待核"}
@@ -2968,9 +2986,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                   <p
                     data-cycle-field="boshi12"
                     tabindex="-1"
-                    class={classes("zp-cycle-entry", {
-                      "is-located": locatedCycle.value === "boshi12",
-                    })}
+                    class={[
+                      "zp-cycle-entry",
+                      {
+                        "is-located": locatedCycle.value === "boshi12",
+                      },
+                    ]}
                   >
                     {"博士十二神（软件清单）："}
                     {selected.value.boshi12 || "本项资料待核"}
@@ -2992,9 +3013,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                   <p
                     data-cycle-field="jiangqian12"
                     tabindex="-1"
-                    class={classes("zp-cycle-entry", {
-                      "is-located": locatedCycle.value === "jiangqian12",
-                    })}
+                    class={[
+                      "zp-cycle-entry",
+                      {
+                        "is-located": locatedCycle.value === "jiangqian12",
+                      },
+                    ]}
                   >
                     {"将前（软件清单）："}
                     {selected.value.jiangqian12 || "本项资料待核"}
@@ -3016,9 +3040,12 @@ export default function ZiweiProfessional(incoming: any = {}) {
                   <p
                     data-cycle-field="suiqian12"
                     tabindex="-1"
-                    class={classes("zp-cycle-entry", {
-                      "is-located": locatedCycle.value === "suiqian12",
-                    })}
+                    class={[
+                      "zp-cycle-entry",
+                      {
+                        "is-located": locatedCycle.value === "suiqian12",
+                      },
+                    ]}
                   >
                     {"岁前（软件清单）："}
                     {selected.value.suiqian12 || "本项资料待核"}
@@ -3076,7 +3103,7 @@ export default function ZiweiProfessional(incoming: any = {}) {
                           selectedBranch.value = f.toBranchIndex;
                         }}
                       >
-                        <b class={classes("mut-" + f.kind)}>
+                        <b class={"mut-" + f.kind}>
                           {"化"}
                           {f.kind}
                         </b>

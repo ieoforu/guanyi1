@@ -1,26 +1,29 @@
+import type { SavedRecord } from "./qimenReportTypes";
 import { sx } from "./QimenRuleAssessmentReview.stylex";
-import { For, Show } from "solid-js";
-import { derived } from "../state";
+import { For, Show, createMemo } from "solid-js";
+
 import { reviewRuleAssessments } from "../qimenRuleAssessmentReview.js";
 import { COMPARISON_LABELS } from "../qimenReadingComparison.js";
 import "./QimenRuleAssessmentReview.css";
-export default function QimenRuleAssessmentReview(incoming: any = {}) {
-  const props = incoming;
-  const review = derived(() =>
+
+export default function QimenRuleAssessmentReview(props: {
+  record: SavedRecord;
+}) {
+  const review = createMemo(() =>
     props.record ? reviewRuleAssessments(props.record) : null,
   );
 
   return (
     <>
-      <Show when={review.value?.answers.length}>
+      <Show when={review()?.answers.length}>
         <details
           data-s-qimenruleassessmentreview=""
-          class={"qm-rule-review " + sx.qmRuleReview}
+          class={["qm-rule-review", sx.qmRuleReview]}
         >
           <summary data-s-qimenruleassessmentreview="">
             {"原报告倾向与逐题实际结果核对"}
           </summary>
-          <For each={review.value.answers}>
+          <For each={review().answers}>
             {(a) => (
               <section data-s-qimenruleassessmentreview="">
                 <h4 data-s-qimenruleassessmentreview="">
@@ -69,10 +72,8 @@ export default function QimenRuleAssessmentReview(incoming: any = {}) {
               </section>
             )}
           </For>
-          <p data-s-qimenruleassessmentreview="">{review.value.boundary}</p>
-          <small data-s-qimenruleassessmentreview="">
-            {review.value.version}
-          </small>
+          <p data-s-qimenruleassessmentreview="">{review().boundary}</p>
+          <small data-s-qimenruleassessmentreview="">{review().version}</small>
         </details>
       </Show>
     </>

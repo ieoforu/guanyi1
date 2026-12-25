@@ -122,7 +122,7 @@ export default function ZiweiExplanationReview(incoming: any = {}) {
       <section
         data-s-ziweiexplanationreview=""
         aria-label="本次解释复查"
-        class={"zer " + sx.zer}
+        class={["zer", sx.zer]}
       >
         <header data-s-ziweiexplanationreview="">
           <h4 data-s-ziweiexplanationreview="">
@@ -143,7 +143,7 @@ export default function ZiweiExplanationReview(incoming: any = {}) {
         </p>
         <div
           data-s-ziweiexplanationreview=""
-          class={"zer-fields " + sx.zerFields}
+          class={["zer-fields", sx.zerFields]}
         >
           <For each={fields}>
             {([key, label, placeholder]) => (
@@ -169,7 +169,7 @@ export default function ZiweiExplanationReview(incoming: any = {}) {
           </summary>
           <div
             data-s-ziweiexplanationreview=""
-            class={"zer-fields " + sx.zerFields}
+            class={["zer-fields", sx.zerFields]}
           >
             <label data-s-ziweiexplanationreview="">
               {"上次版本标签"}
@@ -457,21 +457,21 @@ export default function ZiweiExplanationReview(incoming: any = {}) {
             </p>
             <p
               data-s-ziweiexplanationreview=""
-              class={"zer-quote " + sx.zerQuote}
+              class={["zer-quote", sx.zerQuote]}
             >
               {"原话："}
               {review.value.original.statement || "尚未填写"}
             </p>
             <p
               data-s-ziweiexplanationreview=""
-              class={"zer-quote " + sx.zerQuote}
+              class={["zer-quote", sx.zerQuote]}
             >
               {"发生标准与期限："}
               {review.value.original.criterion || "尚未填写"}
             </p>
             <p
               data-s-ziweiexplanationreview=""
-              class={"zer-quote " + sx.zerQuote}
+              class={["zer-quote", sx.zerQuote]}
             >
               {"现实反馈（用户说明，未独立核实）："}
               {review.value.original.outcome || "尚未填写"}

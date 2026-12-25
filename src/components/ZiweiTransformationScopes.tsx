@@ -22,7 +22,7 @@ export default function ZiweiTransformationScopes(incoming: any = {}) {
         <details
           data-s-ziweitransformationscopes=""
           aria-label="本题各层四化表对照"
-          class={"zts " + sx.zts}
+          class={["zts", sx.zts]}
         >
           <summary data-s-ziweitransformationscopes="">
             {"四化查表：本题各层用到的天干，有何差异"}

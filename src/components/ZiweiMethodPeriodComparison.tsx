@@ -45,7 +45,7 @@ export default function ZiweiMethodPeriodComparison(incoming: any = {}) {
       <section
         data-s-ziweimethodperiodcomparison=""
         aria-label="单项排盘口径运限对照"
-        class={"zpmethod " + sx.zpmethod}
+        class={["zpmethod", sx.zpmethod]}
       >
         <h4 data-s-ziweimethodperiodcomparison="">
           {"同一查询点，运限口径有何差异"}
@@ -100,7 +100,7 @@ export default function ZiweiMethodPeriodComparison(incoming: any = {}) {
                 </p>
                 <div
                   data-s-ziweimethodperiodcomparison=""
-                  class={"zpmethod-values " + sx.zpmethodValues}
+                  class={["zpmethod-values", sx.zpmethodValues]}
                 >
                   <For each={result.value.sides}>
                     {(s) => (
@@ -238,7 +238,7 @@ export default function ZiweiMethodPeriodComparison(incoming: any = {}) {
                             </h6>
                             <div
                               data-s-ziweimethodperiodcomparison=""
-                              class={"zpmethod-values " + sx.zpmethodValues}
+                              class={["zpmethod-values", sx.zpmethodValues]}
                             >
                               <For each={f.values}>
                                 {(v, i) => (

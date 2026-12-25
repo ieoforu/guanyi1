@@ -1,4 +1,3 @@
-import { makeEmitter } from "../state";
 import {
   ENGINE_VERSION,
   PROFESSIONAL_VERSION,
@@ -13,7 +12,6 @@ import ZiweiLuGroundReview from "./ZiweiLuGroundReview.tsx";
 import "./ZiweiComparisonContent.css";
 export default function ZiweiComparisonContent(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
 
   return (
     <>
@@ -30,7 +28,7 @@ export default function ZiweiComparisonContent(incoming: any = {}) {
         date={props.date}
         timeIndex={Number(props.timeIndex)}
         onSelectTopic={($event) => {
-          emit("select-topic", $event);
+          props.onSelectTopic?.($event);
         }}
       />
       <ZiweiLuMutagenReview candidate={props.candidate} />

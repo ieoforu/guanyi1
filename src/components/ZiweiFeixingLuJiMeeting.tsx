@@ -28,7 +28,7 @@ export default function ZiweiFeixingLuJiMeeting(incoming: any = {}) {
     <>
       <details
         data-s-ziweifeixinglujimeeting=""
-        class={"zf-lu-ji " + sx.zfLuJi}
+        class={["zf-lu-ji", sx.zfLuJi]}
       >
         <summary data-s-ziweifeixinglujimeeting="">
           {"禄与忌是否同曜：直接来源分别核对"}

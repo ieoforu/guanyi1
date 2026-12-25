@@ -2,19 +2,11 @@ import { sx } from "./ZiweiLazyPanel.stylex";
 import { Group } from "../ui";
 import { Dynamic } from "@solidjs/web";
 import { Show } from "solid-js";
-import {
-  cell,
-  observe,
-  afterRender,
-  onCleanup,
-  markRaw,
-  makeEmitter,
-} from "../state";
+import { cell, observe, afterRender, onCleanup, markRaw } from "../state";
 import { loadZiweiPanel } from "../ziweiPanelLoaders.js";
 import "./ZiweiLazyPanel.css";
 export default function ZiweiLazyPanel(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
 
   const component = cell(null),
     busy = cell(false),
@@ -41,7 +33,7 @@ export default function ZiweiLazyPanel(incoming: any = {}) {
           requested === props.kind &&
           component.value === module.default
         )
-          emit("ready", {
+          props.onReady?.({
             kind: requested,
           });
       }
@@ -77,7 +69,7 @@ export default function ZiweiLazyPanel(incoming: any = {}) {
           <div
             data-s-ziweilazypanel=""
             aria-label={props.label + "载入状态"}
-            class={"zlazy " + sx.zlazy}
+            class={["zlazy", sx.zlazy]}
           >
             <Show
               when={busy.value}

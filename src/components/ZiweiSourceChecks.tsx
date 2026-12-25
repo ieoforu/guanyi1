@@ -20,7 +20,7 @@ export default function ZiweiSourceChecks(incoming: any = {}) {
         <details
           data-s-ziweisourcechecks=""
           aria-label="本条引用的来源身份待核"
-          class={"zsc " + sx.zsc}
+          class={["zsc", sx.zsc]}
         >
           <summary data-s-ziweisourcechecks="">
             {"本条引用的来源身份待核"}

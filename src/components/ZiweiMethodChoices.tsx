@@ -28,7 +28,7 @@ export default function ZiweiMethodChoices(incoming: any = {}) {
         <section
           data-s-ziweimethodchoices=""
           aria-label="本次体系采用与冲突"
-          class={"zmc " + sx.zmc}
+          class={["zmc", sx.zmc]}
         >
           <h5 data-s-ziweimethodchoices="">{"先说明本次采用哪张表"}</h5>
           <p data-s-ziweimethodchoices="">{props.review.summary}</p>

@@ -13,17 +13,17 @@ export default function ZiweiResearchSources(incoming: any = {}) {
     <>
       <details
         data-s-ziweiresearchsources=""
-        class={"zr-sources " + sx.zrSources}
+        class={["zr-sources", sx.zrSources]}
       >
         <summary data-s-ziweiresearchsources="">{"资料与规则核验记录"}</summary>
-        <p data-s-ziweiresearchsources="" class={"zr-note " + sx.zrNote}>
+        <p data-s-ziweiresearchsources="" class={["zr-note", sx.zrNote]}>
           {"核查日期 "}
           {ZIWEI_SOURCE_DATE}
           {"。书目、转录与书影分别记录；正式规则还需固定体系和采用口径。"}
         </p>
         <div
           data-s-ziweiresearchsources=""
-          class={"zr-source-list " + sx.zrSourceList}
+          class={["zr-source-list", sx.zrSourceList]}
         >
           <For each={ZIWEI_RESEARCH_SOURCES}>
             {(source) => (
@@ -47,7 +47,7 @@ export default function ZiweiResearchSources(incoming: any = {}) {
         </div>
         <h3
           data-s-ziweiresearchsources=""
-          class={"zr-rules-title " + sx.zrRulesTitle}
+          class={["zr-rules-title", sx.zrRulesTitle]}
         >
           {"本轮的三条研究计算规则"}
         </h3>
@@ -58,7 +58,7 @@ export default function ZiweiResearchSources(incoming: any = {}) {
                 {rule.title}
                 <span data-s-ziweiresearchsources="">{"仅研究试算"}</span>
               </summary>
-              <p data-s-ziweiresearchsources="" class={"zr-note " + sx.zrNote}>
+              <p data-s-ziweiresearchsources="" class={["zr-note", sx.zrNote]}>
                 {rule.id}
                 {" · "}
                 {rule.locator}
@@ -92,7 +92,7 @@ export default function ZiweiResearchSources(incoming: any = {}) {
             </details>
           )}
         </For>
-        <p data-s-ziweiresearchsources="" class={"zr-note " + sx.zrNote}>
+        <p data-s-ziweiresearchsources="" class={["zr-note", sx.zrNote]}>
           {"本轮没有新增已审核的事件预测规则，也没有形成独立预测成绩。"}
         </p>
       </details>

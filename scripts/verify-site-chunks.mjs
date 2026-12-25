@@ -14,9 +14,32 @@ function closure(key,set=new Set()){
   for(const child of manifest[key].imports||[])closure(child,set);
   return set;
 }
+// StyleX consolidates the atomic rules from lazy routes into an entry CSS file.
+// Check the actual HTML links, since a CSS asset can exist but never be loaded.
+const atomicClasses = new Set();
+for (const {file} of Object.values(manifest)) {
+  if (!file.endsWith('.js')) continue;
+  const code = await readFile(new URL(file, root), 'utf8');
+  for (const name of code.match(/\bgyx[a-z0-9]+\b/g) || []) atomicClasses.add(name);
+}
+assert(atomicClasses.size, 'StyleX did not compile any classes');
+
 // Vite can share the complete entry module across both HTML documents.
 async function pageModules(file){
   const $=load(await readFile(new URL(file,root),'utf8'));
+  // In dev the plugin may insert its CSS before the first JS module executes.
+  // Register the base layer in the document before any linked stylesheets.
+  const firstStyle = $('head style, head link[rel="stylesheet"]').first();
+  assert.match(firstStyle.text(), /@layer\s+base\s*;/, `Declare the base layer first in ${file}`);
+  const applied = new Set();
+  for (const link of $('link[rel="stylesheet"][href]').toArray()) {
+    const href = $(link).attr('href').replace(/^\//, '');
+    if (!href.startsWith('assets/')) continue;
+    const css = await readFile(new URL(href, root), 'utf8');
+    for (const [, name] of css.matchAll(/\.(gyx[a-z0-9]+)\b/g)) applied.add(name);
+  }
+  const missing = [...atomicClasses].filter(name => !applied.has(name));
+  assert.deepEqual(missing, [], `Missing StyleX rules in ${file}: ${missing.slice(0, 5).join(', ')}`);
   const modules=new Set();
   for(const script of $('script[type="module"][src]').toArray()){
     const src=$(script).attr('src').replace(/^\//,'');
@@ -47,4 +70,4 @@ async function sizes(keys){
 }
 // Every manifest resource must exist, including dynamic branches.
 for(const m of Object.values(manifest))for(const f of [m.file,...m.css||[],...m.assets||[]])await stat(new URL(f,root));
-console.log(JSON.stringify({home:await sizes(home),qimenAdditional:await sizes(extra),ziweiAdditional:await sizes(new Set([...ziweiInitial].filter(k=>!home.has(k)))),ziweiDeferred:await Promise.all(deferred.map(async key=>({entry:key,...await sizes(new Set([...closure(key)].filter(k=>!ziweiInitial.has(k))))})))},null,2));
+console.log(JSON.stringify({stylexClasses:atomicClasses.size,home:await sizes(home),qimenAdditional:await sizes(extra),ziweiAdditional:await sizes(new Set([...ziweiInitial].filter(k=>!home.has(k)))),ziweiDeferred:await Promise.all(deferred.map(async key=>({entry:key,...await sizes(new Set([...closure(key)].filter(k=>!ziweiInitial.has(k))))})))},null,2));

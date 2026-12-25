@@ -76,7 +76,7 @@ export default function ZiweiQuestionPeriodComparison(incoming: any = {}) {
         <section
           data-s-ziweiquestionperiodcomparison=""
           aria-label="所问期限内的候选敏感性"
-          class={"zpc " + sx.zpc}
+          class={["zpc", sx.zpc]}
         >
           <h5 data-s-ziweiquestionperiodcomparison="">
             {"同一段期限，换候选后是否改变"}

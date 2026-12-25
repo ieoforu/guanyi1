@@ -1,11 +1,12 @@
+import type { Compound } from "./qimenReportTypes";
 import { sx } from "./QimenCompoundStudy.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
 
 import "./QimenCompoundStudy.css";
-export default function QimenCompoundStudy(incoming: any = {}) {
-  const props = incoming;
-  const status = (c) =>
+
+export default function QimenCompoundStudy(props: { compounds?: Compound[] }) {
+  const status = (c: Compound) =>
     c.met === true
       ? "组成对应"
       : c.met === false
@@ -19,7 +20,7 @@ export default function QimenCompoundStudy(incoming: any = {}) {
       <Show when={props.compounds?.length}>
         <details
           data-s-qimencompoundstudy=""
-          class={"qm-compound " + sx.qmCompound}
+          class={["qm-compound", sx.qmCompound]}
         >
           <summary data-s-qimencompoundstudy="">{"复合条件逐项核对"}</summary>
           <For each={props.compounds}>

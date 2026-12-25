@@ -1,15 +1,31 @@
-import { selectValue, derived, classes, toNumber } from "../state";
+import { selectValue, toNumber } from "../dom";
 import { Group } from "../ui";
-import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { birthDefaults } from "../ziweiHistory.js";
+import { For, Show, createMemo } from "solid-js";
 
 import { BASIS_LABELS } from "../ziweiProfessionalChart.js";
 import locations from "../data/ziweiLocations.json";
-export default function ZiweiBirthFields(incoming: any = {}) {
-  const props = incoming;
-  const form = props.model;
-  const cities = derived(
+type NumericField =
+  | "province"
+  | "city"
+  | "longitude"
+  | "lunarYear"
+  | "lunarMonth"
+  | "lunarDay"
+  | "birthSecond";
+export type BirthForm = Omit<ReturnType<typeof birthDefaults>, NumericField> &
+  Record<NumericField, string | number>;
+type BirthProps = {
+  model: BirthForm;
+  onChange: (patch: Partial<BirthForm>) => void;
+  children?: JSX.Element;
+};
+export default function ZiweiBirthFields(incoming: BirthProps) {
+  const form = () => incoming.model;
+  const cities = createMemo(
     () =>
-      locations.provinces.find((p) => p.code === Number(form.value.province))
+      locations.provinces.find((p) => p.code === Number(form().province))
         ?.cities || [],
   );
   const zones = [
@@ -29,23 +45,24 @@ export default function ZiweiBirthFields(incoming: any = {}) {
     "Pacific/Auckland",
     "UTC",
   ];
-  const hasSolarLocation = derived(() => form.value.longitude !== "");
-  function chooseProvince() {
-    form.value.city = "";
-    form.value.longitude = "";
+  const hasSolarLocation = createMemo(() => form().longitude !== "");
+  function chooseProvince(province: BirthForm["province"]) {
     const zone = {
       710000: "Asia/Taipei",
       810000: "Asia/Hong_Kong",
       820000: "Asia/Macau",
-    }[form.value.province];
-    if (form.value.province === "overseas") {
-      form.value.timeZone = "";
-      form.value.calculationBasis = "local-clock";
-    } else form.value.timeZone = zone || "Asia/Shanghai";
+    }[province];
+    incoming.onChange({
+      province,
+      city: "",
+      longitude: "",
+      timeZone: province === "overseas" ? "" : zone || "Asia/Shanghai",
+      ...(province === "overseas" ? { calculationBasis: "local-clock" } : {}),
+    });
   }
-  function chooseCity() {
-    const city = cities.value.find((c) => c.code === Number(form.value.city));
-    form.value.longitude = city?.longitude ?? "";
+  function chooseCity(city: BirthForm["city"]) {
+    const place = cities().find((c) => c.code === Number(city));
+    incoming.onChange({ city, longitude: place?.longitude ?? "" });
   }
 
   return (
@@ -55,22 +72,18 @@ export default function ZiweiBirthFields(incoming: any = {}) {
         <div role="group" aria-label="输入历法" class="zp-segment">
           <button
             type="button"
-            aria-pressed={
-              form.value.calendarType === "solar" ? "true" : "false"
-            }
+            aria-pressed={form().calendarType === "solar" ? "true" : "false"}
             onClick={() => {
-              form.value.calendarType = "solar";
+              incoming.onChange({ calendarType: "solar" });
             }}
           >
             {"公历"}
           </button>
           <button
             type="button"
-            aria-pressed={
-              form.value.calendarType === "lunar" ? "true" : "false"
-            }
+            aria-pressed={form().calendarType === "lunar" ? "true" : "false"}
             onClick={() => {
-              form.value.calendarType = "lunar";
+              incoming.onChange({ calendarType: "lunar" });
             }}
           >
             {"农历"}
@@ -78,18 +91,21 @@ export default function ZiweiBirthFields(incoming: any = {}) {
         </div>
       </div>
       <div
-        class={classes("zp-fields zp-birth-fields", {
-          "is-lunar": form.value.calendarType === "lunar",
-        })}
+        class={[
+          "zp-fields zp-birth-fields",
+          {
+            "is-lunar": form().calendarType === "lunar",
+          },
+        ]}
       >
         <Show
-          when={form.value.calendarType === "solar"}
+          when={form().calendarType === "solar"}
           fallback={
             <div class="zp-lunar">
               <label>
                 {"农历年"}
                 <input
-                  value={form.value.lunarYear}
+                  value={form().lunarYear}
                   type="number"
                   inputmode="numeric"
                   min="1950"
@@ -97,18 +113,20 @@ export default function ZiweiBirthFields(incoming: any = {}) {
                   placeholder="年份"
                   required={true}
                   onInput={($event) => {
-                    form.value.lunarYear = toNumber($event.currentTarget.value);
+                    incoming.onChange({
+                      lunarYear: toNumber($event.currentTarget.value),
+                    });
                   }}
                 />
               </label>
               <label>
                 {"月"}
                 <select
-                  ref={selectValue(() => form.value.lunarMonth)}
+                  ref={selectValue(() => form().lunarMonth)}
                   onChange={($event) => {
-                    form.value.lunarMonth = toNumber(
-                      $event.currentTarget.value,
-                    );
+                    incoming.onChange({
+                      lunarMonth: toNumber($event.currentTarget.value),
+                    });
                   }}
                 >
                   <For each={Array.from({ length: 12 }, (_, i) => i + 1)}>
@@ -124,23 +142,27 @@ export default function ZiweiBirthFields(incoming: any = {}) {
               <label>
                 {"日"}
                 <input
-                  value={form.value.lunarDay}
+                  value={form().lunarDay}
                   type="number"
                   inputmode="numeric"
                   min="1"
                   max="30"
                   required={true}
                   onInput={($event) => {
-                    form.value.lunarDay = toNumber($event.currentTarget.value);
+                    incoming.onChange({
+                      lunarDay: toNumber($event.currentTarget.value),
+                    });
                   }}
                 />
               </label>
               <label class="zp-check">
                 <input
-                  checked={form.value.isLeapMonth}
+                  checked={form().isLeapMonth}
                   type="checkbox"
                   onChange={($event) => {
-                    form.value.isLeapMonth = $event.currentTarget.checked;
+                    incoming.onChange({
+                      isLeapMonth: $event.currentTarget.checked,
+                    });
                   }}
                 />
                 {"闰月"}
@@ -152,22 +174,25 @@ export default function ZiweiBirthFields(incoming: any = {}) {
             {"出生日期 "}
             <span class="zp-picker zp-date">
               <input
-                value={form.value.date}
+                value={form().date}
                 type="date"
                 min="1950-01-01"
                 max="2099-12-31"
                 required={true}
                 onInput={($event) => {
-                  form.value.date = $event.currentTarget.value;
+                  incoming.onChange({ date: $event.currentTarget.value });
                 }}
               />
               <span
                 aria-hidden="true"
-                class={classes("zp-value", {
-                  empty: !form.value.date,
-                })}
+                class={[
+                  "zp-value",
+                  {
+                    empty: !form().date,
+                  },
+                ]}
               >
-                {form.value.date || "选择日期"}
+                {form().date || "选择日期"}
               </span>
             </span>
           </label>
@@ -176,20 +201,23 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           {"出生钟表时间 "}
           <span class="zp-picker zp-time">
             <input
-              value={form.value.time}
+              value={form().time}
               type="time"
               required={true}
               onInput={($event) => {
-                form.value.time = $event.currentTarget.value;
+                incoming.onChange({ time: $event.currentTarget.value });
               }}
             />
             <span
               aria-hidden="true"
-              class={classes("zp-value", {
-                empty: !form.value.time,
-              })}
+              class={[
+                "zp-value",
+                {
+                  empty: !form().time,
+                },
+              ]}
             >
-              {form.value.time || "选择时间"}
+              {form().time || "选择时间"}
             </span>
           </span>
         </label>
@@ -199,13 +227,13 @@ export default function ZiweiBirthFields(incoming: any = {}) {
             {(gender) => (
               <label>
                 <input
-                  checked={form.value.gender === gender}
+                  checked={form().gender === gender}
                   type="radio"
                   name="zp-gender"
                   value={gender}
                   required={true}
                   onChange={() => {
-                    form.value.gender = gender;
+                    incoming.onChange({ gender: gender });
                   }}
                 />
                 <span>{gender}</span>
@@ -220,10 +248,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             <span class="zp-sr">{"省／直辖市／地区"}</span>
             <select
-              ref={selectValue(() => form.value.province)}
+              value={String(form().province)}
               onChange={($event) => {
-                form.value.province = toNumber($event.currentTarget.value);
-                chooseProvince();
+                chooseProvince(toNumber($event.currentTarget.value));
               }}
             >
               <option value="">{"省市／地区"}</option>
@@ -234,17 +261,19 @@ export default function ZiweiBirthFields(incoming: any = {}) {
             </select>
           </label>
           <Show
-            when={form.value.province !== "overseas"}
+            when={form().province !== "overseas"}
             fallback={
               <label>
                 <span class="zp-sr">{"出生地法定时区"}</span>
                 <input
-                  value={form.value.timeZone}
+                  value={form().timeZone}
                   list="zp-timezones"
                   placeholder="例如 Asia/Tokyo"
                   required={true}
                   onInput={($event) => {
-                    form.value.timeZone = $event.currentTarget.value.trim();
+                    incoming.onChange({
+                      timeZone: $event.currentTarget.value.trim(),
+                    });
                   }}
                 />
               </label>
@@ -253,15 +282,14 @@ export default function ZiweiBirthFields(incoming: any = {}) {
             <label>
               <span class="zp-sr">{"城市／区县"}</span>
               <select
-                ref={selectValue(() => form.value.city)}
-                disabled={!form.value.province}
+                ref={selectValue(() => form().city)}
+                disabled={!form().province}
                 onChange={($event) => {
-                  form.value.city = toNumber($event.currentTarget.value);
-                  chooseCity();
+                  chooseCity(toNumber($event.currentTarget.value));
                 }}
               >
                 <option value="">{"城市／区县"}</option>
-                <For each={cities.value}>
+                <For each={cities()}>
                   {(c) => <option value={c.code}>{c.name}</option>}
                 </For>
               </select>
@@ -269,9 +297,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           </Show>
         </div>
         <p class="zp-note">
-          {form.value.province === "overseas"
+          {form().province === "overseas"
             ? "按所选时区换算当地钟表时间。"
-            : hasSolarLocation.value
+            : hasSolarLocation()
               ? "已选出生地区，太阳时采用该地区的代表坐标。"
               : "选择城市或区县后可按当地真太阳时排盘。"}
         </p>
@@ -285,16 +313,18 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <span>{"可选"}</span>
         </summary>
         <div class="zp-settings-grid">
-          <Show when={form.value.province !== "overseas"}>
+          <Show when={form().province !== "overseas"}>
             <label>
               {"出生地法定时区"}
               <input
-                value={form.value.timeZone}
+                value={form().timeZone}
                 list="zp-timezones"
                 placeholder="Asia/Shanghai"
                 required={true}
                 onInput={($event) => {
-                  form.value.timeZone = $event.currentTarget.value.trim();
+                  incoming.onChange({
+                    timeZone: $event.currentTarget.value.trim(),
+                  });
                 }}
               />
             </label>
@@ -303,22 +333,26 @@ export default function ZiweiBirthFields(incoming: any = {}) {
             {"出生秒数（选填）"}
             <input
               type="number"
-              value={form.value.birthSecond}
+              value={form().birthSecond}
               min="0"
               max="59"
               step="1"
               placeholder="不确定请留空"
               onInput={($event) => {
-                form.value.birthSecond = toNumber($event.currentTarget.value);
+                incoming.onChange({
+                  birthSecond: toNumber($event.currentTarget.value),
+                });
               }}
             />
           </label>
           <label>
             {"排盘时间基准"}
             <select
-              ref={selectValue(() => form.value.calculationBasis)}
+              value={form().calculationBasis}
               onChange={($event) => {
-                form.value.calculationBasis = $event.currentTarget.value;
+                incoming.onChange({
+                  calculationBasis: $event.currentTarget.value,
+                });
               }}
             >
               <For each={Object.entries(BASIS_LABELS)}>
@@ -329,9 +363,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"钟表记录口径"}
             <select
-              ref={selectValue(() => form.value.recordBasis)}
+              value={form().recordBasis}
               onChange={($event) => {
-                form.value.recordBasis = $event.currentTarget.value;
+                incoming.onChange({ recordBasis: $event.currentTarget.value });
               }}
             >
               <option value="legal-clock">{"出生地原始钟表时间"}</option>
@@ -344,9 +378,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"安星算法"}
             <select
-              ref={selectValue(() => form.value.algorithm)}
+              value={form().algorithm}
               onChange={($event) => {
-                form.value.algorithm = $event.currentTarget.value;
+                incoming.onChange({ algorithm: $event.currentTarget.value });
               }}
             >
               <option value="zhongzhou">{"中州安星（iztro）"}</option>
@@ -356,9 +390,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"子时换日"}
             <select
-              ref={selectValue(() => form.value.dayBoundary)}
+              value={form().dayBoundary}
               onChange={($event) => {
-                form.value.dayBoundary = $event.currentTarget.value;
+                incoming.onChange({ dayBoundary: $event.currentTarget.value });
               }}
             >
               <option value="compare">{"23点时保留两种候选"}</option>
@@ -369,9 +403,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"闰月安星"}
             <select
-              ref={selectValue(() => form.value.leapRule)}
+              value={form().leapRule}
               onChange={($event) => {
-                form.value.leapRule = $event.currentTarget.value;
+                incoming.onChange({ leapRule: $event.currentTarget.value });
               }}
             >
               <option value="split">{"初一至十五作本月，十六起作下月"}</option>
@@ -381,9 +415,11 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"星曜亮度表"}
             <select
-              ref={selectValue(() => form.value.brightnessTable)}
+              value={form().brightnessTable}
               onChange={($event) => {
-                form.value.brightnessTable = $event.currentTarget.value;
+                incoming.onChange({
+                  brightnessTable: $event.currentTarget.value,
+                });
               }}
             >
               <option value="extended">{"观易补表（保留原有亮度）"}</option>
@@ -393,9 +429,11 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"四化表"}
             <select
-              ref={selectValue(() => form.value.transformationTable)}
+              value={form().transformationTable}
               onChange={($event) => {
-                form.value.transformationTable = $event.currentTarget.value;
+                incoming.onChange({
+                  transformationTable: $event.currentTarget.value,
+                });
               }}
             >
               <option value="software">{"iztro 通行四化表"}</option>
@@ -405,9 +443,9 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"本命年干支分界"}
             <select
-              ref={selectValue(() => form.value.yearDivide)}
+              value={form().yearDivide}
               onChange={($event) => {
-                form.value.yearDivide = $event.currentTarget.value;
+                incoming.onChange({ yearDivide: $event.currentTarget.value });
               }}
             >
               <option value="normal">{"农历正月初一"}</option>
@@ -419,9 +457,11 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"运限年、月干支分界"}
             <select
-              ref={selectValue(() => form.value.horoscopeDivide)}
+              value={form().horoscopeDivide}
               onChange={($event) => {
-                form.value.horoscopeDivide = $event.currentTarget.value;
+                incoming.onChange({
+                  horoscopeDivide: $event.currentTarget.value,
+                });
               }}
             >
               <option value="normal">{"农历年、月"}</option>
@@ -433,41 +473,44 @@ export default function ZiweiBirthFields(incoming: any = {}) {
           <label>
             {"虚岁分界"}
             <select
-              ref={selectValue(() => form.value.ageDivide)}
+              value={form().ageDivide}
               onChange={($event) => {
-                form.value.ageDivide = $event.currentTarget.value;
+                incoming.onChange({ ageDivide: $event.currentTarget.value });
               }}
             >
               <option value="normal">{"农历正月初一加岁"}</option>
               <option value="birthday">{"农历生日次日加岁"}</option>
             </select>
           </label>
-          <Show when={form.value.calendarType === "solar"}>
+          <Show when={form().calendarType === "solar"}>
             <label>
               {"出生时间不确定：最晚到（选填） "}
               <span class="zp-picker zp-date">
                 <input
-                  value={form.value.rangeEnd}
+                  value={form().rangeEnd}
                   type="datetime-local"
                   min="1950-01-01T00:00"
                   max="2099-12-31T23:59"
                   onInput={($event) => {
-                    form.value.rangeEnd = $event.currentTarget.value;
+                    incoming.onChange({ rangeEnd: $event.currentTarget.value });
                   }}
                 />
                 <span
                   aria-hidden="true"
-                  class={classes("zp-value", {
-                    empty: !form.value.rangeEnd,
-                  })}
+                  class={[
+                    "zp-value",
+                    {
+                      empty: !form().rangeEnd,
+                    },
+                  ]}
                 >
-                  {form.value.rangeEnd?.replace("T", " ") || "选择日期和时间"}
+                  {form().rangeEnd?.replace("T", " ") || "选择日期和时间"}
                 </span>
               </span>
             </label>
           </Show>
         </div>
-        <Group>{props.children}</Group>
+        <Group>{incoming.children}</Group>
       </details>
     </>
   );

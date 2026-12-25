@@ -13,7 +13,7 @@ export default function ZiweiWangPairedContrast(incoming: any = {}) {
       <details
         data-s-ziweiwangpairedcontrast=""
         aria-label="命福四化对照"
-        class={"zw-paired " + sx.zwPaired}
+        class={["zw-paired", sx.zwPaired]}
       >
         <summary data-s-ziweiwangpairedcontrast="">
           {"命福两组四化，逐项对照"}

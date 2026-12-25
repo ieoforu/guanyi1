@@ -1,17 +1,14 @@
-import {
-  selectValue,
-  cell,
-  draft as mutableCell,
-  derived,
-  onMount,
-  onCleanup,
-  classes,
-  makeEmitter,
-  nodeRef,
-} from "../state";
 import "./privateDesk.css";
 import { Group } from "../ui";
-import { For, Show, merge } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  For,
+  Show,
+  onCleanup,
+  onSettled,
+  untrack,
+} from "solid-js";
 import { Portal } from "@solidjs/web";
 
 import {
@@ -22,55 +19,68 @@ import { X, KeyRound, ArrowLeft, Copy } from "../icons";
 import { liangTopics, lifeStages } from "../ziweiReadingPreferences.js";
 import NavSigil from "./NavSigil.tsx";
 import { account, api, setUser } from "../privateAccess.js";
-export default function PrivateDesk(incoming: any = {}) {
-  const props = merge({ initialRegistration: false }, incoming);
-  const emit = makeEmitter(props);
-  const school = cell("观易综合"),
-    focus = cell("随提问"),
-    stage = cell("不指定");
+type Member = { id: string; name: string; state: string };
+type Summary = { id: string; title: string; created: number; until?: number };
+type Reading = Summary & {
+  facts: string;
+  excerpt?: string;
+  conversation: { role: string; content: string }[];
+};
+type DeskProps = {
+  initialRegistration?: boolean;
+  chart?: { title: string; facts: string };
+  onClose: () => void;
+};
+export default function PrivateDesk(incoming: DeskProps) {
+  const props = incoming;
+  const [school, setSchool] = createSignal("观易综合");
+  const [focus, setFocus] = createSignal("随提问");
+  const [stage, setStage] = createSignal("不指定");
   const hasFlight = (facts) =>
     facts?.includes("【梁氏飞星参考 · 张世贤教学表 v2 · 本命宫干】");
-  const pure = derived(() => school.value === "梁氏飞星参考");
-  const requestChart = derived(() => {
+  const pure = createMemo(() => school() === "梁氏飞星参考");
+  const requestChart = createMemo(() => {
     if (!props.chart || !hasFlight(props.chart.facts)) return props.chart;
-    const chosen =
-      pure.value && focus.value === "随提问" ? "全盘" : focus.value;
+    const chosen = pure() && focus() === "随提问" ? "全盘" : focus();
     const base =
-      school.value === "中州参考"
+      school() === "中州参考"
         ? props.chart.facts.split("\n【梁氏飞星参考")[0]
         : props.chart.facts;
-    const modeLine = school.value + "｜" + chosen + "｜" + stage.value;
+    const modeLine = school() + "｜" + chosen + "｜" + stage();
     const suffix =
-      school.value === "观易综合" && chosen === "随提问"
+      school() === "观易综合" && chosen === "随提问"
         ? ""
-        : " · " + school.value + " · " + chosen;
+        : " · " + school() + " · " + chosen;
     return {
-      title: (pure.value ? "本命" : props.chart.title) + suffix,
+      title: (pure() ? "本命" : props.chart.title) + suffix,
       facts: base + "\n【解读选择】" + modeLine,
     };
   });
-  const dialog = cell(),
-    mode = cell(props.chart ? "ask" : "desk"),
-    busy = cell(false),
-    error = cell("");
+  let dialog!: HTMLDialogElement;
+  const [mode, setMode] = createSignal<keyof typeof labels>(
+    untrack(() => (props.chart ? "ask" : "desk")),
+  );
+  const [busy, setBusy] = createSignal(false);
+  const [error, setError] = createSignal("");
   const inviteUrl = new URL("/invite.html", location.origin).href;
-  const registering = cell(props.initialRegistration),
-    code = cell(""),
-    invite = cell(""),
-    name = cell(""),
-    members = cell([]),
-    history = cell([]);
-  const editing = cell(false),
-    title = cell("");
-  const question = cell(""),
-    current = mutableCell(null),
-    stream = cell(""),
-    excerpt = cell(""),
-    link = cell(""),
-    copied = cell(false);
-  const showCareer = derived(() => {
-    const facts =
-      mode.value === "ask" ? requestChart.value?.facts : current.value?.facts;
+  const [registering, setRegistering] = createSignal(
+    untrack(() => props.initialRegistration ?? false),
+  );
+  const [code, setCode] = createSignal("");
+  const [invite, setInvite] = createSignal("");
+  const [name, setName] = createSignal("");
+  const [members, setMembers] = createSignal<Member[]>([]);
+  const [history, setHistory] = createSignal<Summary[]>([]);
+  const [editing, setEditing] = createSignal(false);
+  const [title, setTitle] = createSignal("");
+  const [question, setQuestion] = createSignal("");
+  const [current, setCurrent] = createSignal<Reading | null>(null);
+  const [stream, setStream] = createSignal("");
+  const [excerpt, setExcerpt] = createSignal("");
+  const [link, setLink] = createSignal("");
+  const [copied, setCopied] = createSignal(false);
+  const showCareer = createMemo(() => {
+    const facts = mode() === "ask" ? requestChart()?.facts : current()?.facts;
     const selected = facts?.split("【解读选择】")[1]?.split("｜")[1];
     return (
       hasFlight(facts) &&
@@ -79,8 +89,8 @@ export default function PrivateDesk(incoming: any = {}) {
       )
     );
   });
-  const profile = derived(() => account.value?.user);
-  const budget = derived(() => account.value?.budget);
+  const profile = createMemo(() => account()?.user);
+  const budget = createMemo(() => account()?.budget);
   const labels = {
     desk: "私人工作台",
     ask: "AI 深度解盘",
@@ -91,19 +101,22 @@ export default function PrivateDesk(incoming: any = {}) {
   const fmt = (t) => new Date(t * 1000).toLocaleDateString("zh-CN");
   const money = (n) => "¥" + (n / 1e6).toFixed(3);
   const controller = new AbortController();
-  const call = (path, data = undefined, stream = false) =>
-    api(path, data, stream, controller.signal);
-  function go(view) {
-    mode.value = view;
-    editing.value = false;
-    error.value = "";
-    invite.value = "";
-    link.value = "";
-    copied.value = false;
-    dialog.value.scrollTop = 0;
+  const call = async (path: string, data?: unknown, stream = false) => {
+    const payload = await api(path, data, stream, controller.signal);
+    controller.signal.throwIfAborted();
+    return payload;
+  };
+  function go(view: keyof typeof labels) {
+    setMode(view);
+    setEditing(false);
+    setError("");
+    setInvite("");
+    setLink("");
+    setCopied(false);
+    dialog.scrollTop = 0;
   }
   function close() {
-    dialog.value.close();
+    dialog.close();
   }
   function memberChanged() {
     try {
@@ -111,40 +124,40 @@ export default function PrivateDesk(incoming: any = {}) {
     } catch {}
   }
   onCleanup(() => controller.abort());
-  async function run(task) {
-    if (busy.value) return;
-    busy.value = true;
-    error.value = "";
+  async function run(task: () => Promise<unknown>) {
+    if (controller.signal.aborted || busy()) return;
+    setBusy(true);
+    setError("");
     try {
       await task();
     } catch (e) {
+      if (controller.signal.aborted) return;
       if (e.name === "NotAllowedError" || e.name === "AbortError")
-        error.value = "已取消或验证超时，可以再试一次。";
+        setError("已取消或验证超时，可以再试一次。");
       else if (e.name === "InvalidStateError")
-        error.value = "此设备已有通行密钥，请直接登录。";
-      else if (e.name === "TypeError")
-        error.value = "服务连接失败，请稍后重试。";
-      else error.value = e.message || "操作失败，请重试。";
+        setError("此设备已有通行密钥，请直接登录。");
+      else if (e.name === "TypeError") setError("服务连接失败，请稍后重试。");
+      else setError(e.message || "操作失败，请重试。");
     } finally {
-      busy.value = false;
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
   async function desk() {
     go("desk");
-    current.value = null;
-    stream.value = "";
-    question.value = "";
-    members.value = [];
-    history.value = [];
+    setCurrent(null);
+    setStream("");
+    setQuestion("");
+    setMembers([]);
+    setHistory([]);
     setUser(await call("me"));
-    history.value = await call("readings");
+    setHistory(await call("readings"));
   }
   async function authenticate() {
     if (!window.isSecureContext || !window.PublicKeyCredential)
       throw Error("请用支持通行密钥的系统浏览器打开 HTTPS 站点。");
-    const register = registering.value;
+    const register = registering();
     const options = await call("auth/start", {
-      code: register ? code.value.trim() : "",
+      code: register ? code().trim() : "",
     });
     const credential = await (
       register ? startRegistration : startAuthentication
@@ -153,8 +166,8 @@ export default function PrivateDesk(incoming: any = {}) {
     });
     await call("auth/finish", credential);
     memberChanged();
-    code.value = "";
-    registering.value = false;
+    setCode("");
+    setRegistering(false);
     await desk();
   }
   async function logout() {
@@ -164,19 +177,19 @@ export default function PrivateDesk(incoming: any = {}) {
     close();
   }
   async function admin() {
-    members.value = await call("admin/users");
+    setMembers(await call("admin/users"));
     go("admin");
   }
   async function issue() {
     const data = await call("admin/invite", {
-      name: name.value,
+      name: name(),
     });
-    name.value = "";
-    invite.value = data.code;
-    copied.value = false;
-    members.value = await call("admin/users");
+    setName("");
+    setInvite(data.code);
+    setCopied(false);
+    setMembers(await call("admin/users"));
   }
-  async function disable(m) {
+  async function disable(m: Member) {
     if (
       !confirm("停用「" + m.name + "」？登录、邀请码和所有分享链接将立即失效。")
     )
@@ -186,75 +199,75 @@ export default function PrivateDesk(incoming: any = {}) {
     });
     await admin();
   }
-  async function copy(str) {
+  async function copy(str: string) {
     try {
       await navigator.clipboard.writeText(str);
-      copied.value = true;
+      setCopied(true);
     } catch {
-      error.value = "请选中上方内容，手动复制。";
+      setError("请选中上方内容，手动复制。");
     }
   }
-  async function read(id) {
-    current.value = await call("readings/" + id);
-    stream.value = "";
-    question.value = "";
+  async function read(id: string) {
+    setCurrent(await call("readings/" + id));
+    setStream("");
+    setQuestion("");
     go("read");
   }
   async function rename() {
-    await call("readings/" + current.value.id + "/title", {
-      title: title.value,
-    });
-    current.value.title = title.value.trim();
-    editing.value = false;
+    const submitted = title().trim();
+    await call("readings/" + current().id + "/title", { title: submitted });
+    setCurrent((row) => ({ ...row, title: submitted }));
+    setEditing(false);
   }
   async function remove() {
     if (!confirm("永久删除本次解盘和追问？分享链接也将失效。")) return;
-    await call("readings/" + current.value.id + "/remove", {});
+    await call("readings/" + current().id + "/remove", {});
     await desk();
   }
   function editShare() {
-    excerpt.value = current.value.conversation.at(-1).content;
+    setExcerpt(current().conversation.at(-1).content);
     go("share");
   }
-  async function share(revoke) {
-    const res = await call("readings/" + current.value.id + "/share", {
+  async function share(revoke: boolean) {
+    const text = revoke ? "" : excerpt();
+    const res = await call("readings/" + current().id + "/share", {
       revoke,
-      text: revoke ? "" : excerpt.value,
+      text,
     });
-    current.value.until = res.until;
-    current.value.excerpt = revoke ? "" : excerpt.value;
+    setCurrent((row) => ({ ...row, until: res.until, excerpt: text }));
     if (revoke) {
       go("read");
       return;
     }
-    link.value = location.origin + "/#/s/" + res.token;
-    copied.value = false;
+    setLink(location.origin + "/#/s/" + res.token);
+    setCopied(false);
   }
   async function ask() {
-    const q = question.value.trim();
+    const q = question().trim();
     if (
-      mode.value === "ask" &&
-      new TextEncoder().encode(requestChart.value.facts).length > 18000
+      mode() === "ask" &&
+      new TextEncoder().encode(requestChart().facts).length > 18000
     )
       throw new Error("摘要超过上限，请缩小查询范围后再试。");
     const payload =
-      mode.value === "ask"
+      mode() === "ask"
         ? {
-            ...requestChart.value,
+            ...requestChart(),
             question:
               q || "请按所选范围解读，说明主要依据、制约条件和实际生活情景。",
           }
         : {
-            id: current.value.id,
+            id: current().id,
             question: q,
           };
-    stream.value = "";
+    setStream("");
     const body = await call("readings", payload, true);
     const reader = body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "",
       id = "";
     while (true) {
       const { done, value } = await reader.read();
+      controller.signal.throwIfAborted();
       if (done) break;
       buffer += value;
       const parts = buffer.split("\n\n");
@@ -263,20 +276,19 @@ export default function PrivateDesk(incoming: any = {}) {
         if (!part.startsWith("data: ")) continue;
         const frame = JSON.parse(part.slice(6));
         if (frame.error) {
-          stream.value = "";
+          setStream("");
           throw Error(frame.error);
         }
-        if (frame.delta) stream.value += frame.delta;
+        if (frame.delta) setStream((prev) => prev + frame.delta);
         if (frame.id) id = frame.id;
       }
     }
     if (!id) throw Error("连接中断，请在工作台查看是否已保存。");
     await read(id);
   }
-  onMount(() => {
-    dialog.value.showModal();
-    if (account.value)
-      run(() => (props.chart ? call("me").then(setUser) : desk()));
+  onSettled(() => {
+    dialog.showModal();
+    if (account()) run(() => (props.chart ? call("me").then(setUser) : desk()));
   });
 
   return (
@@ -284,17 +296,19 @@ export default function PrivateDesk(incoming: any = {}) {
       <Portal>
         <dialog
           data-s-privatedesk=""
-          ref={nodeRef(dialog)}
+          ref={(element) => {
+            dialog = element;
+          }}
           data-lenis-prevent=""
           aria-labelledby="desk-title"
           class="gy-desk"
           onClose={() => {
-            emit("close");
+            props.onClose();
           }}
         >
           <div data-s-privatedesk="" class="gy-head">
             <Show
-              when={profile.value && mode.value !== "desk"}
+              when={profile() && mode() !== "desk"}
               fallback={
                 <span data-s-privatedesk="" class="gy-overline">
                   {"观 易　 /　私 人 空 间"}
@@ -304,11 +318,11 @@ export default function PrivateDesk(incoming: any = {}) {
               <button
                 data-s-privatedesk=""
                 type="button"
-                disabled={busy.value}
+                disabled={busy()}
                 aria-label="返回"
                 class="gy-icon"
                 onClick={() => {
-                  mode.value === "share" ? go("read") : run(desk);
+                  mode() === "share" ? go("read") : run(desk);
                 }}
               >
                 <ArrowLeft scope={{ "data-s-privatedesk": "" }} size={19} />
@@ -325,17 +339,17 @@ export default function PrivateDesk(incoming: any = {}) {
             </button>
           </div>
           <Show
-            when={!profile.value}
+            when={!profile()}
             fallback={
               <Group>
                 <h2 data-s-privatedesk="" id="desk-title">
-                  {labels[mode.value]}
+                  {labels[mode()]}
                 </h2>
-                <fieldset data-s-privatedesk="" disabled={busy.value}>
-                  <Show when={mode.value === "desk"}>
+                <fieldset data-s-privatedesk="" disabled={busy()}>
+                  <Show when={mode() === "desk"}>
                     <Group>
                       <div data-s-privatedesk="" class="gy-row">
-                        <b data-s-privatedesk="">{profile.value.name}</b>
+                        <b data-s-privatedesk="">{profile().name}</b>
                         <button
                           data-s-privatedesk=""
                           onClick={() => {
@@ -345,21 +359,21 @@ export default function PrivateDesk(incoming: any = {}) {
                           {"退出登录"}
                         </button>
                       </div>
-                      <Show when={budget.value}>
+                      <Show when={budget()}>
                         <div data-s-privatedesk="" class="gy-block">
                           <small data-s-privatedesk="">
                             {"全站估算用量 · 含预扣"}
                           </small>
                           <p data-s-privatedesk="">
                             {" 今日 "}
-                            {money(budget.value.today)}
+                            {money(budget().today)}
                             {" / "}
-                            {money(budget.value.dayLimit)}
+                            {money(budget().dayLimit)}
                             <br data-s-privatedesk="" />
                             {"累计 "}
-                            {money(budget.value.total)}
+                            {money(budget().total)}
                             {" / "}
-                            {money(budget.value.limit)}
+                            {money(budget().limit)}
                           </p>
                           <button
                             data-s-privatedesk=""
@@ -373,7 +387,7 @@ export default function PrivateDesk(incoming: any = {}) {
                       </Show>
                       <h3 data-s-privatedesk="">{"我的解盘"}</h3>
                       <Show
-                        when={!account.value.ai}
+                        when={!account()?.ai}
                         fallback={
                           <p data-s-privatedesk="">
                             {
@@ -386,7 +400,7 @@ export default function PrivateDesk(incoming: any = {}) {
                           {"尚未启用 DeepSeek。你可以继续使用公开排盘。"}
                         </p>
                       </Show>
-                      <For each={history.value}>
+                      <For each={history()}>
                         {(item) => (
                           <button
                             data-s-privatedesk=""
@@ -406,7 +420,7 @@ export default function PrivateDesk(incoming: any = {}) {
                           </button>
                         )}
                       </For>
-                      <Show when={!history.value.length}>
+                      <Show when={!history().length}>
                         <p data-s-privatedesk="">
                           <small data-s-privatedesk="">
                             {"还没有保存的 AI 解读。"}
@@ -415,7 +429,7 @@ export default function PrivateDesk(incoming: any = {}) {
                       </Show>
                     </Group>
                   </Show>
-                  <Show when={mode.value === "admin"}>
+                  <Show when={mode() === "admin"}>
                     <Group>
                       <form
                         data-s-privatedesk=""
@@ -431,23 +445,23 @@ export default function PrivateDesk(incoming: any = {}) {
                           {"邀请一位成员"}
                           <input
                             data-s-privatedesk=""
-                            value={name.value}
+                            value={name()}
                             maxlength="24"
                             required={true}
                             placeholder="称呼，仅用于识别成员"
                             onInput={($event) => {
-                              name.value = $event.currentTarget.value;
+                              setName($event.currentTarget.value);
                             }}
                           />
                         </label>
                         <button
                           data-s-privatedesk=""
-                          disabled={!name.value.trim()}
+                          disabled={!name().trim()}
                           class="gy-gold"
                         >
                           {"生成一次性邀请码"}
                         </button>
-                        <Show when={invite.value}>
+                        <Show when={invite()}>
                           <Group>
                             <p data-s-privatedesk="">
                               {
@@ -455,24 +469,24 @@ export default function PrivateDesk(incoming: any = {}) {
                               }
                             </p>
                             <p data-s-privatedesk="">{inviteUrl}</p>
-                            <code data-s-privatedesk="">{invite.value}</code>
+                            <code data-s-privatedesk="">{invite()}</code>
                             <button
                               data-s-privatedesk=""
                               type="button"
                               onClick={() => {
-                                copy(invite.value);
+                                copy(invite());
                               }}
                             >
                               <Copy
                                 scope={{ "data-s-privatedesk": "" }}
                                 size={14}
                               />
-                              {copied.value ? "已复制" : "复制邀请码"}
+                              {copied() ? "已复制" : "复制邀请码"}
                             </button>
                           </Group>
                         </Show>
                       </form>
-                      <For each={members.value}>
+                      <For each={members()}>
                         {(m) => (
                           <div data-s-privatedesk="" class="gy-row gy-item">
                             <span data-s-privatedesk="">
@@ -495,17 +509,17 @@ export default function PrivateDesk(incoming: any = {}) {
                       </For>
                     </Group>
                   </Show>
-                  <Show when={mode.value === "ask" || mode.value === "read"}>
+                  <Show when={mode() === "ask" || mode() === "read"}>
                     <Group>
                       <h3 data-s-privatedesk="">
-                        {mode.value === "ask"
-                          ? requestChart.value.title
-                          : current.value.title}
+                        {mode() === "ask"
+                          ? requestChart().title
+                          : current().title}
                       </h3>
-                      <Show when={mode.value === "read"}>
+                      <Show when={mode() === "read"}>
                         <Group>
                           <Show
-                            when={!editing.value}
+                            when={!editing()}
                             fallback={
                               <form
                                 data-s-privatedesk=""
@@ -520,17 +534,17 @@ export default function PrivateDesk(incoming: any = {}) {
                                   {"档案名称 · 仅自己可见"}
                                   <input
                                     data-s-privatedesk=""
-                                    value={title.value}
+                                    value={title()}
                                     maxlength="48"
                                     required={true}
                                     onInput={($event) => {
-                                      title.value = $event.currentTarget.value;
+                                      setTitle($event.currentTarget.value);
                                     }}
                                   />
                                 </label>
                                 <button
                                   data-s-privatedesk=""
-                                  disabled={!title.value.trim()}
+                                  disabled={!title().trim()}
                                 >
                                   {"保存名称"}
                                 </button>
@@ -540,8 +554,8 @@ export default function PrivateDesk(incoming: any = {}) {
                             <button
                               data-s-privatedesk=""
                               onClick={() => {
-                                title.value = current.value.title;
-                                editing.value = true;
+                                setTitle(current().title);
+                                setEditing(true);
                               }}
                             >
                               {" 修改档案名称 "}
@@ -550,9 +564,7 @@ export default function PrivateDesk(incoming: any = {}) {
                         </Group>
                       </Show>
                       <Show
-                        when={
-                          mode.value === "ask" && hasFlight(props.chart.facts)
-                        }
+                        when={mode() === "ask" && hasFlight(props.chart.facts)}
                       >
                         <Group>
                           <div data-s-privatedesk="" class="gy-choices">
@@ -560,15 +572,14 @@ export default function PrivateDesk(incoming: any = {}) {
                               {"解盘方式 "}
                               <select
                                 data-s-privatedesk=""
-                                ref={selectValue(() => school.value)}
-                                disabled={busy.value}
+                                value={school()}
+                                disabled={busy()}
                                 onChange={($event) => {
-                                  school.value = $event.currentTarget.value;
-                                  {
-                                    focus.value = pure.value
-                                      ? "全盘"
-                                      : "随提问";
-                                  }
+                                  const next = $event.currentTarget.value;
+                                  setSchool(next);
+                                  setFocus(
+                                    next === "梁氏飞星参考" ? "全盘" : "随提问",
+                                  );
                                 }}
                               >
                                 <option data-s-privatedesk="">
@@ -586,13 +597,13 @@ export default function PrivateDesk(incoming: any = {}) {
                               {"专题 "}
                               <select
                                 data-s-privatedesk=""
-                                ref={selectValue(() => focus.value)}
-                                disabled={busy.value}
+                                value={focus()}
+                                disabled={busy()}
                                 onChange={($event) => {
-                                  focus.value = $event.currentTarget.value;
+                                  setFocus($event.currentTarget.value);
                                 }}
                               >
-                                <Show when={!pure.value}>
+                                <Show when={!pure()}>
                                   <option data-s-privatedesk="">
                                     {"随提问"}
                                   </option>
@@ -611,10 +622,10 @@ export default function PrivateDesk(incoming: any = {}) {
                               {"举例情境 "}
                               <select
                                 data-s-privatedesk=""
-                                ref={selectValue(() => stage.value)}
-                                disabled={busy.value}
+                                value={stage()}
+                                disabled={busy()}
                                 onChange={($event) => {
-                                  stage.value = $event.currentTarget.value;
+                                  setStage($event.currentTarget.value);
                                 }}
                               >
                                 <For each={Object.keys(lifeStages)}>
@@ -626,10 +637,10 @@ export default function PrivateDesk(incoming: any = {}) {
                             </label>
                           </div>
                           <Show
-                            when={pure.value}
+                            when={pure()}
                             fallback={
                               <Show
-                                when={school.value === "中州参考"}
+                                when={school() === "中州参考"}
                                 fallback={
                                   <small data-s-privatedesk="">
                                     {
@@ -659,20 +670,20 @@ export default function PrivateDesk(incoming: any = {}) {
                           {"查看命盘摘要"}
                         </summary>
                         <p data-s-privatedesk="" class="gy-text">
-                          {mode.value === "ask"
-                            ? requestChart.value.facts
-                            : current.value.facts}
+                          {mode() === "ask"
+                            ? requestChart().facts
+                            : current().facts}
                         </p>
                       </details>
-                      <Show when={mode.value === "read"}>
+                      <Show when={mode() === "read"}>
                         <Group>
-                          <For each={current.value.conversation}>
+                          <For each={current().conversation}>
                             {(msg, i) => (
                               <article
                                 data-s-privatedesk=""
-                                class={classes({
+                                class={{
                                   "gy-block": msg.role === "user",
-                                })}
+                                }}
                               >
                                 <small data-s-privatedesk="">
                                   {msg.role === "user"
@@ -698,7 +709,7 @@ export default function PrivateDesk(incoming: any = {}) {
                               {"删除档案"}
                             </button>
                           </div>
-                          <Show when={current.value.until > Date.now() / 1000}>
+                          <Show when={current().until > Date.now() / 1000}>
                             <button
                               data-s-privatedesk=""
                               onClick={() => {
@@ -706,19 +717,19 @@ export default function PrivateDesk(incoming: any = {}) {
                               }}
                             >
                               {" 撤销分享 · "}
-                              {fmt(current.value.until)}
+                              {fmt(current().until)}
                               {" 到期 "}
                             </button>
                           </Show>
                         </Group>
                       </Show>
-                      <Show when={stream.value}>
+                      <Show when={stream()}>
                         <p data-s-privatedesk="" class="gy-text">
-                          {stream.value}
+                          {stream()}
                         </p>
                       </Show>
                       <Show
-                        when={account.value.ai}
+                        when={account()?.ai}
                         fallback={
                           <p data-s-privatedesk="">{"AI 服务尚未启用。"}</p>
                         }
@@ -732,14 +743,15 @@ export default function PrivateDesk(incoming: any = {}) {
                             }
                           }}
                         >
-                          <Show when={showCareer.value}>
+                          <Show when={showCareer()}>
                             <div data-s-privatedesk="" class="gy-row">
                               <button
                                 data-s-privatedesk=""
                                 type="button"
                                 onClick={() => {
-                                  question.value =
-                                    "升职后，哪些变化说明我有了实际决策权？";
+                                  setQuestion(
+                                    "升职后，哪些变化说明我有了实际决策权？",
+                                  );
                                 }}
                               >
                                 {"看岗位职责"}
@@ -748,8 +760,9 @@ export default function PrivateDesk(incoming: any = {}) {
                                 data-s-privatedesk=""
                                 type="button"
                                 onClick={() => {
-                                  question.value =
-                                    "岗位调整后，怎样判断加薪能否兑现？";
+                                  setQuestion(
+                                    "岗位调整后，怎样判断加薪能否兑现？",
+                                  );
                                 }}
                               >
                                 {"看薪酬兑现"}
@@ -758,18 +771,18 @@ export default function PrivateDesk(incoming: any = {}) {
                           </Show>
                           <textarea
                             data-s-privatedesk=""
-                            value={question.value}
+                            value={question()}
                             aria-label="问题"
                             rows="3"
-                            required={mode.value === "read"}
+                            required={mode() === "read"}
                             maxlength="500"
                             placeholder={
-                              mode.value === "ask"
+                              mode() === "ask"
                                 ? "想了解什么？留空将按所选范围解读。"
                                 : "继续追问这份命盘…"
                             }
                             onInput={($event) => {
-                              question.value = $event.currentTarget.value;
+                              setQuestion($event.currentTarget.value);
                             }}
                           />
                           <p data-s-privatedesk="">
@@ -781,14 +794,12 @@ export default function PrivateDesk(incoming: any = {}) {
                           </p>
                           <button
                             data-s-privatedesk=""
-                            disabled={
-                              mode.value === "read" && !question.value.trim()
-                            }
+                            disabled={mode() === "read" && !question().trim()}
                             class="gy-gold"
                           >
-                            {busy.value
+                            {busy()
                               ? "正在处理…"
-                              : mode.value === "ask"
+                              : mode() === "ask"
                                 ? "同意并生成解读"
                                 : "发送追问"}
                           </button>
@@ -796,7 +807,7 @@ export default function PrivateDesk(incoming: any = {}) {
                       </Show>
                     </Group>
                   </Show>
-                  <Show when={mode.value === "share"}>
+                  <Show when={mode() === "share"}>
                     <Group>
                       <p data-s-privatedesk="">
                         {
@@ -805,21 +816,21 @@ export default function PrivateDesk(incoming: any = {}) {
                       </p>
                       <textarea
                         data-s-privatedesk=""
-                        value={excerpt.value}
+                        value={excerpt()}
                         rows="10"
                         maxlength="10000"
                         aria-label="分享正文"
-                        readonly={!!link.value}
+                        readonly={!!link()}
                         onInput={($event) => {
-                          excerpt.value = $event.currentTarget.value;
+                          setExcerpt($event.currentTarget.value);
                         }}
                       />
                       <Show
-                        when={link.value}
+                        when={link()}
                         fallback={
                           <button
                             data-s-privatedesk=""
-                            disabled={!excerpt.value.trim()}
+                            disabled={!excerpt().trim()}
                             class="gy-gold"
                             onClick={() => {
                               run(() => share(false));
@@ -830,14 +841,14 @@ export default function PrivateDesk(incoming: any = {}) {
                         }
                       >
                         <Group>
-                          <code data-s-privatedesk="">{link.value}</code>
+                          <code data-s-privatedesk="">{link()}</code>
                           <button
                             data-s-privatedesk=""
                             onClick={() => {
-                              copy(link.value);
+                              copy(link());
                             }}
                           >
-                            {copied.value ? "已复制" : "复制只读链接"}
+                            {copied() ? "已复制" : "复制只读链接"}
                           </button>
                         </Group>
                       </Show>
@@ -852,10 +863,10 @@ export default function PrivateDesk(incoming: any = {}) {
                 <NavSigil kind="home" />
               </div>
               <h2 data-s-privatedesk="" id="desk-title">
-                {registering.value ? "激活通行密钥" : "解锁观易"}
+                {registering() ? "激活通行密钥" : "解锁观易"}
               </h2>
               <p data-s-privatedesk="">
-                {registering.value
+                {registering()
                   ? "请用 Safari 或 Chrome 打开，粘贴朋友发来的一次性邀请码。"
                   : "使用面容、指纹或设备密码验证身份。"}
               </p>
@@ -868,56 +879,52 @@ export default function PrivateDesk(incoming: any = {}) {
                   }
                 }}
               >
-                <Show when={registering.value}>
+                <Show when={registering()}>
                   <input
                     data-s-privatedesk=""
-                    value={code.value}
+                    value={code()}
                     aria-label="一次性邀请码"
                     placeholder="粘贴一次性邀请码"
                     autocapitalize="none"
                     spellcheck={false}
                     autocomplete="off"
-                    disabled={busy.value}
+                    disabled={busy()}
                     required={true}
                     onInput={($event) => {
-                      code.value = $event.currentTarget.value;
+                      setCode($event.currentTarget.value);
                     }}
                   />
                 </Show>
                 <button
                   data-s-privatedesk=""
-                  disabled={
-                    busy.value || (registering.value && !code.value.trim())
-                  }
+                  disabled={busy() || (registering() && !code().trim())}
                   class="gy-gold"
                 >
                   <KeyRound scope={{ "data-s-privatedesk": "" }} size={16} />
-                  {busy.value
+                  {busy()
                     ? "正在验证…"
-                    : registering.value
+                    : registering()
                       ? "创建通行密钥"
                       : "使用通行密钥"}
                 </button>
               </form>
               <button
                 data-s-privatedesk=""
-                disabled={busy.value}
+                disabled={busy()}
                 class="gy-quiet"
                 onClick={() => {
-                  registering.value = !registering.value;
-                  error.value = "";
-                  code.value = "";
+                  setRegistering((prev) => !prev);
+                  setError("");
+                  setCode("");
                 }}
               >
-                {registering.value
-                  ? "已有密钥，直接登录"
-                  : "首次使用 · 输入邀请码"}
+                {registering() ? "已有密钥，直接登录" : "首次使用 · 输入邀请码"}
               </button>
             </div>
           </Show>
-          <Show when={error.value}>
+          <Show when={error()}>
             <p data-s-privatedesk="" role="alert" class="gy-error">
-              {error.value}
+              {error()}
             </p>
           </Show>
         </dialog>

@@ -40,7 +40,7 @@ export default function ZiweiRangeCoverage(incoming: any = {}) {
         <details
           data-s-ziweirangecoverage=""
           aria-label="出生钟表范围的采样覆盖"
-          class={"zrc " + sx.zrc}
+          class={["zrc", sx.zrc]}
         >
           <summary data-s-ziweirangecoverage="">
             {"核对原钟表范围的采样覆盖 · "}

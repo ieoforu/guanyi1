@@ -1,20 +1,12 @@
 import { For } from "solid-js";
 import { Portal } from "@solidjs/web";
-import {
-  cell,
-  onMount,
-  onCleanup,
-  classes,
-  makeEmitter,
-  nodeRef,
-} from "../state";
+import { cell, onMount, onCleanup, nodeRef } from "../state";
 import { scroll } from "motion";
 import { ArrowUpRight, ArrowDown } from "../icons";
 import DaoObject from "./DaoObject.tsx";
 import { scrollTo, reduce as reduced } from "../motion";
 export default function DaoJourney(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const root = cell(null),
     stage = cell(null),
     pinned = cell(false),
@@ -110,9 +102,12 @@ export default function DaoJourney(incoming: any = {}) {
           <Portal>
             <div
               ref={nodeRef(stage)}
-              class={classes("dao-stage-content", {
-                "stage-is-pinned": pinned.value,
-              })}
+              class={[
+                "dao-stage-content",
+                {
+                  "stage-is-pinned": pinned.value,
+                },
+              ]}
             >
               <div class="night-wash" />
               <div class="ambient-orbit" />
@@ -142,7 +137,7 @@ export default function DaoJourney(incoming: any = {}) {
                   <button
                     class="pill"
                     onClick={() => {
-                      emit("library");
+                      props.onLibrary?.();
                     }}
                   >
                     {"入门，观易 "}
@@ -151,7 +146,7 @@ export default function DaoJourney(incoming: any = {}) {
                   <button
                     class="text-link"
                     onClick={() => {
-                      emit("still");
+                      props.onStill?.();
                     }}
                   >
                     {"读一段清静经 "}
@@ -181,7 +176,7 @@ export default function DaoJourney(incoming: any = {}) {
                 <button
                   class="text-link mt-7"
                   onClick={() => {
-                    emit("library");
+                    props.onLibrary?.();
                   }}
                 >
                   {"看见变化的语言 "}
@@ -209,7 +204,7 @@ export default function DaoJourney(incoming: any = {}) {
                 <button
                   class="pill light"
                   onClick={() => {
-                    emit("still");
+                    props.onStill?.();
                   }}
                 >
                   {"进入清静之境 "}
@@ -227,9 +222,9 @@ export default function DaoJourney(incoming: any = {}) {
                     {(name, i) => (
                       <button
                         aria-label={"滚动至" + name}
-                        class={classes({
+                        class={{
                           active: chapter.value === i(),
-                        })}
+                        }}
                         onClick={() => {
                           jump(i());
                         }}

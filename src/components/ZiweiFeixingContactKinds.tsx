@@ -30,7 +30,7 @@ export default function ZiweiFeixingContactKinds(incoming: any = {}) {
     <>
       <details
         data-s-ziweifeixingcontactkinds=""
-        class={"zfc-kinds " + sx.zfcKinds}
+        class={["zfc-kinds", sx.zfcKinds]}
       >
         <summary data-s-ziweifeixingcontactkinds="">
           {"先看图上位置与自化出口"}

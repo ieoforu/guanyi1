@@ -24,9 +24,12 @@
   border: 0;
   padding: 4px 0;
 }
-p[data-s-ziweitopiccontent],
+p[data-s-ziweitopiccontent]:not(:where(.zp-note)),
 li[data-s-ziweitopiccontent] {
   font-size: 15px;
+}
+p[data-s-ziweitopiccontent],
+li[data-s-ziweitopiccontent] {
   line-height: 2.05;
   color: #baa8c6;
   max-width: 1000px;
@@ -111,10 +114,6 @@ a[data-s-ziweitopiccontent] {
   margin-bottom: 0;
 }
 @media (max-width: 600px) {
-  p[data-s-ziweitopiccontent],
-  li[data-s-ziweitopiccontent] {
-    font-size: 15px;
-  }
   .zp-layers[data-s-ziweitopiccontent] {
     grid-template-columns: 1fr;
     gap: 20px;

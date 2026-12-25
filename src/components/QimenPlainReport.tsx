@@ -1,19 +1,32 @@
+import type { buildPlainQimenAnswer } from "../qimenPlainAnswer.js";
+import type { reviewQimenInputTime } from "../qimenInputTimeReview.js";
 import { sx } from "./QimenPlainReport.stylex";
 import { For, Show } from "solid-js";
-import { makeEmitter } from "../state";
+
 import QimenJobPlainReview from "./QimenJobPlainReview.tsx";
 import "./QimenPlainReport.css";
-export default function QimenPlainReport(incoming: any = {}) {
-  const props = incoming;
-  const emit = makeEmitter(props);
 
+interface PlainReportProps {
+  report: {
+    inputTimeReview?: ReturnType<typeof reviewQimenInputTime>;
+    questions: {
+      index: number;
+      question: string;
+      successCriterion?: string;
+      criterionSource?: string;
+      plainAnswer?: ReturnType<typeof buildPlainQimenAnswer>;
+    }[];
+  };
+  onExport?: () => void;
+}
+export default function QimenPlainReport(props: PlainReportProps) {
   return (
     <>
       <Show when={props.report.questions.some((q) => q.plainAnswer)}>
         <section
           data-s-qimenplainreport=""
           aria-label="逐项白话解读"
-          class={"qm-plain-report " + sx.qmPlainReport}
+          class={["qm-plain-report", sx.qmPlainReport]}
         >
           <header data-s-qimenplainreport="">
             <span data-s-qimenplainreport="" class="origin-eyebrow">
@@ -25,7 +38,7 @@ export default function QimenPlainReport(incoming: any = {}) {
               type="button"
               class="origin-link"
               onClick={() => {
-                emit("export");
+                props.onExport?.();
               }}
             >
               {"导出报告 ↗"}
@@ -33,7 +46,7 @@ export default function QimenPlainReport(incoming: any = {}) {
           </header>
           <p
             data-s-qimenplainreport=""
-            class={"qm-plain-status " + sx.qmPlainStatus}
+            class={["qm-plain-status", sx.qmPlainStatus]}
           >
             {"当前为校准中的版本，预测准确率尚未验证。"}
           </p>
@@ -41,7 +54,7 @@ export default function QimenPlainReport(incoming: any = {}) {
             <aside
               data-s-qimenplainreport=""
               aria-label="起局精度待核"
-              class={"qm-plain-actions " + sx.qmPlainActions}
+              class={["qm-plain-actions", sx.qmPlainActions]}
             >
               <p data-s-qimenplainreport="">
                 {props.report.inputTimeReview.summary}
@@ -66,7 +79,7 @@ export default function QimenPlainReport(incoming: any = {}) {
             {(q) => (
               <article
                 data-s-qimenplainreport=""
-                class={"qm-plain-answer " + sx.qmPlainAnswer}
+                class={["qm-plain-answer", sx.qmPlainAnswer]}
               >
                 <span data-s-qimenplainreport="" class="origin-eyebrow">
                   {"问题 "}
@@ -120,7 +133,7 @@ export default function QimenPlainReport(incoming: any = {}) {
                 </Show>
                 <div
                   data-s-qimenplainreport=""
-                  class={"qm-plain-actions " + sx.qmPlainActions}
+                  class={["qm-plain-actions", sx.qmPlainActions]}
                 >
                   <h4 data-s-qimenplainreport="">{"现在可以做什么"}</h4>
                   <ul data-s-qimenplainreport="">

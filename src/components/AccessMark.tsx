@@ -1,30 +1,31 @@
 import { sx } from "./AccessMark.stylex";
-import { cell, onMount, onCleanup, classes, makeEmitter } from "../state";
+import { createSignal, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import NavSigil from "./NavSigil.tsx";
-import { openPanel, restoreSession, account, panel } from "../privateAccess.js";
+import { openPanel, syncAccountChange, account } from "../privateAccess.js";
 import "./AccessMark.css";
-export default function AccessMark(incoming: any = {}) {
-  const props = incoming;
-  const emit = makeEmitter(props);
-  const pressed = cell(false);
-  let timer,
-    point,
+export default function AccessMark(incoming: { onHome: () => void }) {
+  const [pressed, setPressed] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout>,
+    point: { x: number; y: number; tolerance: number; id: number } | null =
+      null,
     skip = false;
   function cancel() {
     clearTimeout(timer);
-    pressed.value = false;
+    setPressed(false);
     point = null;
   }
-  function down(e) {
+  const down: JSX.EventHandler<HTMLAnchorElement, PointerEvent> = (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     skip = false;
     cancel();
     point = {
+      id: e.pointerId,
       x: e.clientX,
       y: e.clientY,
       tolerance: e.pointerType === "touch" ? 24 : 12,
     };
-    pressed.value = true;
+    setPressed(true);
     // Touch already uses implicit capture. Explicit capture can fail in mobile WebViews.
     if (e.pointerType === "mouse")
       e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -33,38 +34,34 @@ export default function AccessMark(incoming: any = {}) {
       skip = true;
       openPanel();
     }, 2000);
-  }
-  function move(e) {
+  };
+  function move(e: PointerEvent) {
     if (
-      point &&
+      point?.id === e.pointerId &&
       Math.hypot(e.clientX - point.x, e.clientY - point.y) > point.tolerance
     ) {
       skip = true;
       cancel();
     }
   }
-  function tap(e) {
+  function tap(e: MouseEvent) {
     if (e.detail && skip) {
       skip = false;
       return;
     }
-    emit("home");
+    incoming.onHome();
   }
-  function clearOtherTab(e) {
-    if (e.key === "guanyi.account-change") {
-      panel.value = null;
-      account.value = null;
-      restoreSession();
-    }
+  function clearOtherTab(e: StorageEvent) {
+    if (e.key === "guanyi.account-change") void syncAccountChange();
   }
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("storage", clearOtherTab);
     window.addEventListener("blur", cancel);
-  });
-  onCleanup(() => {
-    window.removeEventListener("storage", clearOtherTab);
-    cancel();
-    window.removeEventListener("blur", cancel);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("storage", clearOtherTab);
+      window.removeEventListener("blur", cancel);
+    };
   });
 
   return (
@@ -73,10 +70,14 @@ export default function AccessMark(incoming: any = {}) {
         data-s-accessmark=""
         href="#/home"
         aria-label="观易首页，长按两秒或按空格打开私人工作台"
-        class={classes("wordmark", sx.wordmark, {
-          "access-hold": pressed.value,
-          "access-ready": account.value,
-        })}
+        class={[
+          "wordmark",
+          sx.wordmark,
+          {
+            "access-hold": pressed(),
+            "access-ready": !!account(),
+          },
+        ]}
         onContextMenu={($event) => {
           $event.preventDefault();
         }}
@@ -91,9 +92,7 @@ export default function AccessMark(incoming: any = {}) {
         onKeyDown={($event) => {
           if ($event.key !== " ") return;
           $event.preventDefault();
-          {
-            openPanel();
-          }
+          if (!$event.repeat) openPanel();
         }}
         onClick={($event) => {
           $event.preventDefault();

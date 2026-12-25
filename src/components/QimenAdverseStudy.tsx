@@ -1,32 +1,33 @@
-import { selectValue, cell, derived, observe } from "../state";
+import type { Source, Study } from "./qimenReportTypes";
+import { selectValue } from "../dom";
 import { sx } from "./QimenAdverseStudy.stylex";
-import { For, Show, merge } from "solid-js";
+import { For, Show, merge, createSignal, createMemo } from "solid-js";
 
 import "./QimenAdverseStudy.css";
-export default function QimenAdverseStudy(incoming: any = {}) {
-  const props = merge({ roles: (() => [])() }, incoming);
-  const selected = cell(1);
-  observe(
-    () => props.adverse,
-    () => (selected.value = props.roles[0]?.palace || 1),
-    {
-      immediate: true,
-    },
+
+export default function QimenAdverseStudy(incoming: {
+  adverse: Study["adverse"];
+  roles?: Study["roles"];
+}) {
+  const props = merge({ roles: [] }, incoming);
+  const [selected, setSelected] = createSignal(() => {
+    const chart = props.adverse;
+    return Number(props.roles[0]?.palace || chart?.palaces[0]?.number || 1);
+  });
+  const current = createMemo(() =>
+    props.adverse?.palaces.find((p) => p.number === selected()),
   );
-  const current = derived(() =>
-    props.adverse?.palaces.find((p) => p.number === Number(selected.value)),
-  );
-  const refs = (g) =>
+  const refs = (g: { sourceRefs: Source[] }) =>
     [...new Set(g.sourceRefs.flatMap((s) => s.printedPages))]
       .sort((a, b) => Number(a) - Number(b))
       .join("、");
 
   return (
     <>
-      <Show when={props.adverse && current.value}>
+      <Show when={props.adverse && current()}>
         <details
           data-s-qimenadversestudy=""
-          class={"qm-adverse " + sx.qmAdverse}
+          class={["qm-adverse", sx.qmAdverse]}
         >
           <summary data-s-qimenadversestudy="">
             {"常用凶格与不能忽略的例外"}
@@ -53,9 +54,9 @@ export default function QimenAdverseStudy(incoming: any = {}) {
             {"选择宫位核对制约格"}
             <select
               data-s-qimenadversestudy=""
-              ref={selectValue(() => selected.value)}
+              ref={selectValue(() => selected())}
               onChange={($event) => {
-                selected.value = $event.currentTarget.value;
+                setSelected(Number($event.currentTarget.value));
               }}
             >
               <For each={props.adverse.palaces}>
@@ -69,15 +70,15 @@ export default function QimenAdverseStudy(incoming: any = {}) {
             </select>
           </label>
           <h4 data-s-qimenadversestudy="">
-            {current.value.name}
+            {current().name}
             {"宫"}
           </h4>
-          <Show when={!current.value.groups.length}>
+          <Show when={!current().groups.length}>
             <p data-s-qimenadversestudy="">
               {"本宫未匹配本栏已登记的干叠制约格；不表示综合有利。"}
             </p>
           </Show>
-          <For each={current.value.groups}>
+          <For each={current().groups}>
             {(g) => (
               <article data-s-qimenadversestudy="">
                 <h4 data-s-qimenadversestudy="">{g.names.join(" / ")}</h4>

@@ -16,7 +16,7 @@ export default function ZiweiLuDecadeReview(incoming: any = {}) {
       <details
         data-s-ziweiludecadereview=""
         aria-label="大限起运与宫干四化核对"
-        class={"zld " + sx.zld}
+        class={["zld", sx.zld]}
       >
         <summary data-s-ziweiludecadereview="">
           {"大限从何宫起，宫干四化怎样核对"}

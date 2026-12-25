@@ -2,9 +2,7 @@ import { sx } from "./NavSigil.stylex";
 import { Show } from "solid-js";
 
 import "./NavSigil.css";
-export default function NavSigil(incoming: any = {}) {
-  const props = incoming;
-
+export default function NavSigil(props: { kind: string }) {
   return (
     <>
       <svg
@@ -14,7 +12,7 @@ export default function NavSigil(incoming: any = {}) {
         stroke="currentColor"
         stroke-width="1.2"
         aria-hidden="true"
-        class={"nav-sigil " + sx.navSigil}
+        class={["nav-sigil", sx.navSigil]}
       >
         <Show
           when={props.kind === "home"}

@@ -26,7 +26,7 @@ export default function ZiweiEmptyPalaceReading(incoming: any = {}) {
         <section
           data-s-ziweiemptypalacereading=""
           aria-label="空宫的本宫与对宫阅读"
-          class={"zep " + sx.zep}
+          class={["zep", sx.zep]}
         >
           <h4 data-s-ziweiemptypalacereading="">
             {"空宫：连起本宫与对宫星系"}

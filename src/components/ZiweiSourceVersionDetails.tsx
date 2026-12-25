@@ -15,7 +15,7 @@ export default function ZiweiSourceVersionDetails(incoming: any = {}) {
         }
         fallback={<ZiweiDocumentIdentityReview source={props.source} />}
       >
-        <details data-s-ziweisourceversiondetails="" class={"zsv " + sx.zsv}>
+        <details data-s-ziweisourceversiondetails="" class={["zsv", sx.zsv]}>
           <summary data-s-ziweisourceversiondetails="">
             {"核对本条引用的文件与版本"}
           </summary>

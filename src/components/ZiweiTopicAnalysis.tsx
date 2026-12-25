@@ -15,10 +15,10 @@ export default function ZiweiTopicAnalysis(incoming: any = {}) {
 
   return (
     <>
-      <div data-s-ziweitopicanalysis="" class={"zt-analysis " + sx.ztAnalysis}>
+      <div data-s-ziweitopicanalysis="" class={["zt-analysis", sx.ztAnalysis]}>
         <section
           data-s-ziweitopicanalysis=""
-          class={"zt-structure " + sx.ztStructure}
+          class={["zt-structure", sx.ztStructure]}
         >
           <For each={props.report.structures}>
             {(p) => (
@@ -286,7 +286,7 @@ export default function ZiweiTopicAnalysis(incoming: any = {}) {
             </dl>
           </section>
         </Show>
-        <div data-s-ziweitopicanalysis="" class={"zt-balance " + sx.ztBalance}>
+        <div data-s-ziweitopicanalysis="" class={["zt-balance", sx.ztBalance]}>
           <section data-s-ziweitopicanalysis="">
             <h4 data-s-ziweitopicanalysis="">{"辅助信息"}</h4>
             <Show
@@ -344,7 +344,7 @@ export default function ZiweiTopicAnalysis(incoming: any = {}) {
         </div>
         <details
           data-s-ziweitopicanalysis=""
-          class={"zt-reasoning " + sx.ztReasoning}
+          class={["zt-reasoning", sx.ztReasoning]}
         >
           <summary data-s-ziweitopicanalysis="">{"展开本次论盘顺序"}</summary>
           <ol data-s-ziweitopicanalysis="">

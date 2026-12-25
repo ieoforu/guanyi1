@@ -1,13 +1,12 @@
 import { sx } from "./ZiweiQuestionEventTimes.stylex";
 import { Group } from "../ui";
 import { For, Show, merge } from "solid-js";
-import { makeEmitter } from "../state";
+
 import ZiweiQuestionWindowNavigation from "./ZiweiQuestionWindowNavigation.tsx";
 import ZiweiCriterionScope from "./ZiweiCriterionScope.tsx";
 import "./ZiweiQuestionEventTimes.css";
 export default function ZiweiQuestionEventTimes(incoming: any = {}) {
   const props = merge({ stageMode: false, stageSubject: "学业" }, incoming);
-  const emit = makeEmitter(props);
 
   return (
     <>
@@ -19,7 +18,7 @@ export default function ZiweiQuestionEventTimes(incoming: any = {}) {
               ? props.stageSubject + "各阶段的独立期限"
               : "各事件的独立期限"
           }
-          class={"zq-event-times " + sx.zqEventTimes}
+          class={["zq-event-times", sx.zqEventTimes]}
         >
           <h5 data-s-ziweiquestioneventtimes="">
             {props.stageMode
@@ -58,7 +57,7 @@ export default function ZiweiQuestionEventTimes(incoming: any = {}) {
                 <ZiweiCriterionScope scope={r.definition?.criterionScope} />
                 <div
                   data-s-ziweiquestioneventtimes=""
-                  class={"zq-time-actions " + sx.zqTimeActions}
+                  class={["zq-time-actions", sx.zqTimeActions]}
                 >
                   <For each={r.context.targets}>
                     {(t) => (
@@ -67,7 +66,7 @@ export default function ZiweiQuestionEventTimes(incoming: any = {}) {
                         type="button"
                         disabled={t.disabled || t.date === props.date}
                         onClick={() => {
-                          emit("select-date", {
+                          props.onSelectDate?.({
                             date: t.date,
                             scope:
                               t.kind === "date"
@@ -89,7 +88,7 @@ export default function ZiweiQuestionEventTimes(incoming: any = {}) {
                   navigation={r.context.navigation}
                   label={r.label}
                   onSelectDate={($event) => {
-                    emit("select-date", $event);
+                    props.onSelectDate?.($event);
                   }}
                 />
                 <details data-s-ziweiquestioneventtimes="">
@@ -121,9 +120,10 @@ export default function ZiweiQuestionEventTimes(incoming: any = {}) {
                                 <Show when={w.dateWordingNote}>
                                   <small
                                     data-s-ziweiquestioneventtimes=""
-                                    class={
-                                      "zq-window-wording " + sx.zqWindowWording
-                                    }
+                                    class={[
+                                      "zq-window-wording",
+                                      sx.zqWindowWording,
+                                    ]}
                                   >
                                     {w.dateWordingNote}
                                   </small>

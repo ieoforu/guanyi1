@@ -1,10 +1,4 @@
-import {
-  selectValue,
-  cell,
-  draft as mutableCell,
-  observe,
-  makeEmitter,
-} from "../state";
+import { selectValue, cell, draft as mutableCell, observe } from "../state";
 import { sx } from "./ZiweiCalendarInput.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
@@ -14,7 +8,6 @@ import { ZIWEI_TIME_SOURCE } from "../data/ziweiTime.js";
 import "./ZiweiCalendarInput.css";
 export default function ZiweiCalendarInput(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const form = mutableCell({
     wallTime: "2024-02-10T12:00",
     recordBasis: "unknown",
@@ -30,7 +23,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
       result.value = null;
       error.value = "";
       notice.value = "";
-      emit("changed");
+      props.onChanged?.();
     },
     {
       deep: true,
@@ -68,8 +61,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
   }
   function apply(candidate) {
     if (candidate.baseTrial.status === "held") return;
-    emit(
-      "apply",
+    props.onApply?.(
       JSON.parse(
         JSON.stringify({
           baseInput: candidate.baseInput,
@@ -98,12 +90,12 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
 
   return (
     <>
-      <details data-s-ziweicalendarinput="" class={"zc-panel " + sx.zcPanel}>
+      <details data-s-ziweicalendarinput="" class={["zc-panel", sx.zcPanel]}>
         <summary data-s-ziweicalendarinput="">
           {"从公历记录核对农历与时辰"}
         </summary>
-        <div data-s-ziweicalendarinput="" class={"zc-content " + sx.zcContent}>
-          <p data-s-ziweicalendarinput="" class={"zc-intro " + sx.zcIntro}>
+        <div data-s-ziweicalendarinput="" class={["zc-content", sx.zcContent]}>
+          <p data-s-ziweicalendarinput="" class={["zc-intro", sx.zcIntro]}>
             {
               "先确认记录时间的口径，再看农历和时辰。当前只处理明确采用北京时间的1950—2099年记录；默认日期为教学示例。"
             }
@@ -112,7 +104,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
             data-s-ziweicalendarinput=""
             role="group"
             aria-label="时间核对教学示例"
-            class={"zc-examples " + sx.zcExamples}
+            class={["zc-examples", sx.zcExamples]}
           >
             <button
               data-s-ziweicalendarinput=""
@@ -149,7 +141,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
           </div>
           <form
             data-s-ziweicalendarinput=""
-            class={"zc-form " + sx.zcForm}
+            class={["zc-form", sx.zcForm]}
             onSubmit={($event) => {
               $event.preventDefault();
               calculate();
@@ -157,7 +149,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
           >
             <div
               data-s-ziweicalendarinput=""
-              class={"zc-form-row " + sx.zcFormRow}
+              class={["zc-form-row", sx.zcFormRow]}
             >
               <label data-s-ziweicalendarinput="">
                 {"公历记录时间"}
@@ -196,7 +188,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
             </div>
             <div
               data-s-ziweicalendarinput=""
-              class={"zc-form-row " + sx.zcFormRow}
+              class={["zc-form-row", sx.zcFormRow]}
             >
               <label data-s-ziweicalendarinput="">
                 {"试算换日口径"}
@@ -236,19 +228,19 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                 </select>
               </label>
             </div>
-            <p data-s-ziweicalendarinput="" class={"zc-note " + sx.zcNote}>
+            <p data-s-ziweicalendarinput="" class={["zc-note", sx.zcNote]}>
               {
                 "“已还原标准时”不再重复扣夏令时。出生记录若用地方时、境外时区或只是大概时间，请先核实，勿直接套入。"
               }
             </p>
             <div
               data-s-ziweicalendarinput=""
-              class={"zc-actions " + sx.zcActions}
+              class={["zc-actions", sx.zcActions]}
             >
               <button
                 data-s-ziweicalendarinput=""
                 type="submit"
-                class={"zc-primary " + sx.zcPrimary}
+                class={["zc-primary", sx.zcPrimary]}
               >
                 {"核对时间与日历"}
               </button>
@@ -266,7 +258,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
               <p
                 data-s-ziweicalendarinput=""
                 role="alert"
-                class={"zc-error " + sx.zcError}
+                class={["zc-error", sx.zcError]}
               >
                 {error.value}
               </p>
@@ -275,7 +267,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
               <p
                 data-s-ziweicalendarinput=""
                 role="status"
-                class={"zc-note " + sx.zcNote}
+                class={["zc-note", sx.zcNote]}
               >
                 {notice.value}
               </p>
@@ -286,7 +278,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
               data-s-ziweicalendarinput=""
               aria-label="公历时间核对结果"
               aria-live="polite"
-              class={"zc-result " + sx.zcResult}
+              class={["zc-result", sx.zcResult]}
             >
               <Show
                 when={result.value.status === "held"}
@@ -295,7 +287,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                     <Show when={result.value.reason}>
                       <p
                         data-s-ziweicalendarinput=""
-                        class={"zc-result-note " + sx.zcResultNote}
+                        class={["zc-result-note", sx.zcResultNote]}
                       >
                         {result.value.reason}
                       </p>
@@ -304,7 +296,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                       {(candidate, i) => (
                         <article
                           data-s-ziweicalendarinput=""
-                          class={"zc-candidate " + sx.zcCandidate}
+                          class={["zc-candidate", sx.zcCandidate]}
                         >
                           <h3 data-s-ziweicalendarinput="">
                             {result.value.candidates.length > 1
@@ -389,7 +381,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                               <Group>
                                 <p
                                   data-s-ziweicalendarinput=""
-                                  class={"zc-base-summary " + sx.zcBaseSummary}
+                                  class={["zc-base-summary", sx.zcBaseSummary]}
                                 >
                                   {"命宫在"}
                                   {candidate.baseTrial.candidates[0].life}
@@ -415,7 +407,7 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                           >
                             <p
                               data-s-ziweicalendarinput=""
-                              class={"zc-held-note " + sx.zcHeldNote}
+                              class={["zc-held-note", sx.zcHeldNote]}
                             >
                               {candidate.baseTrial.reason}
                             </p>
@@ -429,28 +421,28 @@ export default function ZiweiCalendarInput(incoming: any = {}) {
                 <div
                   data-s-ziweicalendarinput=""
                   role="status"
-                  class={"zc-held " + sx.zcHeld}
+                  class={["zc-held", sx.zcHeld]}
                 >
                   <h3 data-s-ziweicalendarinput="">{"先核实这一处。"}</h3>
                   <p data-s-ziweicalendarinput="">{result.value.reason}</p>
                   <Show when={result.value.civil.candidates.length}>
                     <p
                       data-s-ziweicalendarinput=""
-                      class={"zc-note " + sx.zcNote}
+                      class={["zc-note", sx.zcNote]}
                     >
                       {"绝对时刻已经还原并保留；当前没有据此安置宫位。"}
                     </p>
                   </Show>
                 </div>
               </Show>
-              <p data-s-ziweicalendarinput="" class={"zc-note " + sx.zcNote}>
+              <p data-s-ziweicalendarinput="" class={["zc-note", sx.zcNote]}>
                 {result.value.boundary}
               </p>
             </section>
           </Show>
           <details
             data-s-ziweicalendarinput=""
-            class={"zc-sources " + sx.zcSources}
+            class={["zc-sources", sx.zcSources]}
           >
             <summary data-s-ziweicalendarinput="">
               {"时间数据与日历核验范围"}

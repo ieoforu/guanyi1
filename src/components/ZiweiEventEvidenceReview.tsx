@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiEventEvidenceReview.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import { ziweiQuestionStageSubject } from "../ziweiQuestionStageCatalog.js";
 import ZiweiCitationLink from "./ZiweiCitationLink.tsx";
 import ZiweiSourceChecks from "./ZiweiSourceChecks.tsx";
@@ -10,7 +10,6 @@ import ZiweiEventArgument from "./ZiweiEventArgument.tsx";
 import "./ZiweiEventEvidenceReview.css";
 export default function ZiweiEventEvidenceReview(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const review = derived(() => reviewZiweiEventEvidence(props));
   const methodRows = (e) =>
     review.value.methods.filter((m) => e.methodIds.includes(m.id));
@@ -28,7 +27,7 @@ export default function ZiweiEventEvidenceReview(incoming: any = {}) {
         <details
           data-s-ziweieventevidencereview=""
           aria-label="本次事件的依据与取舍"
-          class={"zee " + sx.zee}
+          class={["zee", sx.zee]}
         >
           <summary data-s-ziweieventevidencereview="">
             {"这次事件，依据能回答到哪一步"}
@@ -93,7 +92,7 @@ export default function ZiweiEventEvidenceReview(incoming: any = {}) {
                       <Show when={e.topicStatus === "mismatch"}>
                         <div
                           data-s-ziweieventevidencereview=""
-                          class={"zee-actions " + sx.zeeActions}
+                          class={["zee-actions", sx.zeeActions]}
                         >
                           <For each={e.suggestedTopics}>
                             {(t) => (
@@ -101,7 +100,7 @@ export default function ZiweiEventEvidenceReview(incoming: any = {}) {
                                 data-s-ziweieventevidencereview=""
                                 type="button"
                                 onClick={() => {
-                                  emit("select-topic", t.id);
+                                  props.onSelectTopic?.(t.id);
                                 }}
                               >
                                 {"切到"}

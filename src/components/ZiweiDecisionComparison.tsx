@@ -4,7 +4,6 @@ import {
   derived,
   observe,
   onCleanup,
-  makeEmitter,
 } from "../state";
 import { sx } from "./ZiweiDecisionComparison.stylex";
 import { For, Show } from "solid-js";
@@ -17,7 +16,6 @@ import {
 import "./ZiweiDecisionComparison.css";
 export default function ZiweiDecisionComparison(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const draft = mutableCell(createZiweiDecisionDraft());
   let optionSerial = 2,
     conditionSerial = 1;
@@ -98,12 +96,12 @@ export default function ZiweiDecisionComparison(incoming: any = {}) {
       review.value.options.every(
         (o) => o.named && o.fields.some((f) => f.text),
       ),
-    (value) => emit("context-ready", value),
+    (value) => props.onContextReady?.(value),
     {
       immediate: true,
     },
   );
-  onCleanup(() => emit("context-ready", false));
+  onCleanup(() => props.onContextReady?.(false));
   function setAssessment(o, id, key, value) {
     if (!o.assessments[id])
       o.assessments[id] = {
@@ -139,7 +137,7 @@ export default function ZiweiDecisionComparison(incoming: any = {}) {
       <section
         data-s-ziweidecisioncomparison=""
         aria-label="现实选项逐项比较"
-        class={"zdc " + sx.zdc}
+        class={["zdc", sx.zdc]}
       >
         <h4 data-s-ziweidecisioncomparison="">{"把现实选项放在一起比较"}</h4>
         <p data-s-ziweidecisioncomparison="">
@@ -154,7 +152,7 @@ export default function ZiweiDecisionComparison(incoming: any = {}) {
             </summary>
             <p
               data-s-ziweidecisioncomparison=""
-              class={"zdc-quote " + sx.zdcQuote}
+              class={["zdc-quote", sx.zdcQuote]}
             >
               {props.realContext}
             </p>
@@ -220,7 +218,7 @@ export default function ZiweiDecisionComparison(incoming: any = {}) {
         </Show>
         <div
           data-s-ziweidecisioncomparison=""
-          class={"zdc-options " + sx.zdcOptions}
+          class={["zdc-options", sx.zdcOptions]}
         >
           <For each={draft.value.options}>
             {(o, i) => (
@@ -367,7 +365,7 @@ export default function ZiweiDecisionComparison(incoming: any = {}) {
           data-s-ziweidecisioncomparison=""
           aria-label="现实条件比较结果"
           aria-live="polite"
-          class={"zdc-review " + sx.zdcReview}
+          class={["zdc-review", sx.zdcReview]}
         >
           <h5 data-s-ziweidecisioncomparison="">{"当前核对到哪一步"}</h5>
           <Show when={review.value.status === "held"}>

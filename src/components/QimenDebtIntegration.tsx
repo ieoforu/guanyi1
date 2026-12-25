@@ -1,10 +1,17 @@
+import type { CaseReading } from "./qimenReportTypes";
 import { sx } from "./QimenDebtIntegration.stylex";
 import { For, Show } from "solid-js";
 import { debtVigorLines } from "../qimenDebtVigorBasis.js";
 import { debtRuleDetailLines } from "../qimenDebtRuleDetails.js";
 import "./QimenDebtIntegration.css";
-export default function QimenDebtIntegration(incoming: any = {}) {
-  const props = incoming;
+
+export default function QimenDebtIntegration(props: {
+  debt?: CaseReading["debt"];
+}) {
+  const outcomes: { key: "recovery" | "amount"; label: string }[] = [
+    { key: "recovery", label: "能否回收" },
+    { key: "amount", label: "能否全额" },
+  ];
   const status = {
     "support-present": "有已核支持条件",
     "constraints-present": "有已核制约条件",
@@ -17,23 +24,12 @@ export default function QimenDebtIntegration(incoming: any = {}) {
       <Show when={props.debt}>
         <details
           data-s-qimendebtintegration=""
-          class={"qm-debt-integration " + sx.qmDebtIntegration}
+          class={["qm-debt-integration", sx.qmDebtIntegration]}
         >
           <summary data-s-qimendebtintegration="">
             {"借贷追讨：回收与全额分别核对"}
           </summary>
-          <For
-            each={[
-              {
-                key: "recovery",
-                label: "能否回收",
-              },
-              {
-                key: "amount",
-                label: "能否全额",
-              },
-            ].filter((x) => props.debt[x.key])}
-          >
+          <For each={outcomes.filter((x) => props.debt[x.key])}>
             {(entry) => (
               <section data-s-qimendebtintegration="">
                 <h4 data-s-qimendebtintegration="">

@@ -13,7 +13,7 @@ export default function ZiweiLeapMonthBasis(incoming: any = {}) {
       <details
         data-s-ziweileapmonthbasis=""
         aria-label="农历日期与软件用月核对"
-        class={"zlb " + sx.zlb}
+        class={["zlb", sx.zlb]}
       >
         <summary data-s-ziweileapmonthbasis="">
           {"农历日期与安星月序：分别核对"}

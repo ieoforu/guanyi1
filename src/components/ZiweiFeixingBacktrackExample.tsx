@@ -23,7 +23,7 @@ export default function ZiweiFeixingBacktrackExample(incoming: any = {}) {
       <details
         data-s-ziweifeixingbacktrackexample=""
         aria-label="指定课件回溯结构复核"
-        class={"zfb " + sx.zfb}
+        class={["zfb", sx.zfb]}
       >
         <summary data-s-ziweifeixingbacktrackexample="">
           {"回溯例题：逐项条件与来源传递"}

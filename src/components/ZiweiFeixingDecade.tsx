@@ -31,7 +31,7 @@ export default function ZiweiFeixingDecade(incoming: any = {}) {
       <details
         data-s-ziweifeixingdecade=""
         aria-label="飞星大限宫序与原位宫干核对"
-        class={"zfd " + sx.zfd}
+        class={["zfd", sx.zfd]}
       >
         <summary data-s-ziweifeixingdecade="">
           {"大限论事宫：顺逆、年龄前提与原位宫干"}

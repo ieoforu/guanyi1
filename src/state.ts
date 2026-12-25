@@ -1,13 +1,10 @@
 import {
   $PROXY,
   createSignal,
-  createMemo,
   createEffect,
   onCleanup,
   untrack,
   getObserver,
-  getOwner,
-  runWithOwner,
   flush,
   createUniqueId,
   markRaw,
@@ -25,14 +22,18 @@ const shallowProxies = new WeakMap<object, any>();
 // Solid batches renders. Form invalidation also has synchronous consumers:
 // a new selection must cancel the previous job before the next handler runs.
 type Subscriber = () => void;
-class Subscribers extends Set<Subscriber> {
-  revision = 0;
-}
+type Subscribers = Set<Subscriber> & {
+  revision: number;
+  committed: () => number;
+};
 let revision = 0;
 let collecting: Set<Subscribers> | undefined;
 function dependency() {
   const [version, bump] = createSignal(0, { ownedWrite: true });
-  const subs = new Subscribers();
+  const subs: Subscribers = Object.assign(new Set<Subscriber>(), {
+    revision: 0,
+    committed: version,
+  });
   return {
     read() {
       collecting?.add(subs);
@@ -40,7 +41,7 @@ function dependency() {
     },
     changed() {
       subs.revision = ++revision;
-      bump((n) => n + 1);
+      bump(subs.revision);
       for (const run of [...subs]) run();
     },
   };
@@ -82,16 +83,30 @@ export function mutable<T>(obj: T, shallow = false): T {
     },
     set(target, key, next) {
       const previous = Reflect.get(target, key);
+      const oldLength = Array.isArray(target) ? target.length : 0;
       const added = !Object.hasOwn(target, key);
       if (!Reflect.set(target, key, next)) return false;
       if (previous !== next || added) {
         notify(key);
         if (added) notify(Symbol.iterator);
-        if (Array.isArray(target) && key !== "length") notify("length");
+        if (Array.isArray(target)) {
+          if (key === "length" && target.length < oldLength) {
+            for (const tracked of keys.keys())
+              if (
+                typeof tracked === "string" &&
+                Number(tracked) >= target.length &&
+                Number(tracked) < oldLength
+              )
+                notify(tracked);
+            notify(Symbol.iterator);
+          } else if (key !== "length" && target.length !== oldLength)
+            notify("length");
+        }
       }
       return true;
     },
     deleteProperty(target, key) {
+      if (!Object.hasOwn(target, key)) return true;
       const removed = Reflect.deleteProperty(target, key);
       notify(key);
       notify(Symbol.iterator);
@@ -129,8 +144,9 @@ type ViewResult<T, K extends PropertyKey = KeysOfUnion<T>> = T extends object
   ? T & Partial<Record<Exclude<K, keyof T>, never>>
   : T;
 export function derived<T>(read: () => T): Readonly<Cell<ViewResult<T>>> {
-  // Keep model identity stable across click handlers. The navigation engines
-  // explicitly reject rows copied from another selection or an older chart.
+  // Legacy chart navigation rejects rows copied from a different model.
+  // When mixing native signals and drafts, read after the batch if both
+  // change in one event. A synchronous preview retains its object identity.
   let value: T,
     computed = -1;
   const sources = new Set<Subscribers>();
@@ -146,34 +162,43 @@ export function derived<T>(read: () => T): Readonly<Cell<ViewResult<T>>> {
       collecting = parent;
     }
   }
-  let sampled = false;
-  // Some reports take seconds to compute. Don't start them until a view
-  // actually reads them, and keep their lifetime tied to the component.
-  const owner = getOwner();
-  let memo: (() => T) | undefined;
-  function refresh() {
-    // Subscribe Solid to the latest dependencies without replacing a model
-    // that was already handed to an event during this batch.
-    const reuse =
-      sampled &&
-      sources.size > 0 &&
-      Array.from(sources).every((s) => s.revision <= computed);
-    const previous = value;
-    sampled = false;
-    calculate();
-    if (reuse) value = previous;
-    return value;
+  function dirty() {
+    if (computed === revision) return false;
+    for (const source of sources) if (source.revision > computed) return true;
+    computed = revision;
+    return false;
   }
+  let sampled = false;
+  // A lazy derived signal retains its result for the lifetime of the owner.
+  // A lazy memo would drop its model between render and an untracked click.
+  const [model] = createSignal(
+    () => {
+      const reuse = sampled && !dirty();
+      const previous = value;
+      sampled = false;
+      calculate();
+      if (reuse && previous && typeof previous === "object") value = previous;
+      return value;
+    },
+    { lazy: true },
+  );
   return {
     get value() {
-      if (getObserver()) {
-        memo ??= runWithOwner(owner, () => createMemo(refresh));
-        memo();
-      } else if (
-        computed < 0 ||
-        Array.from(sources).some((s) => s.revision > computed)
-      ) {
-        calculate();
+      const first = computed < 0;
+      if (getObserver()) model();
+      else untrack(model);
+      // A report can first open while a form change is still queued. Keep
+      // the exact row handed to the click handler when Solid catches up.
+      if (first && sources.size) {
+        sampled = untrack(() => {
+          for (const source of sources)
+            if (source.revision !== source.committed()) return true;
+          return false;
+        });
+      }
+      // An event can also read the new draft before the batched render.
+      if (dirty()) {
+        untrack(calculate);
         sampled = true;
       }
       if (collecting) for (const set of sources) collecting.add(set);
@@ -274,21 +299,6 @@ export function observe(
     },
   );
 }
-export const classes = (...items: any[]): string =>
-  items
-    .map((item) =>
-      !item
-        ? ""
-        : Array.isArray(item)
-          ? classes(...item)
-          : typeof item === "object"
-            ? Object.keys(item)
-                .filter((k) => item[k])
-                .join(" ")
-            : String(item),
-    )
-    .filter(Boolean)
-    .join(" ");
 export function nodeRef(target: Cell) {
   let current;
   onCleanup(() => {
@@ -305,41 +315,7 @@ export function bindNode(target: Cell, node: any) {
     if (target.value === node) target.value = null;
   };
 }
-export function makeEmitter(props: any) {
-  return (event: string, ...args: any[]) =>
-    props["on" + event.replace(/(^|-|:)(\w)/g, (_, p, c) => c.toUpperCase())]?.(
-      ...args,
-    );
-}
-export function cssValues(style: any) {
-  if (!style || typeof style !== "object") return style;
-  return Object.fromEntries(
-    Object.entries(style).map(([k, v]) => [
-      k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase()),
-      v,
-    ]),
-  );
-}
-export function toNumber(value: string) {
-  return value.trim() !== "" && Number.isFinite(+value) ? +value : value;
-}
+export { selectValue, toNumber } from "./dom.ts";
 export function toggleChoice(items: any[], value: any, checked: boolean) {
   return checked ? [...items, value] : items.filter((v) => v !== value);
-}
-
-// Dynamic <For> children can arrive after a native select's initial value.
-// Apply it after insertion and when the list of available choices changes.
-export function selectValue(read: () => unknown) {
-  let element: HTMLSelectElement;
-  const apply = () => {
-    const next = String(read() ?? "");
-    if (element && element.value !== next) element.value = next;
-  };
-  createEffect(read, apply);
-  const observer = new MutationObserver(apply);
-  onCleanup(() => observer.disconnect());
-  return (node: HTMLSelectElement) => {
-    element = node;
-    observer.observe(element, { childList: true, subtree: true });
-  };
 }

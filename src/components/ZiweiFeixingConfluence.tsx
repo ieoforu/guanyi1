@@ -18,7 +18,7 @@ export default function ZiweiFeixingConfluence(incoming: any = {}) {
     <>
       <details
         data-s-ziweifeixingconfluence=""
-        class={"zf-confluence " + sx.zfConfluence}
+        class={["zf-confluence", sx.zfConfluence]}
       >
         <summary data-s-ziweifeixingconfluence="">
           {"来源与转运分开核对：在哪里相遇"}

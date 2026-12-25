@@ -31,7 +31,7 @@ export default function ZiweiFeixingYear(incoming: any = {}) {
       <details
         data-s-ziweifeixingyear=""
         aria-label="飞星年宫与宫干四化核对"
-        class={"zfy " + sx.zfy}
+        class={["zfy", sx.zfy]}
       >
         <summary data-s-ziweifeixingyear="">
           {"飞星年宫：原位宫干与软件年干"}

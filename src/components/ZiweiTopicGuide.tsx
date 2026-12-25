@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiTopicGuide.stylex";
 import { Group } from "../ui";
 import { For, Show, merge } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import ZiweiEventPath from "./ZiweiEventPath.tsx";
 import ZiweiObservationWindow from "./ZiweiObservationWindow.tsx";
 import ZiweiPatternFrame from "./ZiweiPatternFrame.tsx";
@@ -9,7 +9,6 @@ import { buildTopicGuide } from "../ziweiTopicGuide.js";
 import "./ZiweiTopicGuide.css";
 export default function ZiweiTopicGuide(incoming: any = {}) {
   const props = merge({ incomplete: false }, incoming);
-  const emit = makeEmitter(props);
   const guide = derived(() =>
     buildTopicGuide(props as Parameters<typeof buildTopicGuide>[0]),
   );
@@ -19,7 +18,7 @@ export default function ZiweiTopicGuide(incoming: any = {}) {
       <section
         data-s-ziweitopicguide=""
         aria-label="本题解读与现实核对"
-        class={"zguide " + sx.zguide}
+        class={["zguide", sx.zguide]}
       >
         <header data-s-ziweitopicguide="">
           <small data-s-ziweitopicguide="">
@@ -58,7 +57,7 @@ export default function ZiweiTopicGuide(incoming: any = {}) {
         <div
           data-s-ziweitopicguide=""
           aria-label="解读顺序"
-          class={"order " + sx.order}
+          class={["order", sx.order]}
         >
           <div data-s-ziweitopicguide="">
             <small data-s-ziweitopicguide="">{"一　主宫与身宫"}</small>
@@ -111,7 +110,7 @@ export default function ZiweiTopicGuide(incoming: any = {}) {
           date={props.date}
           timeIndex={props.timeIndex}
         />
-        <div data-s-ziweitopicguide="" class={"links " + sx.links}>
+        <div data-s-ziweitopicguide="" class={["links", sx.links]}>
           <For each={guide.value.links}>
             {(p) => (
               <p data-s-ziweitopicguide="">
@@ -177,7 +176,7 @@ export default function ZiweiTopicGuide(incoming: any = {}) {
           date={props.date}
           timeIndex={props.timeIndex}
           onSelectDate={($event) => {
-            emit("select-date", $event);
+            props.onSelectDate?.($event);
           }}
         />
         <details data-s-ziweitopicguide="" class="evidence">
@@ -207,7 +206,7 @@ export default function ZiweiTopicGuide(incoming: any = {}) {
           </Show>
           <For each={guide.value.entries}>
             {(g) => (
-              <div data-s-ziweitopicguide="" class={"group " + sx.group}>
+              <div data-s-ziweitopicguide="" class={["group", sx.group]}>
                 <b data-s-ziweitopicguide="">
                   {g.star}
                   {" · 本命"}

@@ -11,7 +11,7 @@ export default function ZiweiCriterionScope(incoming: any = {}) {
       <Show when={props.scope}>
         <details
           data-s-ziweicriterionscope=""
-          class={"zq-criterion-scope " + sx.zqCriterionScope}
+          class={["zq-criterion-scope", sx.zqCriterionScope]}
         >
           <summary data-s-ziweicriterionscope="">
             {props.scope.targetLabel}

@@ -1,10 +1,13 @@
+import type { CaseReading } from "./qimenReportTypes";
 import { sx } from "./QimenPartnerSynthesis.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
 
 import "./QimenPartnerSynthesis.css";
-export default function QimenPartnerSynthesis(incoming: any = {}) {
-  const props = incoming;
+
+export default function QimenPartnerSynthesis(props: {
+  partner?: CaseReading["partner"];
+}) {
   const labels = {
     self: "我方",
     partner: "合伙方",
@@ -16,7 +19,7 @@ export default function QimenPartnerSynthesis(incoming: any = {}) {
       <Show when={props.partner}>
         <details
           data-s-qimenpartnersynthesis=""
-          class={"qm-partner-synthesis " + sx.qmPartnerSynthesis}
+          class={["qm-partner-synthesis", sx.qmPartnerSynthesis]}
         >
           <summary data-s-qimenpartnersynthesis="">
             {"合伙经营：双方利害与收益分别核对"}

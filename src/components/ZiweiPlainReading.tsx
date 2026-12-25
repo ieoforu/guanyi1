@@ -1,7 +1,9 @@
-import { selectValue, cell, derived, observe, makeEmitter } from "../state";
+import { selectValue } from "../dom";
 import { sx } from "./ZiweiPlainReading.stylex";
 import { Group, asyncPage } from "../ui";
-import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import type { professionalPeriods } from "../ziweiProfessionalChart.js";
+import { For, Show, createSignal, createMemo, createEffect } from "solid-js";
 
 import { ArrowUp, ChevronLeft, ChevronRight } from "../icons";
 import {
@@ -18,15 +20,33 @@ import { ZIWEI_PALACE_NAMES } from "../ziweiBase.js";
 import { account, openPanel } from "../privateAccess.js";
 import { chartSummary } from "../ziweiPrivateFacts.js";
 import "./ZiweiPlainReading.css";
-export default function ZiweiPlainReading(incoming: any = {}) {
+const LiangReading = asyncPage(() => import("./ZiweiLiangReading.tsx"));
+type Palace = { name: string; branch: string; branchIndex: number };
+export type ReadingProps = {
+  candidate: {
+    time?: { policyLabel?: string };
+    chart: {
+      palaces: (Palace & { majorStars: unknown[]; supportStars: unknown[] })[];
+    };
+  };
+  selected?: Palace;
+  query: { periods?: ReturnType<typeof professionalPeriods>; error?: string };
+  date: string;
+  hour: number;
+  tab: string;
+  first: string;
+  onSelect: (palace: Palace) => void;
+  onDate: (date: string) => void;
+  onBoard: () => void;
+  onTab: (tab: string) => void;
+};
+export default function ZiweiPlainReading(incoming: ReadingProps) {
   const props = incoming;
-  const emit = makeEmitter(props);
-  const LiangReading = asyncPage(() => import("./ZiweiLiangReading.tsx"));
-  const showLiang = cell(false);
-  const chart = derived(() => props.candidate.chart);
-  const inventory = derived(() =>
+  const [showLiang, setShowLiang] = createSignal(false);
+  const chart = createMemo(() => props.candidate.chart);
+  const inventory = createMemo(() =>
     ZIWEI_PALACE_NAMES.map((name) => {
-      const p = chart.value.palaces.find((item) => item.name === name);
+      const p = chart().palaces.find((item) => item.name === name);
       const label = (s) =>
         s.name +
         (s.brightness ? "（" + s.brightness + "）" : "") +
@@ -39,82 +59,79 @@ export default function ZiweiPlainReading(incoming: any = {}) {
       };
     }),
   );
-  const natal = derived(() => natalReading(chart.value));
-  const detail = derived(
-    () => props.selected && palaceReading(chart.value, props.selected),
+  const natal = createMemo(() => natalReading(chart()));
+  const detail = createMemo(
+    () => props.selected && palaceReading(chart(), props.selected),
   );
-  const work = cell("general");
-  const consultation = derived(
+  const [work, setWork] = createSignal<string>(() => {
+    void props.candidate;
+    return "general";
+  });
+  const consultation = createMemo(
     () =>
-      account.value?.ai &&
+      account()?.ai &&
       chartSummary(
         props.candidate,
         props.query,
         props.tab,
         props.date,
-        work.value,
+        work(),
         props.selected,
       ),
   );
-  const periods = derived(() =>
-    periodReading(props.candidate, props.query.periods, props.tab, work.value),
+  const periods = createMemo(() =>
+    periodReading(props.candidate, props.query.periods, props.tab, work()),
   );
-  const decades = derived(() => decadeChoices(props.candidate));
-  const year = derived(() => props.tab === "yearly");
+  const decades = createMemo(() => decadeChoices(props.candidate));
+  const year = createMemo(() => props.tab === "yearly");
   const labels = {
     禄: "可能的机会",
     权: "主动安排",
     科: "进展与认可",
     忌: "容易费心",
   };
-  const issue = cell("");
-  const timeline = cell(null);
-  const waiting = cell(false);
-  let version = 0;
+  const [issue, setIssue] = createSignal("");
+  const [timeline, setTimeline] = createSignal<ReturnType<
+    typeof decadeTimeline
+  > | null>(null);
+  const [waiting, setWaiting] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout>;
+  createEffect(
+    () => [props.candidate, props.tab, props.date, props.hour, work()],
+    () => {
+      setTimeline(null);
+      setWaiting(false);
+      setIssue("");
+      return () => clearTimeout(timer);
+    },
+  );
   function expandYears() {
-    const current = version;
-    waiting.value = true;
-    setTimeout(() => {
-      if (version !== current) return;
+    clearTimeout(timer);
+    setWaiting(true);
+    timer = setTimeout(() => {
       try {
-        timeline.value = decadeTimeline(
-          props.candidate,
-          props.date,
-          props.hour,
-          props.query.periods,
-          work.value,
+        setTimeline(
+          decadeTimeline(
+            props.candidate,
+            props.date,
+            props.hour,
+            props.query.periods,
+            work(),
+          ),
         );
       } catch {
-        timeline.value = [];
+        setTimeline([]);
       } finally {
-        waiting.value = false;
+        setWaiting(false);
       }
     }, 40);
   }
   function visit(row) {
-    emit("date", row.date);
-    emit("tab", "yearly");
+    props.onDate(row.date);
+    props.onTab("yearly");
   }
-  observe(
-    () => props.candidate,
-    () => {
-      work.value = "general";
-    },
-  );
-  observe(
-    () => [props.candidate, props.tab, props.date, work.value],
-    () => {
-      version++;
-      timeline.value = null;
-      waiting.value = false;
-      issue.value = "";
-    },
-  );
   function read(name) {
-    emit(
-      "select",
-      chart.value.palaces.find((p) => p.name === name),
-    );
+    props.onSelect(chart().palaces.find((p) => p.name === name));
   }
   function adjacent(n) {
     read(
@@ -123,52 +140,52 @@ export default function ZiweiPlainReading(incoming: any = {}) {
       ],
     );
   }
-  function choose(e) {
-    const index = Number(e.target.value);
-    e.target.value = periods.value?.decade?.index ?? "";
+  const choose: JSX.EventHandler<HTMLSelectElement, Event> = (e) => {
+    const index = Number(e.currentTarget.value);
+    e.currentTarget.value = String(periods()?.decade?.index ?? "");
     const target = resolveZiweiDecadeTarget(props.candidate, index, props.hour);
     if (target.status !== "ready") {
-      issue.value = "这个十年超出了可查询的日期范围。";
+      setIssue("这个十年超出了可查询的日期范围。");
       return;
     }
-    issue.value = "";
-    emit("date", target.entry.date);
-  }
+    setIssue("");
+    props.onDate(target.entry.date);
+  };
   function shift(n) {
     try {
       const next = shiftZiweiQuery(props.date, props.hour, "year", n).date;
       if (next < props.first) throw new Error();
-      issue.value = "";
-      emit("date", next);
+      setIssue("");
+      props.onDate(next);
     } catch {
-      issue.value = "只能查询出生以后、2099 年以内的日期。";
+      setIssue("只能查询出生以后、2099 年以内的日期。");
     }
   }
-  function setDate(e) {
-    const input = e.target;
+  const setDate: JSX.EventHandler<HTMLInputElement, Event> = (e) => {
+    const input = e.currentTarget;
     if (!input.value || !input.validity.valid) {
       input.value = props.date;
-      issue.value = "请选择出生以后、2099 年以内的日期。";
+      setIssue("请选择出生以后、2099 年以内的日期。");
       return;
     }
-    issue.value = "";
-    emit("date", input.value);
-  }
+    setIssue("");
+    props.onDate(input.value);
+  };
 
   return (
     <>
       <section
         data-s-ziweiplainreading=""
         aria-label="白话解读"
-        class={"zr-reading " + sx.zrReading}
+        class={["zr-reading", sx.zrReading]}
       >
-        <Show when={consultation.value}>
+        <Show when={consultation()}>
           <button
             data-s-ziweiplainreading=""
             type="button"
             class="gy-consult"
             onClick={() => {
-              openPanel(consultation.value);
+              openPanel(consultation());
             }}
           >
             {"✦　AI 深度解盘　↗"}
@@ -176,16 +193,16 @@ export default function ZiweiPlainReading(incoming: any = {}) {
         </Show>
         <details
           data-s-ziweiplainreading=""
-          class={"zr-liang " + sx.zrLiang}
+          class={["zr-liang", sx.zrLiang]}
           onToggle={($event) => {
-            showLiang.value = $event.currentTarget.open;
+            setShowLiang($event.currentTarget.open);
           }}
         >
           <summary data-s-ziweiplainreading="">
             {"飞星专题解读 "}
             <span data-s-ziweiplainreading="">{"十二专题 · 本地查看"}</span>
           </summary>
-          <Show when={showLiang.value}>
+          <Show when={showLiang()}>
             <LiangReading
               candidate={props.candidate}
               date={props.date}
@@ -198,23 +215,23 @@ export default function ZiweiPlainReading(incoming: any = {}) {
           when={props.tab === "natal"}
           fallback={
             <Show
-              when={props.tab === "palace" && detail.value}
+              when={props.tab === "palace" && detail()}
               fallback={
-                <Show when={props.tab === "decadal" || year.value}>
+                <Show when={props.tab === "decadal" || year()}>
                   <Group>
                     <Show
-                      when={year.value}
+                      when={year()}
                       fallback={
                         <label
                           data-s-ziweiplainreading=""
-                          class={"zr-decade " + sx.zrDecade}
+                          class={["zr-decade", sx.zrDecade]}
                         >
                           {"每十年的主题 · 虚岁 "}
                           <select
                             data-s-ziweiplainreading=""
                             aria-label="选择大限"
                             ref={selectValue(
-                              () => periods.value?.decade?.index ?? "",
+                              () => periods()?.decade?.index ?? "",
                             )}
                             onChange={choose}
                           >
@@ -225,7 +242,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                             >
                               {"选择十年"}
                             </option>
-                            <For each={decades.value}>
+                            <For each={decades()}>
                               {(d) => (
                                 <option
                                   data-s-ziweiplainreading=""
@@ -246,7 +263,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                     >
                       <div
                         data-s-ziweiplainreading=""
-                        class={"zr-step " + sx.zrStep}
+                        class={["zr-step", sx.zrStep]}
                       >
                         <button
                           data-s-ziweiplainreading=""
@@ -263,7 +280,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                         </button>
                         <label
                           data-s-ziweiplainreading=""
-                          class={"zr-date " + sx.zrDate}
+                          class={["zr-date", sx.zrDate]}
                         >
                           <input
                             data-s-ziweiplainreading=""
@@ -291,17 +308,17 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                         </button>
                       </div>
                     </Show>
-                    <Show when={issue.value || props.query.error}>
+                    <Show when={issue() || props.query.error}>
                       <p data-s-ziweiplainreading="" role="alert">
-                        {issue.value || props.query.error}
+                        {issue() || props.query.error}
                       </p>
                     </Show>
                     <Show
-                      when={periods.value}
+                      when={periods()}
                       fallback={
                         <Show when={!props.query.error}>
                           <p data-s-ziweiplainreading="">
-                            {year.value
+                            {year()
                               ? "当前日期没有可用的流年。"
                               : "当前日期还没有对应的大限，请从上方选择十年。"}
                           </p>
@@ -311,65 +328,65 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                       <Group>
                         <header data-s-ziweiplainreading="">
                           <Show
-                            when={year.value}
+                            when={year()}
                             fallback={
                               <small data-s-ziweiplainreading="">
-                                {periods.value.decade?.ages}
+                                {periods().decade?.ages}
                                 {" · 约 "}
-                                {periods.value.decade?.years}
+                                {periods().decade?.years}
                                 {" 年"}
                               </small>
                             }
                           >
                             <small data-s-ziweiplainreading="">
-                              {periods.value.name}
+                              {periods().name}
                               {"年 · 虚岁 "}
-                              {periods.value.age}
+                              {periods().age}
                               {" 岁"}
                             </small>
                           </Show>
                           <h3 data-s-ziweiplainreading="">
-                            {year.value
-                              ? periods.value.summary.title
-                              : periods.value.headline}
+                            {year()
+                              ? periods().summary.title
+                              : periods().headline}
                           </h3>
                           <small data-s-ziweiplainreading="">
-                            {year.value ? "流年" : "大限"}
+                            {year() ? "流年" : "大限"}
                             {"命宫落在本命"}
-                            {periods.value.source}
+                            {periods().source}
                           </small>
                           <Show
-                            when={!periods.value.early}
+                            when={!periods().early}
                             fallback={
                               <p data-s-ziweiplainreading="">
-                                {periods.value.example}
-                                {periods.value.tip}
+                                {periods().example}
+                                {periods().tip}
                               </p>
                             }
                           >
                             <Group>
-                              <Show when={!year.value}>
+                              <Show when={!year()}>
                                 <p data-s-ziweiplainreading="">
-                                  {periods.value.example}
+                                  {periods().example}
                                 </p>
                               </Show>
                               <p data-s-ziweiplainreading="" class="zr-primary">
-                                {periods.value.summary.line}
+                                {periods().summary.line}
                                 {"。"}
                               </p>
-                              <Show when={periods.value.summary.second}>
+                              <Show when={periods().summary.second}>
                                 <p data-s-ziweiplainreading="">
                                   <b data-s-ziweiplainreading="">
                                     {"同时留意"}
                                   </b>
                                   {"　"}
-                                  {periods.value.summary.second}
+                                  {periods().summary.second}
                                   {"。"}
                                 </p>
                               </Show>
                             </Group>
                           </Show>
-                          <Show when={!year.value && periods.value.early}>
+                          <Show when={!year() && periods().early}>
                             <p data-s-ziweiplainreading="">
                               {
                                 "这一天还不到虚岁十八，先讲成长和学习。逐年查看时按当年虚岁解读。"
@@ -377,31 +394,31 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                             </p>
                           </Show>
                         </header>
-                        <Show when={periods.value.stories.length}>
+                        <Show when={periods().stories.length}>
                           <section data-s-ziweiplainreading="">
                             <h4 data-s-ziweiplainreading="" class="zr-sub">
-                              {year.value ? "今年" : "这十年"}
+                              {year() ? "今年" : "这十年"}
                               {"的生活情景"}
                             </h4>
                             <Show
                               when={
-                                !year.value ||
-                                periods.value.stories.some((s) =>
+                                !year() ||
+                                periods().stories.some((s) =>
                                   ["官禄", "迁移"].includes(s.topic),
                                 )
                               }
                             >
                               <label
                                 data-s-ziweiplainreading=""
-                                class={"zr-lens " + sx.zrLens}
+                                class={["zr-lens", sx.zrLens]}
                               >
                                 {"工作与出行举例 "}
                                 <select
                                   data-s-ziweiplainreading=""
-                                  ref={selectValue(() => work.value)}
+                                  value={work()}
                                   aria-label="工作与出行举例"
                                   onChange={($event) => {
-                                    work.value = $event.currentTarget.value;
+                                    setWork($event.currentTarget.value);
                                   }}
                                 >
                                   <option
@@ -431,7 +448,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                               }
                             </small>
                             <div data-s-ziweiplainreading="" class="zr-pair">
-                              <For each={periods.value.stories}>
+                              <For each={periods().stories}>
                                 {(story) => (
                                   <article data-s-ziweiplainreading="">
                                     <h4 data-s-ziweiplainreading="">
@@ -459,53 +476,51 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                             </div>
                           </section>
                         </Show>
-                        <Show when={!periods.value.early}>
+                        <Show when={!periods().early}>
                           <section data-s-ziweiplainreading="">
                             <h4 data-s-ziweiplainreading="" class="zr-sub">
-                              {year.value
-                                ? "流年命宫 · " + periods.value.headline
+                              {year()
+                                ? "流年命宫 · " + periods().headline
                                 : "这十年的生活重心"}
                             </h4>
-                            <Show when={year.value && periods.value.decade}>
+                            <Show when={year() && periods().decade}>
                               <p data-s-ziweiplainreading="">
                                 {"约 "}
-                                {periods.value.decade.years}
+                                {periods().decade.years}
                                 {" 年，大限命宫在本命"}
-                                {palaceTitle(periods.value.decade.palace)}
+                                {palaceTitle(periods().decade.palace)}
                                 {"，十年重心是"}
-                                {periods.value.decade.theme}
+                                {periods().decade.theme}
                                 {"。"}
                               </p>
                             </Show>
-                            <Show when={year.value}>
+                            <Show when={year()}>
                               <p data-s-ziweiplainreading="">
-                                {periods.value.example}
-                                {periods.value.tip}
+                                {periods().example}
+                                {periods().tip}
                               </p>
                             </Show>
-                            <Show when={periods.value.pivot}>
+                            <Show when={periods().pivot}>
                               <p data-s-ziweiplainreading="">
-                                {periods.value.pivot}
+                                {periods().pivot}
                               </p>
                             </Show>
-                            <Show when={periods.value.turning}>
+                            <Show when={periods().turning}>
                               <p data-s-ziweiplainreading="">
-                                {periods.value.turning}
+                                {periods().turning}
                               </p>
                             </Show>
                           </section>
                         </Show>
                         <h4 data-s-ziweiplainreading="" class="zr-sub">
-                          {year.value ? "流年" : "大限"}
+                          {year() ? "流年" : "大限"}
                           {"三方四正"}
                         </h4>
-                        <Show when={periods.value.axis}>
-                          <p data-s-ziweiplainreading="">
-                            {periods.value.axis}
-                          </p>
+                        <Show when={periods().axis}>
+                          <p data-s-ziweiplainreading="">{periods().axis}</p>
                         </Show>
                         <div data-s-ziweiplainreading="" class="zr-pair">
-                          <For each={periods.value.rows.slice(0, 4)}>
+                          <For each={periods().rows.slice(0, 4)}>
                             {(row) => (
                               <article data-s-ziweiplainreading="">
                                 <small data-s-ziweiplainreading="">
@@ -532,11 +547,11 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                             )}
                           </For>
                         </div>
-                        <For each={periods.value.patterns}>
+                        <For each={periods().patterns}>
                           {(item) => (
                             <article data-s-ziweiplainreading="">
                               <h4 data-s-ziweiplainreading="">
-                                {year.value ? "流年" : "大限"}
+                                {year() ? "流年" : "大限"}
                                 {" · "}
                                 {item.title}
                               </h4>
@@ -554,7 +569,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                           <summary data-s-ziweiplainreading="">
                             {"感情、家庭等其余八宫"}
                           </summary>
-                          <For each={periods.value.rows.slice(4)}>
+                          <For each={periods().rows.slice(4)}>
                             {(row) => (
                               <article data-s-ziweiplainreading="">
                                 <small data-s-ziweiplainreading="">
@@ -582,14 +597,14 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                           </For>
                         </details>
                         <h4 data-s-ziweiplainreading="" class="zr-sub">
-                          {year.value ? "流年" : "大限"}
+                          {year() ? "流年" : "大限"}
                           {"四化 · "}
-                          {year.value
+                          {year()
                             ? "这一年可能遇到的事"
                             : "这十年值得留意的变化"}
                         </h4>
                         <div data-s-ziweiplainreading="" class="zr-pair">
-                          <For each={periods.value.events}>
+                          <For each={periods().events}>
                             {(event) => (
                               <article data-s-ziweiplainreading="">
                                 <small data-s-ziweiplainreading="">
@@ -614,7 +629,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                             )}
                           </For>
                         </div>
-                        <Show when={!year.value}>
+                        <Show when={!year()}>
                           <section data-s-ziweiplainreading="">
                             <h4 data-s-ziweiplainreading="" class="zr-sub">
                               {"这一步大限，逐年看"}
@@ -623,9 +638,9 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                               {"按所列日期查看，年初交界时可能仍在上一流年。"}
                             </small>
                             <Show
-                              when={!timeline.value}
+                              when={!timeline()}
                               fallback={
-                                <Show when={!timeline.value.length}>
+                                <Show when={!timeline().length}>
                                   <p data-s-ziweiplainreading="">
                                     {
                                       "暂时无法核对这一限的完整年份，可以切到流年，按日期查看。"
@@ -637,20 +652,18 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                               <button
                                 data-s-ziweiplainreading=""
                                 type="button"
-                                disabled={waiting.value}
+                                disabled={waiting()}
                                 class="zr-period-link"
                                 onClick={expandYears}
                               >
-                                {waiting.value
-                                  ? "正在核对流年…"
-                                  : "展开逐年解读"}{" "}
+                                {waiting() ? "正在核对流年…" : "展开逐年解读"}{" "}
                                 <ChevronRight
                                   scope={{ "data-s-ziweiplainreading": "" }}
                                   size={16}
                                 />
                               </button>
                             </Show>
-                            <For each={timeline.value}>
+                            <For each={timeline()}>
                               {(row) => (
                                 <button
                                   data-s-ziweiplainreading=""
@@ -700,10 +713,10 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                           type="button"
                           class="zr-period-link"
                           onClick={() => {
-                            emit("tab", year.value ? "decadal" : "yearly");
+                            props.onTab(year() ? "decadal" : "yearly");
                           }}
                         >
-                          {year.value ? "看这一年的大限" : "看这十年里的流年"}{" "}
+                          {year() ? "看这一年的大限" : "看这十年里的流年"}{" "}
                           <ChevronRight
                             scope={{ "data-s-ziweiplainreading": "" }}
                             size={16}
@@ -716,7 +729,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
               }
             >
               <Group>
-                <div data-s-ziweiplainreading="" class={"zr-step " + sx.zrStep}>
+                <div data-s-ziweiplainreading="" class={["zr-step", sx.zrStep]}>
                   <button
                     data-s-ziweiplainreading=""
                     type="button"
@@ -735,7 +748,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                     aria-label="选择宫位"
                     ref={selectValue(() => props.selected.name)}
                     onChange={($event) => {
-                      read($event.target.value);
+                      read($event.currentTarget.value);
                     }}
                   >
                     <For each={ZIWEI_PALACE_NAMES}>
@@ -766,16 +779,16 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                     {" · "}
                     {props.selected.branch}
                   </small>
-                  <h3 data-s-ziweiplainreading="">{detail.value.headline}</h3>
-                  <p data-s-ziweiplainreading="">{detail.value.meaning}</p>
-                  <p data-s-ziweiplainreading="">{detail.value.lead}</p>
+                  <h3 data-s-ziweiplainreading="">{detail().headline}</h3>
+                  <p data-s-ziweiplainreading="">{detail().meaning}</p>
+                  <p data-s-ziweiplainreading="">{detail().lead}</p>
                 </header>
                 <Show when={props.selected.name === "命宫"}>
                   <details data-s-ziweiplainreading="">
                     <summary data-s-ziweiplainreading="">
                       {"十二宫星曜总览"}
                     </summary>
-                    <For each={inventory.value}>
+                    <For each={inventory()}>
                       {(p) => (
                         <button
                           data-s-ziweiplainreading=""
@@ -808,7 +821,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                   </details>
                 </Show>
                 <div data-s-ziweiplainreading="" class="zr-stars">
-                  <For each={detail.value.stars}>
+                  <For each={detail().stars}>
                     {(star) => (
                       <article data-s-ziweiplainreading="">
                         <small data-s-ziweiplainreading="">
@@ -843,28 +856,28 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                     )}
                   </For>
                 </div>
-                <Show when={detail.value.borrowed}>
+                <Show when={detail().borrowed}>
                   <section data-s-ziweiplainreading="">
                     <h4 data-s-ziweiplainreading="" class="zr-sub">
                       {"借看对宫主星"}
                     </h4>
-                    <For each={detail.value.reference}>
+                    <For each={detail().reference}>
                       {(s) => <p data-s-ziweiplainreading="">{s}</p>}
                     </For>
                   </section>
                 </Show>
                 <h4 data-s-ziweiplainreading="" class="zr-sub">
-                  {detail.value.borrowed ? "本宫和对宫合看" : "同宫合看"}
+                  {detail().borrowed ? "本宫和对宫合看" : "同宫合看"}
                 </h4>
-                <For each={detail.value.blend}>
+                <For each={detail().blend}>
                   {(line) => <p data-s-ziweiplainreading="">{line}</p>}
                 </For>
                 <h4 data-s-ziweiplainreading="" class="zr-sub">
                   {palaceTitle(props.selected.name)}
                   {"的三方四正"}
                 </h4>
-                <p data-s-ziweiplainreading="">{detail.value.axis}</p>
-                <For each={detail.value.patterns}>
+                <p data-s-ziweiplainreading="">{detail().axis}</p>
+                <For each={detail().patterns}>
                   {(item) => (
                     <p data-s-ziweiplainreading="">
                       <b data-s-ziweiplainreading="">{item.title}</b>
@@ -876,7 +889,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                     </p>
                   )}
                 </For>
-                <For each={detail.value.related}>
+                <For each={detail().related}>
                   {(link) => (
                     <button
                       data-s-ziweiplainreading=""
@@ -924,7 +937,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                   type="button"
                   class="zr-period-link"
                   onClick={() => {
-                    emit("tab", "natal");
+                    props.onTab("natal");
                   }}
                 >
                   {"合看本命格局 "}
@@ -940,33 +953,33 @@ export default function ZiweiPlainReading(incoming: any = {}) {
           <Group>
             <header data-s-ziweiplainreading="">
               <small data-s-ziweiplainreading="">{"本命 · 你做事的底色"}</small>
-              <h3 data-s-ziweiplainreading="">{natal.value.title}</h3>
-              <p data-s-ziweiplainreading="">{natal.value.portrait}</p>
+              <h3 data-s-ziweiplainreading="">{natal().title}</h3>
+              <p data-s-ziweiplainreading="">{natal().portrait}</p>
             </header>
             <div data-s-ziweiplainreading="" class="zr-pair">
               <article data-s-ziweiplainreading="">
                 <h4 data-s-ziweiplainreading="">{"你的优势"}</h4>
-                <p data-s-ziweiplainreading="">{natal.value.strength}</p>
+                <p data-s-ziweiplainreading="">{natal().strength}</p>
               </article>
               <article data-s-ziweiplainreading="">
                 <h4 data-s-ziweiplainreading="">{"容易吃亏的地方"}</h4>
-                <p data-s-ziweiplainreading="">{natal.value.watch}</p>
+                <p data-s-ziweiplainreading="">{natal().watch}</p>
               </article>
               <article data-s-ziweiplainreading="">
                 <h4 data-s-ziweiplainreading="">{"工作与收入"}</h4>
-                <p data-s-ziweiplainreading="">{natal.value.path}</p>
+                <p data-s-ziweiplainreading="">{natal().path}</p>
               </article>
               <article data-s-ziweiplainreading="">
                 <h4 data-s-ziweiplainreading="">{"感情与日常"}</h4>
-                <p data-s-ziweiplainreading="">{natal.value.life}</p>
+                <p data-s-ziweiplainreading="">{natal().life}</p>
               </article>
             </div>
-            <p data-s-ziweiplainreading="">{natal.value.body}</p>
+            <p data-s-ziweiplainreading="">{natal().body}</p>
             <h4 data-s-ziweiplainreading="" class="zr-sub">
               {"本命三方四正 · 命财官迁"}
             </h4>
-            <p data-s-ziweiplainreading="">{natal.value.together}</p>
-            <For each={natal.value.links}>
+            <p data-s-ziweiplainreading="">{natal().together}</p>
+            <For each={natal().links}>
               {(link) => (
                 <button
                   data-s-ziweiplainreading=""
@@ -988,30 +1001,30 @@ export default function ZiweiPlainReading(incoming: any = {}) {
                 </button>
               )}
             </For>
-            <Show when={natal.value.resources || natal.value.friction}>
+            <Show when={natal().resources || natal().friction}>
               <article data-s-ziweiplainreading="">
                 <h4 data-s-ziweiplainreading="">
                   {"哪些事有人帮，哪些事要多费力"}
                 </h4>
-                <Show when={natal.value.resources}>
-                  <p data-s-ziweiplainreading="">{natal.value.resources}</p>
+                <Show when={natal().resources}>
+                  <p data-s-ziweiplainreading="">{natal().resources}</p>
                 </Show>
-                <Show when={natal.value.friction}>
-                  <p data-s-ziweiplainreading="">{natal.value.friction}</p>
+                <Show when={natal().friction}>
+                  <p data-s-ziweiplainreading="">{natal().friction}</p>
                 </Show>
               </article>
             </Show>
             <h4 data-s-ziweiplainreading="" class="zr-sub">
               {"先天组合"}
             </h4>
-            <Show when={!natal.value.patterns.length}>
+            <Show when={!natal().patterns.length}>
               <p data-s-ziweiplainreading="">
                 {
                   "命宫这一组没有凑齐目前收录的具名组合。上面四宫各自的长处和限制仍然成立。"
                 }
               </p>
             </Show>
-            <For each={natal.value.patterns}>
+            <For each={natal().patterns}>
               {(item) => (
                 <article data-s-ziweiplainreading="">
                   <h4 data-s-ziweiplainreading="">{item.title}</h4>
@@ -1027,7 +1040,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
               {"生年四化"}
             </h4>
             <div data-s-ziweiplainreading="" class="zr-pair">
-              <For each={natal.value.shifts}>
+              <For each={natal().shifts}>
                 {(s) => (
                   <article data-s-ziweiplainreading="">
                     <h4 data-s-ziweiplainreading="">
@@ -1047,7 +1060,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
               type="button"
               class="zr-period-link"
               onClick={() => {
-                emit("tab", "decadal");
+                props.onTab("decadal");
               }}
             >
               {"接着看十年大限 "}
@@ -1063,7 +1076,7 @@ export default function ZiweiPlainReading(incoming: any = {}) {
           type="button"
           class="zr-up"
           onClick={() => {
-            emit("board");
+            props.onBoard();
           }}
         >
           {"回到命盘 "}

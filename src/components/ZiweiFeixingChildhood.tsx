@@ -20,7 +20,7 @@ export default function ZiweiFeixingChildhood(incoming: any = {}) {
       <details
         data-s-ziweifeixingchildhood=""
         aria-label="飞星少小限条件核对"
-        class={"zfc-child " + sx.zfcChild}
+        class={["zfc-child", sx.zfcChild]}
       >
         <summary data-s-ziweifeixingchildhood="">
           {"少小限：夫妻原位与父母观察起点"}

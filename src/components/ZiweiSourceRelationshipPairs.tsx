@@ -17,7 +17,7 @@ export default function ZiweiSourceRelationshipPairs(incoming: any = {}) {
         <details
           data-s-ziweisourcerelationshippairs=""
           aria-label="关系宫位的对星单见核对"
-          class={"zrp " + sx.zrp}
+          class={["zrp", sx.zrp]}
         >
           <summary data-s-ziweisourcerelationshippairs="">
             {"关系宫位的对星：只见一颗，还是两星齐见"}

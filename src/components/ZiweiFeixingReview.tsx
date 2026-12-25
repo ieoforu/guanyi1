@@ -25,7 +25,7 @@ export default function ZiweiFeixingReview(incoming: any = {}) {
       <section
         data-s-ziweifeixingreview=""
         aria-label="飞星网页教学复核"
-        class={"zf-review " + sx.zfReview}
+        class={["zf-review", sx.zfReview]}
       >
         <header data-s-ziweifeixingreview="">
           <p data-s-ziweifeixingreview="">{"独立来源 · 飞化路径"}</p>

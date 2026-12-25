@@ -1,25 +1,23 @@
-import { selectValue, cell, derived, observe, classes } from "../state";
+import type { Study } from "./qimenReportTypes";
+import { selectValue } from "../dom";
 import { sx } from "./QimenStateStudy.stylex";
-import { For, Show, merge } from "solid-js";
+import { For, Show, merge, createSignal, createMemo } from "solid-js";
 
 import "./QimenStateStudy.css";
-export default function QimenStateStudy(incoming: any = {}) {
-  const props = merge({ roles: (() => [])() }, incoming);
-  const selected = cell(1);
-  observe(
-    () => props.states,
-    () => {
-      selected.value =
-        props.roles[0]?.palace || props.states?.palaces[0]?.number || 1;
-    },
-    {
-      immediate: true,
-    },
+
+export default function QimenStateStudy(incoming: {
+  states: Study["states"];
+  roles?: Study["roles"];
+}) {
+  const props = merge({ roles: [] }, incoming);
+  const [selected, setSelected] = createSignal(() => {
+    const chart = props.states;
+    return Number(props.roles[0]?.palace || chart?.palaces[0]?.number || 1);
+  });
+  const current = createMemo(() =>
+    props.states?.palaces.find((p) => p.number === selected()),
   );
-  const current = derived(() =>
-    props.states?.palaces.find((p) => p.number === Number(selected.value)),
-  );
-  const roleNames = (n) =>
+  const roleNames = (n: number) =>
     props.roles
       .filter((r) => r.palace === n)
       .map((r) => r.label)
@@ -27,8 +25,8 @@ export default function QimenStateStudy(incoming: any = {}) {
 
   return (
     <>
-      <Show when={props.states && current.value}>
-        <details data-s-qimenstatestudy="" class={"qm-states " + sx.qmStates}>
+      <Show when={props.states && current()}>
+        <details data-s-qimenstatestudy="" class={["qm-states", sx.qmStates]}>
           <summary data-s-qimenstatestudy="">{"月令、星门与天干状态"}</summary>
           <p data-s-qimenstatestudy="">
             {props.states.monthGz}
@@ -56,15 +54,15 @@ export default function QimenStateStudy(incoming: any = {}) {
                 </p>
                 <div
                   data-s-qimenstatestudy=""
-                  class={"qm-state-grid " + sx.qmStateGrid}
+                  class={["qm-state-grid", sx.qmStateGrid]}
                 >
                   <For
                     each={[
-                      ["真实天干", i.real],
-                      ["定位仪", i.position],
+                      { label: "真实天干", stem: i.real },
+                      { label: "定位仪", stem: i.position },
                     ]}
                   >
-                    {([label, s]) => (
+                    {({ label, stem: s }) => (
                       <article data-s-qimenstatestudy="">
                         <b data-s-qimenstatestudy="">
                           {label} {s.stem}
@@ -106,9 +104,9 @@ export default function QimenStateStudy(incoming: any = {}) {
             {"选择宫位查看"}
             <select
               data-s-qimenstatestudy=""
-              ref={selectValue(() => selected.value)}
+              ref={selectValue(() => selected())}
               onChange={($event) => {
-                selected.value = $event.currentTarget.value;
+                setSelected(Number($event.currentTarget.value));
               }}
             >
               <For each={props.states.palaces}>
@@ -123,27 +121,23 @@ export default function QimenStateStudy(incoming: any = {}) {
             </select>
           </label>
           <h4 data-s-qimenstatestudy="">
-            {current.value.name}
+            {current().name}
             {"宫 · "}
-            {current.value.element}
+            {current().element}
             <small data-s-qimenstatestudy="">
               {"本宫五行季态："}
-              {current.value.elementMonthState}
+              {current().elementMonthState}
               {" · 含支"}
-              {current.value.branches}
+              {current().branches}
             </small>
           </h4>
           <div
             data-s-qimenstatestudy=""
-            class={"qm-state-grid " + sx.qmStateGrid}
+            class={["qm-state-grid", sx.qmStateGrid]}
           >
             <article data-s-qimenstatestudy="">
               <h5 data-s-qimenstatestudy="">{"天盘星"}</h5>
-              <For
-                each={[current.value.star, current.value.companion].filter(
-                  Boolean,
-                )}
-              >
+              <For each={[current().star, current().companion].filter(Boolean)}>
                 {(star) => (
                   <div data-s-qimenstatestudy="">
                     <b data-s-qimenstatestudy="">
@@ -153,9 +147,9 @@ export default function QimenStateStudy(incoming: any = {}) {
                     </b>
                     <dl
                       data-s-qimenstatestudy=""
-                      class={classes({
-                        "qm-star-three": star.elementMonthState,
-                      })}
+                      class={{
+                        "qm-star-three": Boolean(star.elementMonthState),
+                      }}
                     >
                       <div data-s-qimenstatestudy="">
                         <dt data-s-qimenstatestudy="">{"九星月令"}</dt>
@@ -179,7 +173,7 @@ export default function QimenStateStudy(incoming: any = {}) {
               </For>
               <small data-s-qimenstatestudy="">
                 {"SQ-STAR · 主本106—107、146页"}
-                <Show when={current.value.star.elementMonthState}>
+                <Show when={current().star.elementMonthState}>
                   <span data-s-qimenstatestudy="">
                     {"；星五行季态另列，原例见246页，不替换九星专用表。"}
                   </span>
@@ -189,42 +183,40 @@ export default function QimenStateStudy(incoming: any = {}) {
             <article data-s-qimenstatestudy="">
               <h5 data-s-qimenstatestudy="">{"八门"}</h5>
               <b data-s-qimenstatestudy="">
-                {current.value.door.name}
+                {current().door.name}
                 {" · "}
-                {current.value.door.element}
+                {current().door.element}
               </b>
               <dl data-s-qimenstatestudy="">
                 <div data-s-qimenstatestudy="">
                   <dt data-s-qimenstatestudy="">{"五行季态"}</dt>
                   <dd data-s-qimenstatestudy="">
-                    {current.value.door.elementMonthState}
+                    {current().door.elementMonthState}
                   </dd>
                 </div>
                 <div data-s-qimenstatestudy="">
                   <dt data-s-qimenstatestudy="">{"本节季态"}</dt>
                   <dd data-s-qimenstatestudy="">
-                    {current.value.door.publishedSeasonState || "未列齐"}
+                    {current().door.publishedSeasonState || "未列齐"}
                   </dd>
                 </div>
               </dl>
               <p data-s-qimenstatestudy="">
-                {current.value.door.relation.text}
+                {current().door.relation.text}
                 {"；本位月"}
-                {current.value.door.nativeMonths.join("、")}
+                {current().door.nativeMonths.join("、")}
                 {"，"}
-                {current.value.door.nativeMonthMatched
-                  ? "本月匹配"
-                  : "本月未匹配"}
+                {current().door.nativeMonthMatched ? "本月匹配" : "本月未匹配"}
                 {"。"}
               </p>
-              <p data-s-qimenstatestudy="">{current.value.door.note}</p>
+              <p data-s-qimenstatestudy="">{current().door.note}</p>
               <small data-s-qimenstatestudy="">
                 {"SQ-DOOR · 主本101—104页"}
               </small>
             </article>
           </div>
           <h5 data-s-qimenstatestudy="">{"盘面天干 · 逐支十二状态"}</h5>
-          <For each={current.value.stems}>
+          <For each={current().stems}>
             {(s) => (
               <article data-s-qimenstatestudy="" class="qm-state-stem">
                 <b data-s-qimenstatestudy="">

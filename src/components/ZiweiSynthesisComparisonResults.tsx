@@ -1,4 +1,4 @@
-import { selectValue, derived, makeEmitter } from "../state";
+import { selectValue, derived } from "../state";
 import { sx } from "./ZiweiSynthesisComparisonResults.stylex";
 import { For, Show, merge } from "solid-js";
 
@@ -11,7 +11,6 @@ import ZiweiSynthesisComparisonRow from "./ZiweiSynthesisComparisonRow.tsx";
 import "./ZiweiSynthesisComparisonResults.css";
 export default function ZiweiSynthesisComparisonResults(incoming: any = {}) {
   const props = merge({ method: "all", state: "all" }, incoming);
-  const emit = makeEmitter(props);
   const view = derived(() =>
     filterZiweiSynthesisRows(props.result, {
       method: props.method,
@@ -37,15 +36,15 @@ export default function ZiweiSynthesisComparisonResults(incoming: any = {}) {
     ),
   );
   function clearFilters() {
-    emit("update:method", "all");
-    emit("update:state", "all");
+    props.onUpdateMethod?.("all");
+    props.onUpdateState?.("all");
   }
 
   return (
     <>
       <div
         data-s-ziweisynthesiscomparisonresults=""
-        class={"zss-results " + sx.zssResults}
+        class={["zss-results", sx.zssResults]}
       >
         <p data-s-ziweisynthesiscomparisonresults="">
           {"按论证步骤核对下列范围；各条条件、原位与来源仍分别展开。"}
@@ -54,7 +53,7 @@ export default function ZiweiSynthesisComparisonResults(incoming: any = {}) {
           data-s-ziweisynthesiscomparisonresults=""
           role="group"
           aria-label="综合比较筛选"
-          class={"zss-filters " + sx.zssFilters}
+          class={["zss-filters", sx.zssFilters]}
         >
           <label data-s-ziweisynthesiscomparisonresults="">
             {"资料视图"}
@@ -63,7 +62,7 @@ export default function ZiweiSynthesisComparisonResults(incoming: any = {}) {
               aria-label="综合比较资料视图"
               ref={selectValue(() => view.value.method)}
               onChange={($event) => {
-                emit("update:method", $event.target.value);
+                props.onUpdateMethod?.($event.target.value);
               }}
             >
               <For each={ZIWEI_SYNTHESIS_METHOD_FILTERS}>
@@ -85,7 +84,7 @@ export default function ZiweiSynthesisComparisonResults(incoming: any = {}) {
               aria-label="综合比较条目状态"
               ref={selectValue(() => view.value.state)}
               onChange={($event) => {
-                emit("update:state", $event.target.value);
+                props.onUpdateState?.($event.target.value);
               }}
             >
               <For each={ZIWEI_SYNTHESIS_STATE_FILTERS}>

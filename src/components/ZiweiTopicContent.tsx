@@ -7,7 +7,6 @@ import {
   observe,
   afterRender,
   onCleanup,
-  makeEmitter,
   nodeRef,
 } from "../state";
 import ZiweiTopicGuide from "./ZiweiTopicGuide.tsx";
@@ -36,7 +35,6 @@ import { revealZiweiReading } from "../ziweiReadingNavigation.js";
 import "./ZiweiTopicContent.css";
 export default function ZiweiTopicContent(incoming: any = {}) {
   const props = merge({ decisionContextReady: false }, incoming);
-  const emit = makeEmitter(props);
   const chart = derived(() => props.candidate?.chart);
   const query = derived(() => ({
     date: props.date,
@@ -200,13 +198,13 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                 date={props.date}
                 birthDate={props.candidate.options.dateStr}
                 onSetBackgroundRole={($event) => {
-                  emit("set-background-role", $event);
+                  props.onSetBackgroundRole?.($event);
                 }}
                 onSelectTopic={($event) => {
-                  emit("select-topic", $event);
+                  props.onSelectTopic?.($event);
                 }}
                 onSelectDate={($event) => {
-                  emit("select-date", $event);
+                  props.onSelectDate?.($event);
                 }}
               />
               <Show when={props.interpretation.taskLabel === "现实选择"}>
@@ -214,7 +212,7 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                   question={props.question}
                   realContext={props.realContext}
                   onContextReady={($event) => {
-                    emit("context-ready", $event);
+                    props.onContextReady?.($event);
                   }}
                 />
               </Show>
@@ -231,16 +229,16 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                   props.packet.unavailableCandidates?.length,
                 )}
                 onSelectDate={($event) => {
-                  emit("select-date", $event);
+                  props.onSelectDate?.($event);
                 }}
               />
               <Show when={["career", "money"].includes(props.topic)}>
                 <button
                   data-s-ziweitopiccontent=""
                   type="button"
-                  class={"zg-verify " + sx.zgVerify}
+                  class={["zg-verify", sx.zgVerify]}
                   onClick={() => {
-                    emit("verify");
+                    props.onVerify?.();
                   }}
                 >
                   {"查看下月前瞻检验规则 ↗"}
@@ -289,13 +287,13 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                   date={props.date}
                   timeIndex={Number(props.timeIndex)}
                   onOpenMigrationPalace={($event) => {
-                    emit("open-migration-palace", $event);
+                    props.onOpenMigrationPalace?.($event);
                   }}
                   onSelectDate={($event) => {
-                    emit("select-date", $event);
+                    props.onSelectDate?.($event);
                   }}
                   onSelectTopic={($event) => {
-                    emit("select-topic", $event);
+                    props.onSelectTopic?.($event);
                   }}
                 />
                 <Show when={props.topic === "self"}>
@@ -308,14 +306,14 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                   />
                 </Show>
                 <Show when={props.topic === "family"}>
-                  <p data-s-ziweitopiccontent="" class={"zp-note " + sx.zpNote}>
+                  <p data-s-ziweitopiccontent="" class={["zp-note", sx.zpNote]}>
                     {
                       "飞星家道条文在此只核田宅为体的背景与路径；上方家庭主题的子女、父母等入口继续分别观察，不由家道推断亲子沟通、照护责任或生育健康。"
                     }
                   </p>
                 </Show>
                 <Show when={props.topic === "money"}>
-                  <p data-s-ziweitopiccontent="" class={"zp-note " + sx.zpNote}>
+                  <p data-s-ziweitopiccontent="" class={["zp-note", sx.zpNote]}>
                     {
                       "后天财产条文以田宅为体，收入、经营盈亏与实际回款继续分别核对；原文要求研究的性格取舍条件尚未核定，不据路径判断财务结果。"
                     }
@@ -372,13 +370,13 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                   timeIndex={props.timeIndex}
                   topicId={props.topic}
                   onOpenLayerStar={($event) => {
-                    emit("open-layer-star", $event);
+                    props.onOpenLayerStar?.($event);
                   }}
                   onOpenLayerPalace={($event) => {
-                    emit("open-layer-palace", $event);
+                    props.onOpenLayerPalace?.($event);
                   }}
                   onSelectDate={($event) => {
-                    emit("select-date", $event);
+                    props.onSelectDate?.($event);
                   }}
                 />
               </details>
@@ -422,7 +420,7 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                 <ZiweiTopicAnalysis report={report.value} />
                 <div
                   data-s-ziweitopiccontent=""
-                  class={"zp-topic-facts " + sx.zpTopicFacts}
+                  class={["zp-topic-facts", sx.zpTopicFacts]}
                 >
                   <For each={report.value.facts}>
                     {(p) => (
@@ -432,7 +430,7 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                         data-topic-branch={p.branchIndex}
                         aria-label={"查看本命" + p.name + "的宫位细读"}
                         onClick={() => {
-                          emit("open-palace", {
+                          props.onOpenPalace?.({
                             candidate: props.candidate,
                             topicId: props.topic,
                             branchIndex: p.branchIndex,
@@ -462,7 +460,7 @@ export default function ZiweiTopicContent(incoming: any = {}) {
                 />
                 <div
                   data-s-ziweitopiccontent=""
-                  class={"zp-layers " + sx.zpLayers}
+                  class={["zp-layers", sx.zpLayers]}
                 >
                   <For each={report.value.layers}>
                     {(l) => (

@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiLuGroundReview.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { derived, classes } from "../state";
+import { derived } from "../state";
 import { reviewLuGround } from "../ziweiLuGround.js";
 import "./ZiweiLuGroundReview.css";
 export default function ZiweiLuGroundReview(incoming: any = {}) {
@@ -31,7 +31,7 @@ export default function ZiweiLuGroundReview(incoming: any = {}) {
               <p data-s-ziweilugroundreview="">{result.value.basis}</p>
               <dl
                 data-s-ziweilugroundreview=""
-                class={"zlg-basis " + sx.zlgBasis}
+                class={["zlg-basis", sx.zlgBasis]}
               >
                 <div data-s-ziweilugroundreview="">
                   <dt data-s-ziweilugroundreview="">{"当前本命五行局"}</dt>
@@ -66,15 +66,15 @@ export default function ZiweiLuGroundReview(incoming: any = {}) {
               </p>
               <div
                 data-s-ziweilugroundreview=""
-                class={"zlg-rows " + sx.zlgRows}
+                class={["zlg-rows", sx.zlgRows]}
               >
                 <For each={result.value.rows}>
                   {(r) => (
                     <article
                       data-s-ziweilugroundreview=""
-                      class={classes({
+                      class={{
                         "zlg-different": r.different,
-                      })}
+                      }}
                     >
                       <h5 data-s-ziweilugroundreview="">
                         {r.name}

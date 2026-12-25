@@ -15,7 +15,7 @@ export default function ZiweiFeixingChain(incoming: any = {}) {
       <details
         data-s-ziweifeixingchain=""
         aria-label="两段转忌的四种关系核对"
-        class={"zf-chain " + sx.zfChain}
+        class={["zf-chain", sx.zfChain]}
       >
         <summary data-s-ziweifeixingchain="">
           {"两段转忌，分成四种关系视角"}

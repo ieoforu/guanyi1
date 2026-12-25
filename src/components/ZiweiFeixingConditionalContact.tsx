@@ -27,7 +27,7 @@ export default function ZiweiFeixingConditionalContact(incoming: any = {}) {
       <details
         data-s-ziweifeixingconditionalcontact=""
         aria-label="继续条件下的体用归属核对"
-        class={"zfc-contact " + sx.zfcContact}
+        class={["zfc-contact", sx.zfcContact]}
       >
         <summary data-s-ziweifeixingconditionalcontact="">
           {"先停在条件允许处，再查体用归属"}

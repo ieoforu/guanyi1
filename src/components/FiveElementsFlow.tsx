@@ -1,16 +1,13 @@
 import { sx } from "./FiveElementsFlow.stylex";
 import { Group } from "../ui";
-import { For, Show } from "solid-js";
 import {
-  cell,
-  derived,
-  onMount,
-  onCleanup,
+  For,
+  Show,
+  createMemo,
+  createSignal,
   createUniqueId,
-  classes,
-  nodeRef,
-  cssValues,
-} from "../state";
+  onSettled,
+} from "solid-js";
 import { Pause, Play } from "../icons";
 import InkText from "./InkText.tsx";
 import ScrollCopy from "./ScrollCopy.tsx";
@@ -21,15 +18,13 @@ import {
   cosmologySources,
 } from "../data/cosmology";
 import "./FiveElementsFlow.css";
-export default function FiveElementsFlow(incoming: any = {}) {
-  const props = incoming;
-  const root = cell(null),
-    step = cell(0),
-    running = cell(false),
-    visible = cell(false),
-    pageVisible = cell(true);
+export default function FiveElementsFlow() {
+  let root!: HTMLElement;
+  const [step, setStep] = createSignal(0);
+  const [running, setRunning] = createSignal(false);
+  const [visible, setVisible] = createSignal(false);
+  const [pageVisible, setPageVisible] = createSignal(true);
   const uid = createUniqueId();
-  let timer, observer, motionPreference;
   const points = elements.map((_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
     return {
@@ -37,7 +32,7 @@ export default function FiveElementsFlow(incoming: any = {}) {
       y: 286 + Math.sin(a) * 204,
     };
   });
-  const descriptions = {
+  const descriptions: Record<string, string> = {
     木生火: "木为火之资，生发的力量转为明亮。",
     火生土: "火化而归土，升腾之后，沉淀与承载。",
     土生金: "金藏于土，蕴蓄之中凝结成形。",
@@ -49,11 +44,11 @@ export default function FiveElementsFlow(incoming: any = {}) {
     火克金: "火能炼金，使坚凝发生改变。",
     金克木: "金能裁木，使生长有所修整。",
   };
-  const point = (a) => ({
+  const point = (a: number) => ({
     x: 300 + Math.cos(a) * 204,
     y: 286 + Math.sin(a) * 204,
   });
-  function path(a, b, kind) {
+  function path(a: number, b: number, kind: string) {
     if (kind === "生") {
       const angle = -Math.PI / 2 + (a * Math.PI * 2) / 5,
         start = point(angle + 0.28),
@@ -88,10 +83,10 @@ export default function FiveElementsFlow(incoming: any = {}) {
             y: (points[r.a].y + points[r.b].y) / 2,
           },
   }));
-  const current = derived(() => {
-    const a = step.value,
-      sheng = generation.find(([from]) => from === a)[1],
-      ke = restraint.find(([from]) => from === a)[1];
+  const current = createMemo(() => {
+    const a = step(),
+      sheng = generation.find(([from]) => from === a)![1],
+      ke = restraint.find(([from]) => from === a)![1];
     const shengTitle = elements[a].name + "生" + elements[sheng].name,
       keTitle = elements[a].name + "克" + elements[ke].name;
     return {
@@ -103,48 +98,44 @@ export default function FiveElementsFlow(incoming: any = {}) {
       description: descriptions[shengTitle] + descriptions[keTitle],
     };
   });
-  const animating = derived(
-    () => visible.value && running.value && pageVisible.value,
-  );
-  function choose(i) {
-    step.value = i;
-    running.value = false;
+  const animating = createMemo(() => visible() && running() && pageVisible());
+  function choose(i: number) {
+    setStep(i);
+    setRunning(false);
   }
-  function syncVisibility() {
-    pageVisible.value = !document.hidden;
-  }
-  function syncMotion() {
-    if (motionPreference.matches) running.value = false;
-  }
-  onMount(() => {
-    motionPreference = matchMedia("(prefers-reduced-motion:reduce)");
-    running.value = !motionPreference.matches;
-    motionPreference.addEventListener("change", syncMotion);
+  onSettled(() => {
+    const motion = matchMedia("(prefers-reduced-motion:reduce)");
+    const syncVisibility = () => setPageVisible(!document.hidden);
+    const syncMotion = () => {
+      if (motion.matches) setRunning(false);
+    };
+    setRunning(!motion.matches);
+    motion.addEventListener("change", syncMotion);
     syncVisibility();
     document.addEventListener("visibilitychange", syncVisibility);
-    observer = new IntersectionObserver(
-      ([e]) => (visible.value = e.isIntersecting),
-      {
-        threshold: 0.1,
-      },
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.1 },
     );
-    observer.observe(root.value);
-    timer = setInterval(() => {
-      if (animating.value) step.value = (step.value + 1) % 5;
+    observer.observe(root);
+    const timer = setInterval(() => {
+      if (animating()) setStep((i) => (i + 1) % elements.length);
     }, 4000);
-  });
-  onCleanup(() => {
-    clearInterval(timer);
-    observer?.disconnect();
-    motionPreference?.removeEventListener("change", syncMotion);
-    document.removeEventListener("visibilitychange", syncVisibility);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      motion.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   });
 
   return (
     <>
       <section
         data-s-fiveelementsflow=""
-        ref={nodeRef(root)}
+        ref={(el) => {
+          root = el;
+        }}
         aria-labelledby="five-flow-title"
         class="five-flow cosmos-section"
       >
@@ -169,21 +160,21 @@ export default function FiveElementsFlow(incoming: any = {}) {
         />
         <div
           data-s-fiveelementsflow=""
-          style={cssValues({
-            "--flow-color": elements[current.value.a].color,
-          })}
-          class={"five-flow-art " + sx.fiveFlowArt}
+          style={{
+            "--flow-color": elements[current().a].color,
+          }}
+          class={["five-flow-art", sx.fiveFlowArt]}
         >
           <div
             data-s-fiveelementsflow=""
             aria-hidden="true"
-            class={"five-aurora " + sx.fiveAurora}
+            class={["five-aurora", sx.fiveAurora]}
           />
           <svg
             data-s-fiveelementsflow=""
             viewBox="0 0 600 580"
             role="group"
-            aria-label={`五行相生相克动态图，当前${current.value.shengTitle}、${current.value.keTitle}`}
+            aria-label={`五行相生相克动态图，当前${current().shengTitle}、${current().keTitle}`}
           >
             <defs data-s-fiveelementsflow="">
               <filter data-s-fiveelementsflow="" id={`${uid}-glow`}>
@@ -260,13 +251,13 @@ export default function FiveElementsFlow(incoming: any = {}) {
                 {(r) => (
                   <g
                     data-s-fiveelementsflow=""
-                    class={classes(
+                    class={[
                       {
-                        "phase-active": step.value === r.a,
+                        "phase-active": step() === r.a,
                         "phase-restraint": r.kind === "克",
                       },
                       "phase-route",
-                    )}
+                    ]}
                   >
                     <path
                       data-s-fiveelementsflow=""
@@ -284,7 +275,7 @@ export default function FiveElementsFlow(incoming: any = {}) {
                       filter={`url(#${uid}-glow)`}
                       class="phase-route-bloom"
                     />
-                    <Show when={animating.value}>
+                    <Show when={animating()}>
                       <g
                         data-s-fiveelementsflow=""
                         fill={elements[r.b].color}
@@ -335,7 +326,7 @@ export default function FiveElementsFlow(incoming: any = {}) {
               />
               <g
                 data-s-fiveelementsflow=""
-                class={"phase-center " + sx.phaseCenter}
+                class={["phase-center", sx.phaseCenter]}
               >
                 <text
                   data-s-fiveelementsflow=""
@@ -361,37 +352,28 @@ export default function FiveElementsFlow(incoming: any = {}) {
                 <g
                   data-s-fiveelementsflow=""
                   transform={`translate(${points[i()].x},${points[i()].y})`}
-                  style={cssValues({
+                  style={{
                     color: e.color,
-                  })}
+                  }}
                   role="button"
                   tabindex="0"
                   aria-label={`观察${e.name}的相生与相克`}
-                  aria-pressed={i() === current.value.a ? "true" : "false"}
-                  class={classes(
+                  aria-pressed={i() === current().a ? "true" : "false"}
+                  class={[
                     {
-                      "phase-node-active": i() === current.value.a,
-                      "phase-node-fed": i() === current.value.sheng,
-                      "phase-node-balanced": i() === current.value.ke,
+                      "phase-node-active": i() === current().a,
+                      "phase-node-fed": i() === current().sheng,
+                      "phase-node-balanced": i() === current().ke,
                     },
                     "phase-node",
-                  )}
+                  ]}
                   onClick={() => {
                     choose(i());
                   }}
-                  onKeyDown={($event) => {
-                    (($event) => {
-                      if ($event.key !== "Enter") return;
-                      $event.preventDefault();
-                      {
-                        choose(i());
-                      }
-                    })($event);
-                    if ($event.key !== " ") return;
-                    $event.preventDefault();
-                    {
-                      choose(i());
-                    }
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    choose(i());
                   }}
                 >
                   <circle
@@ -405,14 +387,14 @@ export default function FiveElementsFlow(incoming: any = {}) {
                     r="44"
                     fill="none"
                     stroke="currentColor"
-                    class={"phase-node-rim " + sx.phaseNodeRim}
+                    class={["phase-node-rim", sx.phaseNodeRim]}
                   />
                   <circle
                     data-s-fiveelementsflow=""
                     r="52"
                     fill="none"
                     stroke="currentColor"
-                    class={"phase-node-aura " + sx.phaseNodeAura}
+                    class={["phase-node-aura", sx.phaseNodeAura]}
                   />
                   <g
                     data-s-fiveelementsflow=""
@@ -483,12 +465,12 @@ export default function FiveElementsFlow(incoming: any = {}) {
         </div>
         <div
           data-s-fiveelementsflow=""
-          class={"phase-controls " + sx.phaseControls}
+          class={["phase-controls", sx.phaseControls]}
         >
           <div
             data-s-fiveelementsflow=""
             aria-label="外环相生，内线相克"
-            class={"phase-legend " + sx.phaseLegend}
+            class={["phase-legend", sx.phaseLegend]}
           >
             <span data-s-fiveelementsflow="">
               <i data-s-fiveelementsflow="" />
@@ -501,14 +483,14 @@ export default function FiveElementsFlow(incoming: any = {}) {
           </div>
           <button
             data-s-fiveelementsflow=""
-            aria-label={running.value ? "暂停五行演示" : "播放五行演示"}
-            class={"phase-pause " + sx.phasePause}
+            aria-label={running() ? "暂停五行演示" : "播放五行演示"}
+            class={["phase-pause", sx.phasePause]}
             onClick={() => {
-              running.value = !running.value;
+              setRunning((value) => !value);
             }}
           >
             <Show
-              when={running.value}
+              when={running()}
               fallback={
                 <Play scope={{ "data-s-fiveelementsflow": "" }} size={14} />
               }
@@ -519,23 +501,23 @@ export default function FiveElementsFlow(incoming: any = {}) {
         </div>
         <div
           data-s-fiveelementsflow=""
-          class={"phase-description " + sx.phaseDescription}
+          class={["phase-description", sx.phaseDescription]}
         >
           <div
             data-s-fiveelementsflow=""
-            style={cssValues({
-              color: elements[current.value.a].color,
-            })}
+            style={{
+              color: elements[current().a].color,
+            }}
           >
-            <span data-s-fiveelementsflow="">{current.value.shengTitle}</span>
+            <span data-s-fiveelementsflow="">{current().shengTitle}</span>
             <i data-s-fiveelementsflow="">{"亦"}</i>
-            <span data-s-fiveelementsflow="">{current.value.keTitle}</span>
+            <span data-s-fiveelementsflow="">{current().keTitle}</span>
           </div>
-          <p data-s-fiveelementsflow="">{current.value.description}</p>
+          <p data-s-fiveelementsflow="">{current().description}</p>
         </div>
         <p
           data-s-fiveelementsflow=""
-          class={"phase-touch-hint " + sx.phaseTouchHint}
+          class={["phase-touch-hint", sx.phaseTouchHint]}
         >
           {"轻点五行，静观生克同流。"}
         </p>

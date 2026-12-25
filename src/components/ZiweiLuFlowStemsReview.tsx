@@ -20,7 +20,7 @@ export default function ZiweiLuFlowStemsReview(incoming: any = {}) {
       <details
         data-s-ziweiluflowstemsreview=""
         aria-label="流月五虎与流时五鼠核对"
-        class={"zlf " + sx.zlf}
+        class={["zlf", sx.zlf]}
       >
         <summary data-s-ziweiluflowstemsreview="">
           {"月干与时干，按五虎五鼠另算一次"}

@@ -4,9 +4,7 @@ import {
   draft as mutableCell,
   derived,
   observe,
-  classes,
   nodeRef,
-  cssValues,
 } from "../state";
 import { sx } from "./ZiweiChart.stylex";
 import { For, Show } from "solid-js";
@@ -147,14 +145,14 @@ export default function ZiweiChart(incoming: any = {}) {
         data-s-ziweichart=""
         id="zw-chart"
         aria-labelledby="z-chart-title"
-        class={"z-chart-section " + sx.zChartSection}
+        class={["z-chart-section", sx.zChartSection]}
       >
         <header
           data-s-ziweichart=""
-          class={"z-chart-heading " + sx.zChartHeading}
+          class={["z-chart-heading", sx.zChartHeading]}
         >
           <div data-s-ziweichart="">
-            <p data-s-ziweichart="" class={"z-overline " + sx.zOverline}>
+            <p data-s-ziweichart="" class={["z-overline", sx.zOverline]}>
               {"观星入盘"}
             </p>
             <h2 data-s-ziweichart="" id="z-chart-title">
@@ -170,13 +168,13 @@ export default function ZiweiChart(incoming: any = {}) {
         </header>
         <form
           data-s-ziweichart=""
-          class={"z-birth-form " + sx.zBirthForm}
+          class={["z-birth-form", sx.zBirthForm]}
           onSubmit={($event) => {
             $event.preventDefault();
             create();
           }}
         >
-          <div data-s-ziweichart="" class={"z-birth-fields " + sx.zBirthFields}>
+          <div data-s-ziweichart="" class={["z-birth-fields", sx.zBirthFields]}>
             <label data-s-ziweichart="">
               {"公历出生日期"}
               <input
@@ -206,7 +204,7 @@ export default function ZiweiChart(incoming: any = {}) {
             <button
               data-s-ziweichart=""
               type="submit"
-              class={"z-create " + sx.zCreate}
+              class={["z-create", sx.zCreate]}
             >
               {"生成命盘 "}
               <span data-s-ziweichart="" aria-hidden="true">
@@ -216,20 +214,20 @@ export default function ZiweiChart(incoming: any = {}) {
             <button
               data-s-ziweichart=""
               type="button"
-              class={"z-demo " + sx.zDemo}
+              class={["z-demo", sx.zDemo]}
               onClick={demo}
             >
               {"先看示例"}
             </button>
           </div>
-          <details data-s-ziweichart="" class={"z-settings " + sx.zSettings}>
+          <details data-s-ziweichart="" class={["z-settings", sx.zSettings]}>
             <summary data-s-ziweichart="">
               {"时间口径 "}
               <span data-s-ziweichart="">{"中国大陆 · 北京时间"}</span>
             </summary>
             <div
               data-s-ziweichart=""
-              class={"z-settings-content " + sx.zSettingsContent}
+              class={["z-settings-content", sx.zSettingsContent]}
             >
               <label data-s-ziweichart="">
                 {"这份时间记录"}
@@ -282,7 +280,7 @@ export default function ZiweiChart(incoming: any = {}) {
             <p
               data-s-ziweichart=""
               role="alert"
-              class={"z-form-error " + sx.zFormError}
+              class={["z-form-error", sx.zFormError]}
             >
               {error.value}
             </p>
@@ -291,7 +289,7 @@ export default function ZiweiChart(incoming: any = {}) {
             <p
               data-s-ziweichart=""
               role="status"
-              class={"z-form-notice " + sx.zFormNotice}
+              class={["z-form-notice", sx.zFormNotice]}
             >
               {notice.value}
             </p>
@@ -349,7 +347,7 @@ export default function ZiweiChart(incoming: any = {}) {
           when={chart.value}
           fallback={
             <Show when={!packet.value}>
-              <div data-s-ziweichart="" class={"z-chart-idle " + sx.zChartIdle}>
+              <div data-s-ziweichart="" class={["z-chart-idle", sx.zChartIdle]}>
                 <span data-s-ziweichart="" aria-hidden="true">
                   {"✧"}
                 </span>
@@ -362,16 +360,16 @@ export default function ZiweiChart(incoming: any = {}) {
             </Show>
           }
         >
-          <div data-s-ziweichart="" class={"z-chart-result " + sx.zChartResult}>
+          <div data-s-ziweichart="" class={["z-chart-result", sx.zChartResult]}>
             <div
               data-s-ziweichart=""
-              class={"z-chart-toolbar " + sx.zChartToolbar}
+              class={["z-chart-toolbar", sx.zChartToolbar]}
             >
               <span
                 data-s-ziweichart=""
-                class={classes({
+                class={{
                   "z-demo-badge": isDemo.value,
-                })}
+                }}
               >
                 {isDemo.value ? "示例命盘 · 非个人资料" : "本次命盘"}{" "}
                 <small data-s-ziweichart="">{"主辅星基础盘"}</small>
@@ -384,7 +382,7 @@ export default function ZiweiChart(incoming: any = {}) {
               data-s-ziweichart=""
               role="group"
               aria-label="命盘显示方式"
-              class={"z-chart-view " + sx.zChartView}
+              class={["z-chart-view", sx.zChartView]}
             >
               <span data-s-ziweichart="">{"盘面显示"}</span>
               <button
@@ -412,34 +410,38 @@ export default function ZiweiChart(incoming: any = {}) {
               data-s-ziweichart=""
               role="group"
               aria-label="十二宫命盘，点击宫位查看下方解读"
-              class={"z-palace-grid " + sx.zPalaceGrid}
+              class={["z-palace-grid", sx.zPalaceGrid]}
             >
               <For each={palaces.value}>
                 {(p) => (
                   <button
                     data-s-ziweichart=""
                     type="button"
-                    style={cssValues({
-                      gridRow: ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
-                      gridColumn: ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
-                    })}
+                    style={{
+                      "grid-row": ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
+                      "grid-column": ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
+                    }}
                     aria-pressed={
                       selectedBranch.value === p.branchIndex ? "true" : "false"
                     }
                     aria-label={`${p.name}，${p.ganzhi}，${p.majorStars.map((s) => s.name).join("、") || "无十四主星"}${showSupport.value && p.supportStars.length ? "，辅星" + p.supportStars.map((s) => s.name).join("、") : ""}${p.isBody ? "，身宫" : ""}`}
                     aria-controls="z-palace-reading"
-                    class={classes("z-palace", sx.zPalace, {
-                      "is-related": relatedBranches.value.includes(
-                        p.branchIndex,
-                      ),
-                    })}
+                    class={[
+                      "z-palace",
+                      sx.zPalace,
+                      {
+                        "is-related": relatedBranches.value.includes(
+                          p.branchIndex,
+                        ),
+                      },
+                    ]}
                     onClick={() => {
                       choosePalace(p.branchIndex);
                     }}
                   >
                     <span
                       data-s-ziweichart=""
-                      class={"z-palace-top " + sx.zPalaceTop}
+                      class={["z-palace-top", sx.zPalaceTop]}
                     >
                       <span data-s-ziweichart="">{p.ganzhi}</span>
                       <Show when={p.isBody}>
@@ -448,11 +450,11 @@ export default function ZiweiChart(incoming: any = {}) {
                     </span>
                     <span
                       data-s-ziweichart=""
-                      class={"z-palace-stars " + sx.zPalaceStars}
+                      class={["z-palace-stars", sx.zPalaceStars]}
                     >
                       <For each={p.majorStars}>
                         {(s) => (
-                          <span data-s-ziweichart="" class={classes(s.group)}>
+                          <span data-s-ziweichart="" class={s.group}>
                             {s.name}
                           </span>
                         )}
@@ -464,15 +466,15 @@ export default function ZiweiChart(incoming: any = {}) {
                     <Show when={showSupport.value}>
                       <span
                         data-s-ziweichart=""
-                        class={"z-palace-support " + sx.zPalaceSupport}
+                        class={["z-palace-support", sx.zPalaceSupport]}
                       >
                         <For each={p.supportStars}>
                           {(s) => (
                             <span
                               data-s-ziweichart=""
-                              style={cssValues({
+                              style={{
                                 color: ZIWEI_SUPPORT_COLORS[s.tone],
-                              })}
+                              }}
                             >
                               {s.name}
                             </span>
@@ -482,7 +484,7 @@ export default function ZiweiChart(incoming: any = {}) {
                     </Show>
                     <span
                       data-s-ziweichart=""
-                      class={"z-palace-name " + sx.zPalaceName}
+                      class={["z-palace-name", sx.zPalaceName]}
                     >
                       {p.name}
                       <Show when={selectedBranch.value === p.branchIndex}>
@@ -496,18 +498,18 @@ export default function ZiweiChart(incoming: any = {}) {
               </For>
               <div
                 data-s-ziweichart=""
-                class={"z-chart-center " + sx.zChartCenter}
+                class={["z-chart-center", sx.zChartCenter]}
               >
                 <span
                   data-s-ziweichart=""
                   aria-hidden="true"
-                  class={"z-center-seal " + sx.zCenterSeal}
+                  class={["z-center-seal", sx.zCenterSeal]}
                 >
                   {"✦"}
                 </span>
                 <p
                   data-s-ziweichart=""
-                  class={"z-center-brand " + sx.zCenterBrand}
+                  class={["z-center-brand", sx.zCenterBrand]}
                 >
                   {"观 易"}
                 </p>
@@ -533,7 +535,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 </p>
                 <div
                   data-s-ziweichart=""
-                  class={"z-center-bureau " + sx.zCenterBureau}
+                  class={["z-center-bureau", sx.zCenterBureau]}
                 >
                   {chart.value.fiveElement.label}
                 </div>
@@ -547,7 +549,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 </small>
                 <span
                   data-s-ziweichart=""
-                  class={"z-center-hint " + sx.zCenterHint}
+                  class={["z-center-hint", sx.zCenterHint]}
                 >
                   {"点亮一宫 · 向下细读"}
                 </span>
@@ -557,7 +559,7 @@ export default function ZiweiChart(incoming: any = {}) {
               <button
                 data-s-ziweichart=""
                 type="button"
-                class={"z-selection-preview " + sx.zSelectionPreview}
+                class={["z-selection-preview", sx.zSelectionPreview]}
                 onClick={() => {
                   scrollTo("#z-palace-reading", {
                     offset: -95,
@@ -580,7 +582,7 @@ export default function ZiweiChart(incoming: any = {}) {
             </Show>
             <div
               data-s-ziweichart=""
-              class={"z-chart-footnote " + sx.zChartFootnote}
+              class={["z-chart-footnote", sx.zChartFootnote]}
             >
               <span data-s-ziweichart="">
                 <i data-s-ziweichart="" class="z-key-selected" />
@@ -604,16 +606,16 @@ export default function ZiweiChart(incoming: any = {}) {
                 aria-labelledby="z-reading-title"
                 aria-live="polite"
                 aria-atomic="true"
-                class={"z-reading " + sx.zReading}
+                class={["z-reading", sx.zReading]}
               >
                 <div
                   data-s-ziweichart=""
-                  class={"z-reading-heading " + sx.zReadingHeading}
+                  class={["z-reading-heading", sx.zReadingHeading]}
                 >
                   <div data-s-ziweichart="">
                     <span
                       data-s-ziweichart=""
-                      class={"z-reading-number " + sx.zReadingNumber}
+                      class={["z-reading-number", sx.zReadingNumber]}
                     >
                       {String(reading.value.palace.branchIndex + 1).padStart(
                         2,
@@ -624,7 +626,7 @@ export default function ZiweiChart(incoming: any = {}) {
                     </span>
                     <p
                       data-s-ziweichart=""
-                      class={"z-overline " + sx.zOverline}
+                      class={["z-overline", sx.zOverline]}
                     >
                       {reading.value.palace.name}
                       {" · 宫位解读"}
@@ -636,26 +638,26 @@ export default function ZiweiChart(incoming: any = {}) {
                   <span
                     data-s-ziweichart=""
                     aria-hidden="true"
-                    class={"z-reading-glyph " + sx.zReadingGlyph}
+                    class={["z-reading-glyph", sx.zReadingGlyph]}
                   >
                     {reading.value.palace.branch}
                   </span>
                 </div>
                 <p
                   data-s-ziweichart=""
-                  class={"z-reading-fact " + sx.zReadingFact}
+                  class={["z-reading-fact", sx.zReadingFact]}
                 >
                   {reading.value.facts}
                 </p>
                 <p
                   data-s-ziweichart=""
-                  class={"z-reading-intro " + sx.zReadingIntro}
+                  class={["z-reading-intro", sx.zReadingIntro]}
                 >
                   {reading.value.theme.intro}
                 </p>
                 <div
                   data-s-ziweichart=""
-                  class={"z-reading-angle " + sx.zReadingAngle}
+                  class={["z-reading-angle", sx.zReadingAngle]}
                 >
                   <span data-s-ziweichart="">{"这宫先这样读"}</span>
                   <p data-s-ziweichart="">{reading.value.readingAngle}</p>
@@ -665,7 +667,7 @@ export default function ZiweiChart(incoming: any = {}) {
                   fallback={
                     <div
                       data-s-ziweichart=""
-                      class={"z-empty-reading " + sx.zEmptyReading}
+                      class={["z-empty-reading", sx.zEmptyReading]}
                     >
                       <h4 data-s-ziweichart="">{"空宫，也有它的阅读方式"}</h4>
                       <p data-s-ziweichart="">
@@ -689,7 +691,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 >
                   <div
                     data-s-ziweichart=""
-                    class={"z-star-notes " + sx.zStarNotes}
+                    class={["z-star-notes", sx.zStarNotes]}
                   >
                     <For each={reading.value.starNotes}>
                       {(s) => (
@@ -707,7 +709,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 <Show when={reading.value.starNotes.length}>
                   <p
                     data-s-ziweichart=""
-                    class={"z-combination-note " + sx.zCombinationNote}
+                    class={["z-combination-note", sx.zCombinationNote]}
                   >
                     {reading.value.combinationNote}
                   </p>
@@ -716,11 +718,11 @@ export default function ZiweiChart(incoming: any = {}) {
                   <section
                     data-s-ziweichart=""
                     aria-labelledby="z-support-title"
-                    class={"z-support-reading " + sx.zSupportReading}
+                    class={["z-support-reading", sx.zSupportReading]}
                   >
                     <div
                       data-s-ziweichart=""
-                      class={"z-support-heading " + sx.zSupportHeading}
+                      class={["z-support-heading", sx.zSupportHeading]}
                     >
                       <h4 data-s-ziweichart="" id="z-support-title">
                         {"同宫辅星，补充看这一面"}
@@ -757,7 +759,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 </Show>
                 <div
                   data-s-ziweichart=""
-                  class={"z-reading-bottom " + sx.zReadingBottom}
+                  class={["z-reading-bottom", sx.zReadingBottom]}
                 >
                   <div data-s-ziweichart="" class="z-related">
                     <h4 data-s-ziweichart="">{"放回全盘，一起看"}</h4>
@@ -805,7 +807,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 </div>
                 <details
                   data-s-ziweichart=""
-                  class={"z-reading-details " + sx.zReadingDetails}
+                  class={["z-reading-details", sx.zReadingDetails]}
                 >
                   <summary data-s-ziweichart="">
                     {"查看排盘依据与解读范围"}
@@ -879,7 +881,7 @@ export default function ZiweiChart(incoming: any = {}) {
                 <Show when={candidate.value.transformationReview}>
                   <details
                     data-s-ziweichart=""
-                    class={"z-reading-details " + sx.zReadingDetails}
+                    class={["z-reading-details", sx.zReadingDetails]}
                   >
                     <summary data-s-ziweichart="">{"核对生年四化"}</summary>
                     <ZiweiTransformationReview
@@ -892,7 +894,7 @@ export default function ZiweiChart(incoming: any = {}) {
             </Show>
           </div>
         </Show>
-        <p data-s-ziweichart="" class={"z-privacy " + sx.zPrivacy}>
+        <p data-s-ziweichart="" class={["z-privacy", sx.zPrivacy]}>
           {"出生资料只在当前页面计算，不自动保存或上传。"}
         </p>
       </section>

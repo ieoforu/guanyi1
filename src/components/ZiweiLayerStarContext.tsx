@@ -1,11 +1,9 @@
 import { sx } from "./ZiweiLayerStarContext.stylex";
 import { Show } from "solid-js";
-import { makeEmitter } from "../state";
 
 import "./ZiweiLayerStarContext.css";
 export default function ZiweiLayerStarContext(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
 
   return (
     <>
@@ -13,7 +11,7 @@ export default function ZiweiLayerStarContext(incoming: any = {}) {
         <section
           data-s-ziweilayerstarcontext=""
           aria-label="本次时间四化原星核对"
-          class={"zlsc " + sx.zlsc}
+          class={["zlsc", sx.zlsc]}
         >
           <h4 data-s-ziweilayerstarcontext="">
             {props.context.layerName}
@@ -96,7 +94,7 @@ export default function ZiweiLayerStarContext(incoming: any = {}) {
             data-s-ziweilayerstarcontext=""
             type="button"
             onClick={() => {
-              emit("locate-star");
+              props.onLocateStar?.();
             }}
           >
             {"展开"}

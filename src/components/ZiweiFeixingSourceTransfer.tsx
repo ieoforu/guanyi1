@@ -26,7 +26,7 @@ export default function ZiweiFeixingSourceTransfer(incoming: any = {}) {
       <details
         data-s-ziweifeixingsourcetransfer=""
         aria-label="同宫承接来源与运输核对"
-        class={"zf-transfer " + sx.zfTransfer}
+        class={["zf-transfer", sx.zfTransfer]}
       >
         <summary data-s-ziweifeixingsourcetransfer="">
           {"同宫承接后，来源怎样继续运输"}

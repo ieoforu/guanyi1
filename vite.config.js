@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import solid from "@solidjs/vite-plugin";
-import stylex from "@stylexjs/unplugin";
+import stylex from "@stylexjs/unplugin/vite";
 
 const proxy = {
   "/api": {
@@ -10,12 +10,15 @@ const proxy = {
 };
 export default defineConfig({
   plugins: [
-    stylex.vite({
+    stylex({
+      // The HTML entries declare the base layer before Vite injects StyleX.
+      // Unlayered component and responsive overrides keep their specificity.
       useCSSLayers: true,
+      classNamePrefix: "gyx",
       cssInjectionTarget: (file) =>
         file.includes("main-") && file.endsWith(".css"),
     }),
-    solid({ refresh: false }),
+    solid(),
   ],
   server: {
     proxy,

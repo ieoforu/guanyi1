@@ -34,7 +34,7 @@ export default function ZiweiPartnershipSourceReading(incoming: any = {}) {
       <details
         data-s-ziweipartnershipsourcereading=""
         aria-label="合伙原位与条文前提核对"
-        class={"zps " + sx.zps}
+        class={["zps", sx.zps]}
       >
         <summary data-s-ziweipartnershipsourcereading="">
           {"合伙：先分经营范围，再核原位与前提"}

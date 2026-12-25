@@ -15,7 +15,7 @@ export default function ZiweiStructureReading(incoming: any = {}) {
       <section
         data-s-ziweistructurereading=""
         aria-label="组合条件解读"
-        class={"zs-reading " + sx.zsReading}
+        class={["zs-reading", sx.zsReading]}
       >
         <h4 data-s-ziweistructurereading="">{"这座宫位的星系联系"}</h4>
         <Show

@@ -1,17 +1,23 @@
+import type witnesses from "../data/qimenWitnesses.json";
 import { sx } from "./QimenWitness.stylex";
 import { For, Show, merge } from "solid-js";
 
 import "./QimenWitness.css";
-export default function QimenWitness(incoming: any = {}) {
-  const props = merge({ items: (() => [])(), sources: (() => [])() }, incoming);
-  const source = (id) => props.sources.find((s) => s.id === id);
-  const preview = (w) =>
+
+type Witnesses = typeof witnesses;
+export default function QimenWitness(incoming: {
+  items?: Witnesses["witnesses"];
+  sources?: Witnesses["sources"];
+}) {
+  const props = merge({ items: [], sources: [] }, incoming);
+  const source = (id: string) => props.sources.find((s) => s.id === id);
+  const preview = (w: Witnesses["witnesses"][number]) =>
     /^\/qimen-sources\/SSID-\d+-p\d{3}(?:-[0-9a-f]{16})?\.webp$/.test(
       w.preview || "",
     )
       ? w.preview
       : null;
-  function safeLink(value) {
+  function safeLink(value?: string) {
     try {
       const u = new URL(value);
       return u.protocol === "https:" &&
@@ -35,7 +41,7 @@ export default function QimenWitness(incoming: any = {}) {
             {(w) => (
               <details
                 data-s-qimenwitness=""
-                class={"qm-witness " + sx.qmWitness}
+                class={["qm-witness", sx.qmWitness]}
               >
                 <summary data-s-qimenwitness="">
                   {"核对书影 · "}
@@ -85,7 +91,7 @@ export default function QimenWitness(incoming: any = {}) {
                   </Show>
                   <div
                     data-s-qimenwitness=""
-                    class={"qm-witness-links " + sx.qmWitnessLinks}
+                    class={["qm-witness-links", sx.qmWitnessLinks]}
                   >
                     <Show when={safeLink(source(w.sourceId)?.pdfUrl)}>
                       <a

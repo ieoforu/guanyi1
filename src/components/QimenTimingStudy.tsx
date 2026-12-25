@@ -1,3 +1,4 @@
+import type { Timing } from "./qimenReportTypes";
 import { sx } from "./QimenTimingStudy.stylex";
 import { For, Show } from "solid-js";
 
@@ -6,15 +7,14 @@ import QimenRoleVoidTiming from "./QimenRoleVoidTiming.tsx";
 import QimenInstrumentTiming from "./QimenInstrumentTiming.tsx";
 import QimenStarDoorTiming from "./QimenStarDoorTiming.tsx";
 import "./QimenTimingStudy.css";
-export default function QimenTimingStudy(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenTimingStudy(props: { timing?: Timing }) {
   return (
     <>
       <Show when={props.timing?.version}>
         <details
           data-s-qimentimingstudy=""
-          class={"qm-timing-study " + sx.qmTimingStudy}
+          class={["qm-timing-study", sx.qmTimingStudy]}
         >
           <summary data-s-qimentimingstudy="">{"应期取法，核到哪一步"}</summary>
           <p data-s-qimentimingstudy="">{props.timing.conditionalSummary}</p>
@@ -116,7 +116,7 @@ export default function QimenTimingStudy(incoming: any = {}) {
           </For>
           <details
             data-s-qimentimingstudy=""
-            class={"qm-timing-deferred " + sx.qmTimingDeferred}
+            class={["qm-timing-deferred", sx.qmTimingDeferred]}
           >
             <summary data-s-qimentimingstudy="">{"其他方法的采用边界"}</summary>
             <For each={props.timing.deferred}>

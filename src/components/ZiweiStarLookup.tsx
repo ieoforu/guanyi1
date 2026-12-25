@@ -1,4 +1,4 @@
-import { selectValue, cell, derived, observe, makeEmitter } from "../state";
+import { selectValue, cell, derived, observe } from "../state";
 import { sx } from "./ZiweiStarLookup.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
@@ -10,7 +10,6 @@ import {
 import "./ZiweiStarLookup.css";
 export default function ZiweiStarLookup(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const query = cell(""),
     kind = cell("all");
   const matches = derived(() =>
@@ -26,12 +25,12 @@ export default function ZiweiStarLookup(incoming: any = {}) {
       flush: "sync",
     },
   );
-  observe([query, kind, () => props.model], () => emit("clear-reading"), {
+  observe([query, kind, () => props.model], () => props.onClearReading?.(), {
     flush: "sync",
   });
   function readStar(row, event) {
     if (!matches.value.includes(row) || row.status !== "ready") return;
-    emit("read-star", {
+    props.onReadStar?.({
       row,
       returnElement: event?.currentTarget || null,
     });
@@ -42,7 +41,7 @@ export default function ZiweiStarLookup(incoming: any = {}) {
       <details
         data-s-ziweistarlookup=""
         aria-label="查星与本命原位定位"
-        class={"zsl " + sx.zsl}
+        class={["zsl", sx.zsl]}
       >
         <summary data-s-ziweistarlookup="">{"查星：回到本命原位"}</summary>
         <p data-s-ziweistarlookup="">
@@ -53,7 +52,7 @@ export default function ZiweiStarLookup(incoming: any = {}) {
         <p data-s-ziweistarlookup="">
           {"支持软件名录中的简繁星名和部分字查找，结果保留本次清单原名。"}
         </p>
-        <div data-s-ziweistarlookup="" class={"zsl-controls " + sx.zslControls}>
+        <div data-s-ziweistarlookup="" class={["zsl-controls", sx.zslControls]}>
           <label data-s-ziweistarlookup="">
             {"输入星名"}
             <input
@@ -170,7 +169,7 @@ export default function ZiweiStarLookup(incoming: any = {}) {
                     type="button"
                     disabled={r.status !== "ready"}
                     onClick={() => {
-                      emit("select-star", r);
+                      props.onSelectStar?.(r);
                     }}
                   >
                     {"定位到本命"}

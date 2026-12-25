@@ -1,3 +1,10 @@
+import type { explainQimenQuestion } from "../qimenCaseReading.js";
+import type {
+  Timing,
+  Compound,
+  CaseReading,
+  RuleAssessment,
+} from "./qimenReportTypes";
 import { sx } from "./QimenQuestionReading.stylex";
 import { For, Show } from "solid-js";
 import QimenTimingScale from "./QimenTimingScale.tsx";
@@ -11,8 +18,29 @@ import QimenStarDoorTiming from "./QimenStarDoorTiming.tsx";
 import QimenRuleAssessment from "./QimenRuleAssessment.tsx";
 import { partnerTargetLabel } from "../qimenPartnerQuestion.js";
 import "./QimenQuestionReading.css";
-export default function QimenQuestionReading(incoming: any = {}) {
-  const props = incoming;
+
+interface QuestionReadingProps {
+  reading: Pick<ReturnType<typeof explainQimenQuestion>, "questionScope"> &
+    Pick<CaseReading, "synthesis" | "debt" | "partner"> & {
+      compounds: Compound[];
+      evidence: {
+        title: string;
+        polarity: string;
+        facts: string[];
+        meaning: string;
+        source: { id: string; printedPage: number; pdfPage: number };
+      }[];
+      missing: string[];
+      timing?: Partial<
+        Pick<
+          Timing,
+          "scale" | "roleVoid" | "instrumentTiming" | "starDoorTiming"
+        >
+      > & { summary: string; scopeWarning?: string };
+    };
+  assessment?: RuleAssessment;
+}
+export default function QimenQuestionReading(props: QuestionReadingProps) {
   const names = {
     support: "教材支持条件",
     constraint: "教材制约条件",
@@ -26,7 +54,7 @@ export default function QimenQuestionReading(incoming: any = {}) {
       <Show when={props.reading}>
         <details
           data-s-qimenquestionreading=""
-          class={"qm-question-reading " + sx.qmQuestionReading}
+          class={["qm-question-reading", sx.qmQuestionReading]}
         >
           <summary data-s-qimenquestionreading="">
             {"本题依据、相反信息与未齐条件"}

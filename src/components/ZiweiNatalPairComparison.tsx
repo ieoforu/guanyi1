@@ -4,7 +4,6 @@ import {
   derived,
   observe,
   onCleanup,
-  makeEmitter,
   nodeRef,
 } from "../state";
 import { sx } from "./ZiweiNatalPairComparison.stylex";
@@ -19,7 +18,6 @@ import {
 import "./ZiweiNatalPairComparison.css";
 export default function ZiweiNatalPairComparison(incoming: any = {}) {
   const props = merge({ allowOpen: false }, incoming);
-  const emit = makeEmitter(props);
   const expanded = cell(false),
     leftId = cell(""),
     rightId = cell(""),
@@ -82,12 +80,12 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
       state.value,
       expanded.value,
     ],
-    () => emit("clear-return"),
+    () => props.onClearReturn?.(),
     {
       flush: "sync",
     },
   );
-  onCleanup(() => emit("clear-return"));
+  onCleanup(() => props.onClearReturn?.());
   function openPalace(row, index, event) {
     if (
       !props.allowOpen ||
@@ -95,7 +93,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
       !canOpenZiweiNatalPairSide(request.value, index)
     )
       return;
-    emit("open-palace", {
+    props.onOpenPalace?.({
       request: request.value,
       row,
       index,
@@ -126,7 +124,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
         ref={nodeRef(panel)}
         open={expanded.value}
         aria-label="两份候选本命逐宫复查"
-        class={"znp " + sx.znp}
+        class={["znp", sx.znp]}
         onToggle={toggle}
       >
         <summary data-s-ziweinatalpaircomparison="">
@@ -141,7 +139,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
             </p>
             <label
               data-s-ziweinatalpaircomparison=""
-              class={"znp-filter " + sx.znpFilter}
+              class={["znp-filter", sx.znpFilter]}
             >
               {"逐宫对齐方式"}
               <select
@@ -325,7 +323,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
                     </h4>
                     <dl
                       data-s-ziweinatalpaircomparison=""
-                      class={"znp-summary " + sx.znpSummary}
+                      class={["znp-summary", sx.znpSummary]}
                     >
                       <For each={review.value.summary}>
                         {(f) => (
@@ -363,7 +361,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
                     </p>
                     <label
                       data-s-ziweinatalpaircomparison=""
-                      class={"znp-filter " + sx.znpFilter}
+                      class={["znp-filter", sx.znpFilter]}
                     >
                       {"逐宫显示"}
                       <select
@@ -440,7 +438,7 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
                           <Show when={props.allowOpen}>
                             <div
                               data-s-ziweinatalpaircomparison=""
-                              class={"znp-actions " + sx.znpActions}
+                              class={["znp-actions", sx.znpActions]}
                             >
                               <For each={review.value.sides}>
                                 {(side, i) => (
@@ -581,10 +579,10 @@ export default function ZiweiNatalPairComparison(incoming: any = {}) {
                                                           {(field) => (
                                                             <span
                                                               data-s-ziweinatalpaircomparison=""
-                                                              class={
-                                                                "znp-marker " +
-                                                                sx.znpMarker
-                                                              }
+                                                              class={[
+                                                                "znp-marker",
+                                                                sx.znpMarker,
+                                                              ]}
                                                             >
                                                               {field.name}
                                                               {"："}

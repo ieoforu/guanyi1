@@ -36,9 +36,11 @@ b[data-s-ziweilifeoverview] {
 .zlife-axis[data-s-ziweilifeoverview],
 .zlife-grid[data-s-ziweilifeoverview] {
   display: grid;
+  margin-top: 22px;
+}
+.zlife-axis[data-s-ziweilifeoverview] {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 22px;
 }
 .zlife button[data-s-ziweilifeoverview],
 .zlife summary[data-s-ziweilifeoverview] {

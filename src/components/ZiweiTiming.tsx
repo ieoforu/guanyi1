@@ -8,8 +8,6 @@ import {
   afterRender,
   onCleanup,
   markRaw,
-  classes,
-  makeEmitter,
   toNumber,
 } from "../state";
 import ZiweiSourceTiming from "./ZiweiSourceTiming.tsx";
@@ -46,7 +44,6 @@ import {
 import "./ZiweiTiming.css";
 export default function ZiweiTiming(incoming: any = {}) {
   const props = merge({ topicId: "career" }, incoming);
-  const emit = makeEmitter(props);
   const analysis = derived<Record<string, any>>(() =>
     analyzeZiweiLayers(props.candidate, props.topicId, props.periods, {
       date: props.date,
@@ -101,7 +98,7 @@ export default function ZiweiTiming(incoming: any = {}) {
       (p) => p.branchIndex === row.branchIndex && p.name === row.palace,
     );
     if (hits.length !== 1) return;
-    emit("open-layer-star", {
+    props.onOpenLayerStar?.({
       navigationKind: "layer-star",
       candidate: props.candidate,
       topicId: props.topicId,
@@ -129,7 +126,7 @@ export default function ZiweiTiming(incoming: any = {}) {
         t.ganzhi === p.ganzhi,
     );
     if (hits.length !== 1) return;
-    emit("open-layer-palace", {
+    props.onOpenLayerPalace?.({
       navigationKind: "layer-palace",
       candidate: props.candidate,
       topicId: props.topicId,
@@ -422,7 +419,7 @@ export default function ZiweiTiming(incoming: any = {}) {
   }
   function selectSegment(s) {
     selectedLayer.value = "monthly";
-    emit("select-date", {
+    props.onSelectDate?.({
       date: s.start,
       scope: "monthly",
     });
@@ -440,7 +437,7 @@ export default function ZiweiTiming(incoming: any = {}) {
       return;
     year.value = entry.year;
     selectedLayer.value = "yearly";
-    emit("select-date", {
+    props.onSelectDate?.({
       date: entry.date,
       scope: "yearly",
     });
@@ -451,10 +448,10 @@ export default function ZiweiTiming(incoming: any = {}) {
       <section
         data-s-ziweitiming=""
         aria-label="年月分层解读"
-        class={"zy-timing " + sx.zyTiming}
+        class={["zy-timing", sx.zyTiming]}
       >
         <header data-s-ziweitiming="">
-          <p data-s-ziweitiming="" class={"zy-overline " + sx.zyOverline}>
+          <p data-s-ziweitiming="" class={["zy-overline", sx.zyOverline]}>
             {analysis.value.topic.name}
             {" · 时间层次"}
           </p>
@@ -488,7 +485,7 @@ export default function ZiweiTiming(incoming: any = {}) {
           data-s-ziweitiming=""
           role="group"
           aria-label="解读时间层次"
-          class={"zy-layer-tabs " + sx.zyLayerTabs}
+          class={["zy-layer-tabs", sx.zyLayerTabs]}
         >
           <For each={analysis.value.scopes}>
             {(l) => (
@@ -549,9 +546,9 @@ export default function ZiweiTiming(incoming: any = {}) {
                   {(r) => (
                     <div
                       data-s-ziweitiming=""
-                      class={classes({
+                      class={{
                         "is-topic": r.relevant,
-                      })}
+                      }}
                     >
                       <dt data-s-ziweitiming="">
                         <button
@@ -561,7 +558,7 @@ export default function ZiweiTiming(incoming: any = {}) {
                             layerKey: l.key,
                             kind: r.kind,
                           })}
-                          class={"zy-star-origin " + sx.zyStarOrigin}
+                          class={["zy-star-origin", sx.zyStarOrigin]}
                           onClick={() => {
                             openLayerStar(l, r);
                           }}
@@ -590,7 +587,7 @@ export default function ZiweiTiming(incoming: any = {}) {
                       <dd data-s-ziweitiming="">
                         <small
                           data-s-ziweitiming=""
-                          class={"zy-frame-label " + sx.zyFrameLabel}
+                          class={["zy-frame-label", sx.zyFrameLabel]}
                         >
                           {r.relevanceLabel}
                         </small>
@@ -620,7 +617,7 @@ export default function ZiweiTiming(incoming: any = {}) {
                     {(p) => (
                       <div
                         data-s-ziweitiming=""
-                        class={"zy-layer-palace " + sx.zyLayerPalace}
+                        class={["zy-layer-palace", sx.zyLayerPalace]}
                       >
                         <p data-s-ziweitiming="">
                           {l.name}
@@ -760,12 +757,12 @@ export default function ZiweiTiming(incoming: any = {}) {
           timeIndex={props.timeIndex}
           onSelectDate={(v) => {
             selectedLayer.value = "monthly";
-            emit("select-date", v);
+            props.onSelectDate?.(v);
           }}
         />
         <div
           data-s-ziweitiming=""
-          class={"zy-calendar-head " + sx.zyCalendarHead}
+          class={["zy-calendar-head", sx.zyCalendarHead]}
         >
           <h4 data-s-ziweitiming="">{"公历年内的流月分段"}</h4>
           <div data-s-ziweitiming="">
@@ -824,7 +821,7 @@ export default function ZiweiTiming(incoming: any = {}) {
               data-s-ziweitiming=""
               role="group"
               aria-label="流月日期范围"
-              class={"zy-months " + sx.zyMonths}
+              class={["zy-months", sx.zyMonths]}
             >
               <For each={calendar.value.segments}>
                 {(s) => (
@@ -864,7 +861,7 @@ export default function ZiweiTiming(incoming: any = {}) {
           <section
             data-s-ziweitiming=""
             aria-label="候选全年共同分段"
-            class={"zy-joint " + sx.zyJoint}
+            class={["zy-joint", sx.zyJoint]}
           >
             <h4 data-s-ziweitiming="">{"把所有候选放在同一条年历上"}</h4>
             <p data-s-ziweitiming="" class="zy-note">

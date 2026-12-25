@@ -1,22 +1,23 @@
+import type { SavedRecord } from "./qimenReportTypes";
 import { sx } from "./QimenReadingComparison.stylex";
 import { Group } from "../ui";
-import { For, Show } from "solid-js";
-import { derived } from "../state";
+import { For, Show, createMemo } from "solid-js";
+
 import {
   buildReadingComparison,
   COMPARISON_LABELS,
 } from "../qimenReadingComparison.js";
 import "./QimenReadingComparison.css";
-export default function QimenReadingComparison(incoming: any = {}) {
-  const props = incoming;
-  const comparison = derived(() => buildReadingComparison(props.record));
+
+export default function QimenReadingComparison(props: { record: SavedRecord }) {
+  const comparison = createMemo(() => buildReadingComparison(props.record));
 
   return (
     <>
-      <Show when={comparison.value.readings.length}>
+      <Show when={comparison().readings.length}>
         <details
           data-s-qimenreadingcomparison=""
-          class={"qm-reading-comparison " + sx.qmReadingComparison}
+          class={["qm-reading-comparison", sx.qmReadingComparison]}
         >
           <summary data-s-qimenreadingcomparison="">
             {"独立解读与逐题实际结果核对"}
@@ -26,7 +27,7 @@ export default function QimenReadingComparison(incoming: any = {}) {
               "这里只核对保存的记录值，不是预测命中率。凭证与实际先后顺序仍需独立审核；请同时查看本档案的封存核验结果。"
             }
           </p>
-          <For each={comparison.value.readings}>
+          <For each={comparison().readings}>
             {(r) => (
               <article data-s-qimenreadingcomparison="">
                 <h4 data-s-qimenreadingcomparison="">
@@ -120,10 +121,8 @@ export default function QimenReadingComparison(incoming: any = {}) {
               </article>
             )}
           </For>
-          <p data-s-qimenreadingcomparison="">{comparison.value.boundary}</p>
-          <small data-s-qimenreadingcomparison="">
-            {comparison.value.version}
-          </small>
+          <p data-s-qimenreadingcomparison="">{comparison().boundary}</p>
+          <small data-s-qimenreadingcomparison="">{comparison().version}</small>
         </details>
       </Show>
     </>

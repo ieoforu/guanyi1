@@ -210,7 +210,7 @@ export default function ZiweiCareerSourceReading(incoming: any = {}) {
           <section
             data-s-ziweicareersourcereading=""
             aria-label="事业课件候选比较"
-            class={"zc-sensitivity " + sx.zcSensitivity}
+            class={["zc-sensitivity", sx.zcSensitivity]}
           >
             <h5 data-s-ziweicareersourcereading="">
               {"出生候选会改变这条依据吗"}

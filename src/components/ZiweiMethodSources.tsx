@@ -1,11 +1,10 @@
 import { sx } from "./ZiweiMethodSources.stylex";
 import { For, Show } from "solid-js";
-import { derived, makeEmitter } from "../state";
+import { derived } from "../state";
 import ZiweiDocumentIdentityReview from "./ZiweiDocumentIdentityReview.tsx";
 import "./ZiweiMethodSources.css";
 export default function ZiweiMethodSources(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
   const roleLabel = (roles) =>
     roles.includes("finding")
       ? roles.includes("evidence")
@@ -36,7 +35,7 @@ export default function ZiweiMethodSources(incoming: any = {}) {
         <details
           data-s-ziweimethodsources=""
           aria-label="本次实际引用的资料"
-          class={"zms " + sx.zms}
+          class={["zms", sx.zms]}
         >
           <summary data-s-ziweimethodsources="">{"本次实际引用的资料"}</summary>
           <p data-s-ziweimethodsources="">{props.method.sourceInventoryNote}</p>
@@ -130,7 +129,7 @@ export default function ZiweiMethodSources(incoming: any = {}) {
                                       type="button"
                                       data-finding-id={use.findingId}
                                       onClick={($event) => {
-                                        emit("locate", {
+                                        props.onLocate?.({
                                           findingId: use.findingId,
                                           returnElement: $event.currentTarget,
                                         });

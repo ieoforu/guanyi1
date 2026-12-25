@@ -42,10 +42,6 @@ for (const k of [
   if (!globalThis[k]) globalThis[k] = win[k];
 }
 function instrument(source) {
-  source = source.replace(
-    /const emit\s*=\s*makeEmitter/,
-    "const emit=incoming.__emit || makeEmitter",
-  );
   const ast = parse(source, {
     sourceType: "module",
     plugins: ["typescript", "jsx"],
@@ -54,6 +50,10 @@ function instrument(source) {
     (n) => n.type === "ExportDefaultDeclaration",
   )?.declaration;
   if (!fn?.body?.body) return source;
+  const param = fn.params[0];
+  const name =
+    param?.type === "AssignmentPattern" ? param.left.name : param?.name;
+  if (name !== "incoming") return source;
   const last = fn.body.body.at(-1),
     keys = [];
   for (const n of fn.body.body) {
@@ -86,8 +86,8 @@ function instrument(source) {
     inject +
     source.slice(fn.body.start + 1, last.start) +
     "if(incoming.__state) return {" +
-    access +
-    ", mountView:()=>(" +
+    (access ? access + "," : "") +
+    "mountView:()=>(" +
     source.slice(last.argument.start, last.argument.end) +
     ")};" +
     source.slice(last.start)
@@ -104,7 +104,7 @@ registerHooks({
     }
     if (
       specifier.startsWith(".") &&
-      /\/(state|ui|icons|motion)$/.test(specifier)
+      /\/(state|ui|icons|motion|dom)$/.test(specifier)
     ) {
       const name = specifier.split("/").at(-1);
       specifier += name === "ui" ? ".tsx" : name === "motion" ? ".js" : ".ts";
@@ -129,7 +129,8 @@ registerHooks({
     if (!url.endsWith(".tsx")) return next(url, context);
     const filename = fileURLToPath(url);
     let text = readFileSync(filename, "utf8");
-    if (url.includes("/components/")) text = instrument(text);
+    if (url.includes("/components/") && !url.includes("/components/Qimen"))
+      text = instrument(text);
     const { code } = transform(text, { filename, generate: "dom" });
     return {
       shortCircuit: true,
@@ -159,9 +160,30 @@ export function fixture(name, bindings = {}) {
     setup(props = {}, context = {}) {
       return view(
         new Proxy(props, {
+          has(obj, key) {
+            return (
+              (Boolean(context.emit) &&
+                typeof key === "string" &&
+                /^on[A-Z]/.test(key)) ||
+              key in obj
+            );
+          },
           get(obj, key) {
             if (key === "__state") return true;
-            if (key === "__emit") return context.emit;
+            if (
+              context.emit &&
+              typeof key === "string" &&
+              /^on[A-Z]/.test(key)
+            ) {
+              const event = key
+                .slice(2)
+                .replace(
+                  /[A-Z]/g,
+                  (c, index) => (index ? "-" : "") + c.toLowerCase(),
+                )
+                .replace(/^update-(method|state)$/, "update:$1");
+              return (...args) => context.emit(event, ...args);
+            }
             if (key === "__bindings") return bindings;
             return obj[key];
           },

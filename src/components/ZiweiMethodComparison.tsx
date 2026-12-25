@@ -51,7 +51,7 @@ export default function ZiweiMethodComparison(incoming: any = {}) {
       <section
         data-s-ziweimethodcomparison=""
         aria-label="单项排盘口径本命对照"
-        class={"zmethod " + sx.zmethod}
+        class={["zmethod", sx.zmethod]}
       >
         <h4 data-s-ziweimethodcomparison="">{"一次只改变一项设置"}</h4>
         <p data-s-ziweimethodcomparison="">

@@ -23,7 +23,7 @@ export default function ZiweiCandidateFacet(incoming: any = {}) {
       <details
         data-s-ziweicandidatefacet=""
         aria-label={props.palaceName + props.facet.name + "的候选比较"}
-        class={"zcf " + sx.zcf}
+        class={["zcf", sx.zcf]}
       >
         <summary data-s-ziweicandidatefacet="">
           {props.facet.name}

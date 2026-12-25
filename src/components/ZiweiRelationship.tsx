@@ -225,10 +225,10 @@ export default function ZiweiRelationship(incoming: any = {}) {
       <section
         data-s-ziweirelationship=""
         aria-label="双人关系对读"
-        class={"zr " + sx.zr}
+        class={["zr", sx.zr]}
       >
         <header data-s-ziweirelationship="">
-          <p data-s-ziweirelationship="" class={"zr-overline " + sx.zrOverline}>
+          <p data-s-ziweirelationship="" class={["zr-overline", sx.zrOverline]}>
             {"两份资料 · 分别计算"}
           </p>
           <h3 data-s-ziweirelationship="">{"先读彼此，再谈相处。"}</h3>
@@ -245,7 +245,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
             create();
           }}
         >
-          <div data-s-ziweirelationship="" class={"zr-fields " + sx.zrFields}>
+          <div data-s-ziweirelationship="" class={["zr-fields", sx.zrFields]}>
             <label data-s-ziweirelationship="">
               {"另一人输入历法"}
               <select
@@ -268,7 +268,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
               fallback={
                 <div
                   data-s-ziweirelationship=""
-                  class={"zr-lunar " + sx.zrLunar}
+                  class={["zr-lunar", sx.zrLunar]}
                 >
                   <label data-s-ziweirelationship="">
                     {"另一人农历年"}
@@ -325,7 +325,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
                   </label>
                   <label
                     data-s-ziweirelationship=""
-                    class={"zr-check " + sx.zrCheck}
+                    class={["zr-check", sx.zrCheck]}
                   >
                     <input
                       data-s-ziweirelationship=""
@@ -385,7 +385,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
               </select>
             </label>
           </div>
-          <div data-s-ziweirelationship="" class={"zr-fields " + sx.zrFields}>
+          <div data-s-ziweirelationship="" class={["zr-fields", sx.zrFields]}>
             <label data-s-ziweirelationship="">
               {"另一人省／直辖市／地区"}
               <select
@@ -447,7 +447,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
               />
             </label>
           </div>
-          <div data-s-ziweirelationship="" class={"zr-fields " + sx.zrFields}>
+          <div data-s-ziweirelationship="" class={["zr-fields", sx.zrFields]}>
             <label data-s-ziweirelationship="">
               {"另一人法定时区"}
               <input
@@ -503,7 +503,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
             <summary data-s-ziweirelationship="">
               {"另一人的换日与时间范围"}
             </summary>
-            <div data-s-ziweirelationship="" class={"zr-fields " + sx.zrFields}>
+            <div data-s-ziweirelationship="" class={["zr-fields", sx.zrFields]}>
               <label data-s-ziweirelationship="">
                 {"另一人出生秒数（选填）"}
                 <input
@@ -558,7 +558,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
               </Show>
             </div>
           </details>
-          <div data-s-ziweirelationship="" class={"zr-actions " + sx.zrActions}>
+          <div data-s-ziweirelationship="" class={["zr-actions", sx.zrActions]}>
             <button
               data-s-ziweirelationship=""
               type="submit"
@@ -642,7 +642,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
           <Group>
             <div
               data-s-ziweirelationship=""
-              class={"zr-identities " + sx.zrIdentities}
+              class={["zr-identities", sx.zrIdentities]}
             >
               <For each={[comparison.value.a, comparison.value.b]}>
                 {(person, i) => (
@@ -678,7 +678,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
                   </h4>
                   <div
                     data-s-ziweirelationship=""
-                    class={"zr-pair " + sx.zrPair}
+                    class={["zr-pair", sx.zrPair]}
                   >
                     <For each={[r.a, r.b]}>
                       {(p, i) => (
@@ -794,7 +794,7 @@ export default function ZiweiRelationship(incoming: any = {}) {
                 {comparison.value.queryHour}
                 {" · 运限分别依据各自出生盘计算。"}
               </p>
-              <div data-s-ziweirelationship="" class={"zr-pair " + sx.zrPair}>
+              <div data-s-ziweirelationship="" class={["zr-pair", sx.zrPair]}>
                 <For each={comparison.value.periods}>
                   {(p, i) => (
                     <article

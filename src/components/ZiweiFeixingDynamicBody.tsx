@@ -51,14 +51,14 @@ export default function ZiweiFeixingDynamicBody(incoming: any = {}) {
       <details
         data-s-ziweifeixingdynamicbody=""
         aria-label="动盘与本命取舍条件核对"
-        class={"zfb-dynamic " + sx.zfbDynamic}
+        class={["zfb-dynamic", sx.zfbDynamic]}
       >
         <summary data-s-ziweifeixingdynamicbody="">
           {"动盘与本命：原位取舍及财务但书"}
         </summary>
         <div
           data-s-ziweifeixingdynamicbody=""
-          class={"zfb-controls " + sx.zfbControls}
+          class={["zfb-controls", sx.zfbControls]}
         >
           <label data-s-ziweifeixingdynamicbody="">
             {"本节动盘层次"}

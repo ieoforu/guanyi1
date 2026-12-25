@@ -1,38 +1,36 @@
-import { selectValue, cell, derived, observe } from "../state";
+import type { Source, Study } from "./qimenReportTypes";
+import { selectValue } from "../dom";
 import { sx } from "./QimenPatternStudy.stylex";
-import { For, Show, merge } from "solid-js";
+import { For, Show, merge, createSignal, createMemo } from "solid-js";
 
 import "./QimenPatternStudy.css";
-export default function QimenPatternStudy(incoming: any = {}) {
-  const props = merge({ roles: (() => [])() }, incoming);
-  const selected = cell(1);
-  observe(
-    () => props.patterns,
-    () => {
-      selected.value =
-        props.roles[0]?.palace || props.patterns?.palaces[0]?.number || 1;
-    },
-    {
-      immediate: true,
-    },
+
+export default function QimenPatternStudy(incoming: {
+  patterns: Study["patterns"];
+  roles?: Study["roles"];
+}) {
+  const props = merge({ roles: [] }, incoming);
+  const [selected, setSelected] = createSignal(() => {
+    const chart = props.patterns;
+    return Number(props.roles[0]?.palace || chart?.palaces[0]?.number || 1);
+  });
+  const current = createMemo(() =>
+    props.patterns?.palaces.find((p) => p.number === selected()),
   );
-  const current = derived(() =>
-    props.patterns?.palaces.find((p) => p.number === Number(selected.value)),
-  );
-  const roleNames = (n) =>
+  const roleNames = (n: number) =>
     props.roles
       .filter((r) => r.palace === n)
       .map((r) => r.label)
       .join("、");
-  const sources = (items) =>
+  const sources = (items: Source[]) =>
     [
       ...new Set(
         items.map((x) => `${x.sectionId} · 正文${x.printedPages.join("、")}页`),
       ),
     ].join("；");
-  const constraints = derived(() => {
-    if (!current.value) return [];
-    const p = current.value,
+  const constraints = createMemo(() => {
+    if (!current()) return [];
+    const p = current(),
       out = p.pressure ? [`${p.door}门克宫，门迫`] : [];
     for (const s of p.stemConditions) {
       if (s.instrumentPunishment)
@@ -48,10 +46,10 @@ export default function QimenPatternStudy(incoming: any = {}) {
 
   return (
     <>
-      <Show when={props.patterns && current.value}>
+      <Show when={props.patterns && current()}>
         <details
           data-s-qimenpatternstudy=""
-          class={"qm-patterns " + sx.qmPatterns}
+          class={["qm-patterns", sx.qmPatterns]}
         >
           <summary data-s-qimenpatternstudy="">{"十干组合与完整格局"}</summary>
           <p data-s-qimenpatternstudy="">{props.patterns.basis}</p>
@@ -72,9 +70,9 @@ export default function QimenPatternStudy(incoming: any = {}) {
             {"选择宫位核对组合"}
             <select
               data-s-qimenpatternstudy=""
-              ref={selectValue(() => selected.value)}
+              ref={selectValue(() => selected())}
               onChange={($event) => {
-                selected.value = $event.currentTarget.value;
+                setSelected(Number($event.currentTarget.value));
               }}
             >
               <For each={props.patterns.palaces}>
@@ -89,19 +87,19 @@ export default function QimenPatternStudy(incoming: any = {}) {
             </select>
           </label>
           <h4 data-s-qimenpatternstudy="">
-            {current.value.name}
+            {current().name}
             {"宫 "}
             <small data-s-qimenpatternstudy="">
-              {current.value.door}
+              {current().door}
               {"门 · "}
-              {current.value.spirit}
+              {current().spirit}
             </small>
           </h4>
-          <Show when={constraints.value.length}>
+          <Show when={constraints().length}>
             <div data-s-qimenpatternstudy="" class="qm-pattern-constraints">
               <span data-s-qimenpatternstudy="">{"本宫需同时考虑"}</span>
               <ul data-s-qimenpatternstudy="">
-                <For each={constraints.value}>
+                <For each={constraints()}>
                   {(x) => <li data-s-qimenpatternstudy="">{x}</li>}
                 </For>
               </ul>
@@ -113,9 +111,9 @@ export default function QimenPatternStudy(incoming: any = {}) {
           <h5 data-s-qimenpatternstudy="">{"天盘加地盘 · 干叠索引"}</h5>
           <div
             data-s-qimenpatternstudy=""
-            class={"qm-pattern-pairs " + sx.qmPatternPairs}
+            class={["qm-pattern-pairs", sx.qmPatternPairs]}
           >
-            <For each={current.value.pairs}>
+            <For each={current().pairs}>
               {(p) => (
                 <article data-s-qimenpatternstudy="">
                   <h5 data-s-qimenpatternstudy="">
@@ -150,12 +148,12 @@ export default function QimenPatternStudy(incoming: any = {}) {
             </For>
           </div>
           <h5 data-s-qimenpatternstudy="">{"完整组成 · 已满足的位置条件"}</h5>
-          <Show when={!current.value.groups.length}>
+          <Show when={!current().groups.length}>
             <p data-s-qimenpatternstudy="">
               {"本宫未满足本版登记的完整组合条件。"}
             </p>
           </Show>
-          <For each={current.value.groups}>
+          <For each={current().groups}>
             {(g) => (
               <article data-s-qimenpatternstudy="" class="qm-pattern-group">
                 <h4 data-s-qimenpatternstudy="">{g.names.join(" / ")}</h4>
@@ -188,7 +186,7 @@ export default function QimenPatternStudy(incoming: any = {}) {
               </article>
             )}
           </For>
-          <For each={current.value.limitations}>
+          <For each={current().limitations}>
             {(x) => (
               <p data-s-qimenpatternstudy="" class="qm-pattern-exception">
                 {x}
@@ -197,10 +195,10 @@ export default function QimenPatternStudy(incoming: any = {}) {
           </For>
           <details
             data-s-qimenpatternstudy=""
-            class={"qm-pattern-checks " + sx.qmPatternChecks}
+            class={["qm-pattern-checks", sx.qmPatternChecks]}
           >
             <summary data-s-qimenpatternstudy="">{"九遁条件逐项核对"}</summary>
-            <For each={current.value.nineDun}>
+            <For each={current().nineDun}>
               {(d) => (
                 <article data-s-qimenpatternstudy="">
                   <h5 data-s-qimenpatternstudy="">

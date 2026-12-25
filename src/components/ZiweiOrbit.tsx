@@ -1,35 +1,36 @@
 import { sx } from "./ZiweiOrbit.stylex";
-import { For, Show, merge } from "solid-js";
 import {
-  cell,
-  onMount,
-  onCleanup,
+  For,
+  Show,
+  createEffect,
+  createSignal,
   createUniqueId,
-  classes,
-  nodeRef,
-  cssValues,
-} from "../state";
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 import "./ZiweiOrbit.css";
-export default function ZiweiOrbit(incoming: any = {}) {
-  const props = merge({ compact: false, illuminate: false }, incoming);
-  const root = cell(null),
-    visible = cell(false),
-    glowId = "zw-polar-glow-" + createUniqueId();
-  let observer;
-  onMount(() => {
-    if (!props.illuminate) return;
-    observer = new IntersectionObserver(
-      (entries) => {
-        visible.value = entries[0].isIntersecting;
-      },
-      {
-        threshold: 0.15,
-      },
-    );
-    observer.observe(root.value);
-  });
-  onCleanup(() => observer?.disconnect());
+type OrbitProps = {
+  compact?: boolean;
+  illuminate?: boolean;
+  class?: JSX.ClassValue;
+  scope?: Record<string, string>;
+};
+export default function ZiweiOrbit(props: OrbitProps) {
+  let root!: HTMLDivElement;
+  const [visible, setVisible] = createSignal(false);
+  const glowId = "zw-polar-glow-" + createUniqueId();
+  createEffect(
+    () => props.illuminate,
+    (enabled) => {
+      if (!enabled) return;
+      const observer = new IntersectionObserver(
+        ([entry]) => setVisible(entry.isIntersecting),
+        { threshold: 0.15 },
+      );
+      observer.observe(root);
+      return () => observer.disconnect();
+    },
+  );
   const stars = Array.from(
     {
       length: 56,
@@ -56,35 +57,41 @@ export default function ZiweiOrbit(incoming: any = {}) {
       <div
         data-s-ziweiorbit=""
         {...props.scope}
-        ref={nodeRef(root)}
+        ref={(el) => {
+          root = el;
+        }}
         role="img"
         aria-label={
           props.illuminate ? "紫微垣：七颗星依次点亮，最后一同亮起" : undefined
         }
         aria-hidden={props.illuminate ? undefined : "true"}
-        class={classes(props.class, "zw-orbit-art", {
-          "is-compact": props.compact,
-          "is-seven-sequence": props.illuminate,
-          "is-illuminating": props.illuminate && visible.value,
-        })}
+        class={[
+          props.class,
+          "zw-orbit-art",
+          {
+            "is-compact": props.compact,
+            "is-seven-sequence": props.illuminate,
+            "is-illuminating": props.illuminate && visible(),
+          },
+        ]}
       >
-        <div data-s-ziweiorbit="" class={"zw-nebula " + sx.zwNebula} />
+        <div data-s-ziweiorbit="" class={["zw-nebula", sx.zwNebula]} />
         <For each={stars}>
           {(s, i) => (
             <i
               data-s-ziweiorbit=""
-              style={cssValues({
+              style={{
                 left: s.left,
                 top: s.top,
-                animationDelay: s.delay,
+                "animation-delay": s.delay,
                 width: s.size,
                 height: s.size,
-              })}
-              class={"zw-star " + sx.zwStar}
+              }}
+              class={["zw-star", sx.zwStar]}
             />
           )}
         </For>
-        <div data-s-ziweiorbit="" class={"zw-armillary " + sx.zwArmillary}>
+        <div data-s-ziweiorbit="" class={["zw-armillary", sx.zwArmillary]}>
           <div data-s-ziweiorbit="" class="zw-orbital zw-orbital-one" />
           <div data-s-ziweiorbit="" class="zw-orbital zw-orbital-two" />
           <div data-s-ziweiorbit="" class="zw-orbital zw-orbital-three" />
@@ -93,7 +100,7 @@ export default function ZiweiOrbit(incoming: any = {}) {
         <svg
           data-s-ziweiorbit=""
           viewBox="0 0 600 600"
-          class={"zw-constellation " + sx.zwConstellation}
+          class={["zw-constellation", sx.zwConstellation]}
         >
           <defs data-s-ziweiorbit="">
             <radialGradient data-s-ziweiorbit="" id={glowId}>
@@ -163,9 +170,9 @@ export default function ZiweiOrbit(incoming: any = {}) {
                 {([x, y], i) => (
                   <g
                     data-s-ziweiorbit=""
-                    style={cssValues({
+                    style={{
                       "--star-delay": `${i() * 0.85 + 0.4}s`,
-                    })}
+                    }}
                     class="zw-seven-solo"
                   >
                     <circle
@@ -235,12 +242,12 @@ export default function ZiweiOrbit(incoming: any = {}) {
             stroke-opacity=".5"
           />
         </svg>
-        <span data-s-ziweiorbit="" class={"zw-polar-label " + sx.zwPolarLabel}>
+        <span data-s-ziweiorbit="" class={["zw-polar-label", sx.zwPolarLabel]}>
           {"紫微垣"}
         </span>
         <span
           data-s-ziweiorbit=""
-          class={"zw-orbit-caption " + sx.zwOrbitCaption}
+          class={["zw-orbit-caption", sx.zwOrbitCaption]}
         >
           {"星象意境 · 非个人命盘"}
         </span>

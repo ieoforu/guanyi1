@@ -1,7 +1,7 @@
 import { sx } from "./ZiweiMonthStepper.stylex";
 import { Group } from "../ui";
 import { Show, merge } from "solid-js";
-import { cell, derived, observe, onCleanup, makeEmitter } from "../state";
+import { cell, derived, observe, onCleanup } from "../state";
 import {
   buildZiweiMonthNavigation,
   locateZiweiMonthNavigation,
@@ -9,7 +9,6 @@ import {
 import "./ZiweiMonthStepper.css";
 export default function ZiweiMonthStepper(incoming: any = {}) {
   const props = merge({ label: "相邻流月切换" }, incoming);
-  const emit = makeEmitter(props);
   const result = cell(null),
     owner = cell(null),
     busy = cell(false),
@@ -102,7 +101,7 @@ export default function ZiweiMonthStepper(incoming: any = {}) {
       p &&
       (row === p.previous || row === p.next)
     )
-      emit("select-date", {
+      props.onSelectDate?.({
         date: row.start,
         scope: "monthly",
       });
@@ -137,7 +136,7 @@ export default function ZiweiMonthStepper(incoming: any = {}) {
             </p>
             <div
               data-s-ziweimonthstepper=""
-              class={"zms-actions " + sx.zmsActions}
+              class={["zms-actions", sx.zmsActions]}
             >
               <button
                 data-s-ziweimonthstepper=""

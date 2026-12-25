@@ -1,19 +1,17 @@
 import { sx } from "./ZiweiQuestionWindowNavigation.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
-import { makeEmitter } from "../state";
 
 import "./ZiweiQuestionWindowNavigation.css";
 export default function ZiweiQuestionWindowNavigation(incoming: any = {}) {
   const props = incoming;
-  const emit = makeEmitter(props);
 
   return (
     <>
       <Show when={props.navigation}>
         <details
           data-s-ziweiquestionwindownavigation=""
-          class={"zq-window-nav " + sx.zqWindowNav}
+          class={["zq-window-nav", sx.zqWindowNav]}
         >
           <summary data-s-ziweiquestionwindownavigation="">
             {"在此事件期限内前后浏览"}
@@ -48,7 +46,7 @@ export default function ZiweiQuestionWindowNavigation(incoming: any = {}) {
               </For>
               <div
                 data-s-ziweiquestionwindownavigation=""
-                class={"zq-window-actions " + sx.zqWindowActions}
+                class={["zq-window-actions", sx.zqWindowActions]}
               >
                 <For each={props.navigation.actions}>
                   {(t) => (
@@ -58,7 +56,7 @@ export default function ZiweiQuestionWindowNavigation(incoming: any = {}) {
                         type="button"
                         disabled={t.disabled}
                         onClick={() => {
-                          emit("select-date", {
+                          props.onSelectDate?.({
                             date: t.date,
                             scope: t.id.includes("month") ? "monthly" : "daily",
                           });

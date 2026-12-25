@@ -1,17 +1,17 @@
+import type { Timing } from "./qimenReportTypes";
 import { sx } from "./QimenTimingScale.stylex";
 import { For, Show } from "solid-js";
 
 import "./QimenTimingScale.css";
-export default function QimenTimingScale(incoming: any = {}) {
-  const props = incoming;
 
+export default function QimenTimingScale(props: { scale?: Timing["scale"] }) {
   return (
     <>
       <Show when={props.scale}>
         <section
           data-s-qimentimingscale=""
           aria-label="应期单位方向依据"
-          class={"qm-timing-scale " + sx.qmTimingScale}
+          class={["qm-timing-scale", sx.qmTimingScale]}
         >
           <h4 data-s-qimentimingscale="">{"远近快慢，只核到方向"}</h4>
           <p data-s-qimentimingscale="">{props.scale.summary}</p>

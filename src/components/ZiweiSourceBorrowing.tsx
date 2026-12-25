@@ -28,7 +28,7 @@ export default function ZiweiSourceBorrowing(incoming: any = {}) {
     <>
       <details
         data-s-ziweisourceborrowing=""
-        class={"zw-borrow " + sx.zwBorrow}
+        class={["zw-borrow", sx.zwBorrow]}
       >
         <summary data-s-ziweisourceborrowing="">
           {"空宫如何参照对宫：展开完整路径"}

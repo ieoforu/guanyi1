@@ -19,7 +19,7 @@ export default function ZiweiPeriodSourceMonth(incoming: any = {}) {
         <details
           data-s-ziweiperiodsourcemonth=""
           aria-label="本段三种流月定位"
-          class={"zpsm " + sx.zpsm}
+          class={["zpsm", sx.zpsm]}
         >
           <summary data-s-ziweiperiodsourcemonth="">
             {"本段三种流月定位 · "}

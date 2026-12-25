@@ -31,7 +31,7 @@ export default function ZiweiSourceTiming(incoming: any = {}) {
 
   return (
     <>
-      <details data-s-ziweisourcetiming="" class={"zw-source " + sx.zwSource}>
+      <details data-s-ziweisourcetiming="" class={["zw-source", sx.zwSource]}>
         <summary data-s-ziweisourcetiming="">
           {"核对指定文献的运限位置公式"}
         </summary>
@@ -202,7 +202,7 @@ export default function ZiweiSourceTiming(incoming: any = {}) {
                     </Show>
                     <div
                       data-s-ziweisourcetiming=""
-                      class={"zw-source-flow " + sx.zwSourceFlow}
+                      class={["zw-source-flow", sx.zwSourceFlow]}
                     >
                       <For
                         each={review.value.flowRows.filter(

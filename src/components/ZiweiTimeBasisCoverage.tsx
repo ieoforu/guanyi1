@@ -27,7 +27,7 @@ export default function ZiweiTimeBasisCoverage(incoming: any = {}) {
         <section
           data-s-ziweitimebasiscoverage=""
           aria-label="四种基准的原钟表范围复查"
-          class={"ztbc " + sx.ztbc}
+          class={["ztbc", sx.ztbc]}
         >
           <h5 data-s-ziweitimebasiscoverage="">{"先核对共同的原钟表范围"}</h5>
           <p data-s-ziweitimebasiscoverage="">

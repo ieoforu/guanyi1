@@ -1,4 +1,4 @@
-import { selectValue } from "../state";
+import { selectValue } from "../dom";
 import { sx } from "./QimenQuestionFeedback.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
@@ -7,15 +7,31 @@ import {
   changeQuestionOutcome,
 } from "../qimenQuestionResults.js";
 import "./QimenQuestionFeedback.css";
-export default function QimenQuestionFeedback(incoming: any = {}) {
-  const props = incoming;
-
+interface Answer {
+  index: number;
+  question: string;
+  outcome: string;
+  observedOn: string;
+  occurredOn: string;
+  timing: string;
+  evidence: string;
+}
+export interface QuestionResults {
+  schema: string;
+  answers: Answer[];
+}
+interface FeedbackProps {
+  results: QuestionResults | null;
+  questions: { successCriterion?: string }[];
+  onChange: (index: number, update: (answer: Answer) => void) => void;
+}
+export default function QimenQuestionFeedback(props: FeedbackProps) {
   return (
     <>
       <Show when={props.results}>
         <details
           data-s-qimenquestionfeedback=""
-          class={"qm-question-feedback " + sx.qmQuestionFeedback}
+          class={["qm-question-feedback", sx.qmQuestionFeedback]}
         >
           <summary data-s-qimenquestionfeedback="">
             {"逐题记录实际结果"}
@@ -26,7 +42,7 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
             }
           </p>
           <For each={props.results.answers}>
-            {(a) => (
+            {(a, index) => (
               <article data-s-qimenquestionfeedback="">
                 <h4 data-s-qimenquestionfeedback="">
                   {a.index}
@@ -43,9 +59,12 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
                   {"本题实际结果"}
                   <select
                     data-s-qimenquestionfeedback=""
-                    ref={selectValue(() => a.outcome)}
+                    value={a.outcome}
                     onChange={($event) => {
-                      changeQuestionOutcome(a, $event.target.value);
+                      const value = $event.currentTarget.value;
+                      props.onChange(index(), (draft) =>
+                        changeQuestionOutcome(draft, value),
+                      );
                     }}
                   >
                     <For each={QUESTION_RESULT_OUTCOMES}>
@@ -64,7 +83,10 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
                         value={a.observedOn}
                         type="date"
                         onInput={($event) => {
-                          a.observedOn = $event.currentTarget.value;
+                          const value = $event.currentTarget.value;
+                          props.onChange(index(), (draft) => {
+                            draft.observedOn = value;
+                          });
                         }}
                       />
                     </label>
@@ -76,7 +98,10 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
                           value={a.occurredOn}
                           type="date"
                           onInput={($event) => {
-                            a.occurredOn = $event.currentTarget.value;
+                            const value = $event.currentTarget.value;
+                            props.onChange(index(), (draft) => {
+                              draft.occurredOn = value;
+                            });
                           }}
                         />
                       </label>
@@ -87,7 +112,10 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
                         data-s-qimenquestionfeedback=""
                         ref={selectValue(() => a.timing)}
                         onChange={($event) => {
-                          a.timing = $event.currentTarget.value;
+                          const value = $event.currentTarget.value;
+                          props.onChange(index(), (draft) => {
+                            draft.timing = value;
+                          });
                         }}
                       >
                         <option data-s-qimenquestionfeedback="">
@@ -121,7 +149,10 @@ export default function QimenQuestionFeedback(incoming: any = {}) {
                         rows="3"
                         placeholder="例如：收到正式书面通知的日期及通知内容摘要；无法核实时说明原因。"
                         onInput={($event) => {
-                          a.evidence = $event.currentTarget.value;
+                          const value = $event.currentTarget.value;
+                          props.onChange(index(), (draft) => {
+                            draft.evidence = value;
+                          });
                         }}
                       />
                     </label>

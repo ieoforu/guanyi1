@@ -88,7 +88,7 @@ export default function ZiweiEventPath(incoming: any = {}) {
         <section
           data-s-ziweieventpath=""
           aria-label="现实事件核对"
-          class={"path " + sx.path}
+          class={["path", sx.path]}
         >
           <header data-s-ziweieventpath="">
             <h5 data-s-ziweieventpath="">

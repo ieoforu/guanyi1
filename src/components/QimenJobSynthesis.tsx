@@ -1,11 +1,14 @@
+import type { CaseReading } from "./qimenReportTypes";
 import { sx } from "./QimenJobSynthesis.stylex";
 import { Group } from "../ui";
 import { For, Show } from "solid-js";
 import { jobRoleLabel } from "../qimenJobIntegration.js";
 import "./QimenJobSynthesis.css";
-export default function QimenJobSynthesis(incoming: any = {}) {
-  const props = incoming;
-  const status = (value) =>
+
+export default function QimenJobSynthesis(props: {
+  synthesis?: CaseReading["synthesis"];
+}) {
+  const status = (value: boolean | null) =>
     value === true
       ? "组成对应"
       : value === false
@@ -17,7 +20,7 @@ export default function QimenJobSynthesis(incoming: any = {}) {
       <Show when={props.synthesis}>
         <details
           data-s-qimenjobsynthesis=""
-          class={"qm-job-synthesis " + sx.qmJobSynthesis}
+          class={["qm-job-synthesis", sx.qmJobSynthesis]}
         >
           <summary data-s-qimenjobsynthesis="">{props.synthesis.title}</summary>
           <p data-s-qimenjobsynthesis="">{props.synthesis.summary}</p>

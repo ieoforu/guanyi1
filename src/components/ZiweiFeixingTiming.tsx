@@ -21,7 +21,7 @@ export default function ZiweiFeixingTiming(incoming: any = {}) {
       <details
         data-s-ziweifeixingtiming=""
         aria-label="飞星资料月日时公式核对"
-        class={"zft " + sx.zft}
+        class={["zft", sx.zft]}
       >
         <summary data-s-ziweifeixingtiming="">
           {"另核飞星资料的月、日、时位置"}

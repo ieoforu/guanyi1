@@ -11,7 +11,7 @@ export default function ZiweiComparisonContext(incoming: any = {}) {
         <details
           data-s-ziweicomparisoncontext=""
           aria-label="本次比较的候选与查询点"
-          class={"zcc " + sx.zcc}
+          class={["zcc", sx.zcc]}
         >
           <summary data-s-ziweicomparisoncontext="">
             {"候选序号对应哪份盘 · "}

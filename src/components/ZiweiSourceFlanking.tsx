@@ -19,7 +19,7 @@ export default function ZiweiSourceFlanking(incoming: any = {}) {
       <details
         data-s-ziweisourceflanking=""
         aria-label="本命邻宫与相夹核对"
-        class={"zw-flank " + sx.zwFlank}
+        class={["zw-flank", sx.zwFlank]}
       >
         <summary data-s-ziweisourceflanking="">
           {"两侧邻宫：哪些对星实际相夹"}
