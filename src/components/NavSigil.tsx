@@ -24,27 +24,36 @@ export default function NavSigil(props: { kind: string }) {
                   when={props.kind === "ziwei"}
                   fallback={
                     <g data-s-navsigil="">
-                      <rect
-                        data-s-navsigil=""
-                        x="3"
-                        y="3"
-                        width="18"
-                        height="18"
-                        rx="1"
-                      />
-                      <path
-                        data-s-navsigil=""
-                        d="M9 3v18M15 3v18M3 9h18M3 15h18"
-                      />
-                      <rect
-                        data-s-navsigil=""
-                        x="10.5"
-                        y="10.5"
-                        width="3"
-                        height="3"
-                        fill="currentColor"
-                        stroke="none"
-                      />
+                      <Show
+                        when={props.kind === "notebook"}
+                        fallback={
+                          <>
+                            <rect
+                              data-s-navsigil=""
+                              x="3"
+                              y="3"
+                              width="18"
+                              height="18"
+                              rx="1"
+                            />
+                            <path
+                              data-s-navsigil=""
+                              d="M9 3v18M15 3v18M3 9h18M3 15h18"
+                            />
+                            <rect
+                              data-s-navsigil=""
+                              x="10.5"
+                              y="10.5"
+                              width="3"
+                              height="3"
+                              fill="currentColor"
+                              stroke="none"
+                            />
+                          </>
+                        }
+                      >
+                        <path d="M12 6c-3.1-2-6-2.3-10-1v14c4-1.4 7-1.1 10 1 3-2.1 6-2.4 10-1V5c-4-1.3-6.9-1-10 1Zm0 0v14M17 4v7l1.5-1.3L20 11V4.5" />
+                      </Show>
                     </g>
                   }
                 >

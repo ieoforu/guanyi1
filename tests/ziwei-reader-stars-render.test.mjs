@@ -1,4 +1,4 @@
-import { mountDOM } from "./solid-harness.mjs";
+import { mountDOM, nextTick } from "./solid-harness.mjs";
 import { birthDefaults } from "../src/ziweiHistory.js";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -20,6 +20,15 @@ test("公开命盘逐宫展示辅煞亮度和杂曜，未评亮度的星不补�
   }).candidates[0];
   const { root, unmount } = mountDOM(Reader);
   t.after(unmount);
+  assert.equal(root.querySelector(".zp-board"), null);
+  const click = async (text) => {
+    [...root.querySelectorAll("button")]
+      .find((node) => node.textContent.trim() === text)
+      .click();
+    await nextTick();
+  };
+  await click("查看示例");
+  await click("深入研习");
   const $ = load(root.innerHTML);
   assert.equal($(".zp-palace").length, 12);
   for (const palace of chart.palaces) {

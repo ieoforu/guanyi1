@@ -5,6 +5,7 @@ import "./style.css";
 import "./theme.css";
 import "./origin.css";
 import "./revision.css";
+import "./shell.css";
 const share = () => location.hash.match(/^#\/s\/([a-zA-Z0-9_-]{43})$/)?.[1];
 const token = share(),
   root = document.getElementById("app")!;

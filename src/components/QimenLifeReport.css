@@ -1,62 +1,64 @@
-.positions button[data-s-qimenlifereport] {
+.life-report .origin-link {
   min-height: 44px;
+  font-size: 14px;
+  color: #e4c285;
 }
-header[data-s-qimenlifereport] {
+.life-report > :is(header, footer) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 0 18px;
   flex-wrap: wrap;
 }
-h2[data-s-qimenlifereport],
-h3[data-s-qimenlifereport],
-.lead[data-s-qimenlifereport] {
-  font-family: var(--serif);
-  font-weight: 400;
-  color: #e3ca99;
-  margin: 18px 0 10px;
+.life-report .qm-next-step p + p,
+.life-report .qm-symbols p + p {
+  margin-top: 10px;
 }
-h2[data-s-qimenlifereport],
-h3[data-s-qimenlifereport] {
-  font-size: clamp(25px, 3.2vw, 42px);
-  line-height: 1.55;
+.life-report :is(.qm-follow-up, .qm-checkpoint) {
+  padding-top: 18px;
+  border-top: 1px solid #d8b67538;
 }
-h3[data-s-qimenlifereport] {
-  font-size: 24px;
-  margin: 0;
+.life-report .qm-follow-up {
+  margin-bottom: 22px;
 }
-.context[data-s-qimenlifereport],
-.boundary[data-s-qimenlifereport] {
-  font-size: 13px;
-  color: #ada38f;
-}
-.columns[data-s-qimenlifereport],
-footer[data-s-qimenlifereport] {
-  margin-top: 30px;
-  padding-top: 28px;
-  border-top: 1px solid #b2995f47;
-}
-h4[data-s-qimenlifereport] {
-  font-size: 15px;
-  font-weight: 500;
-  color: #d6b77e;
-  margin: 18px 0 6px;
-}
-p[data-s-qimenlifereport] {
+.life-report :is(.qm-follow-up, .qm-checkpoint) h3 {
+  font: 400 21px/1.55 var(--serif);
+  color: #edd1a1;
   margin: 0 0 10px;
 }
-small[data-s-qimenlifereport] {
-  color: #d1b786;
+.life-report blockquote {
+  margin: 0;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid #d8b675;
+  color: #f4ecd9;
+  user-select: text;
 }
-footer h4[data-s-qimenlifereport] {
-  margin-top: 0;
+.life-report small {
+  color: #bdb3a2;
+  font:
+    14px/1.8 "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
 }
-@media (max-width: 760px) {
-  .columns[data-s-qimenlifereport] {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .life-report[data-s-qimenlifereport] {
-    font-size: 14px;
-  }
+.life-report h3 small,
+.life-report .qm-next-step > small {
+  color: #e4c285;
+}
+.life-report .qm-checkpoint .qm-primary {
+  margin-top: 18px;
+}
+.life-report .qm-symbols {
+  border-top: 1px solid #d8b67538;
+  border-bottom: 1px solid #d8b67538;
+}
+.life-report .qm-symbols[open] {
+  padding-bottom: 20px;
+}
+.life-report .qm-symbols h4 {
+  font: 400 18px/1.6 var(--serif);
+  color: #e4c285;
+  margin: 18px 0 6px;
+}
+.life-report .qm-next-step details {
+  margin-top: 8px;
 }

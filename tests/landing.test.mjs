@@ -56,3 +56,38 @@ test("首页三个入口使用站内路由，生活实例可用键盘切换并�
   visible().querySelector("a").click();
   assert.equal(visits.at(-1), "hex/20");
 });
+
+test("三件生活实例分别带场景进入问事、命盘与读卦，主入口保持独立", async (t) => {
+  const calls = [];
+  const { root, unmount } = mountDOM(() =>
+    Landing({
+      onNavigate: (page) => calls.push(page),
+      onExample: (to, subject) => calls.push([to, subject]),
+      onReadExample: () => assert.fail("不应走旧的固定卦入口"),
+    }),
+  );
+  document.body.append(root);
+  t.after(() => {
+    unmount();
+    root.remove();
+  });
+  const stories = [...root.querySelectorAll(".story-picker button")];
+  assert.equal(stories.length, 3);
+  for (const [i, subject] of ["job", "rent", "business"].entries()) {
+    stories[i].click();
+    await nextTick();
+    assert.equal(stories[i].getAttribute("aria-pressed"), "true");
+    for (const [j, dest] of ["qimen", "ziwei", "library"].entries()) {
+      root.querySelectorAll('[role="tab"]')[j].click();
+      await nextTick();
+      const link = root.querySelector('[role="tabpanel"]:not([hidden]) a');
+      if (dest === "library")
+        assert.equal(link.hash, "#/hex/" + [20, 56, 13][i]);
+      link.click();
+      await nextTick();
+      assert.deepEqual(calls.at(-1), [dest, subject]);
+    }
+  }
+  root.querySelector(".paths a").click();
+  assert.equal(calls.at(-1), "qimen");
+});

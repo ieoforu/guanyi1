@@ -18,10 +18,15 @@ test("生活提问在切换场景后重建选项，提交当前进展和回看�
     input.dispatchEvent(new window.Event("input", { bubbles: true }));
   }
   try {
+    assert.equal(root.querySelector(".goal"), null);
+    assert.equal(root.querySelector(".qm-scenes").open, true);
+    root.querySelector('.topics button[aria-label="求职"]').click();
+    await nextTick();
+    assert.equal(root.querySelector(".qm-scenes").open, false);
     fill("一份工作");
     const rental = lifeTopics.find((t) => t.title === "租房");
     const button = Array.from(root.querySelectorAll(".topics button")).find(
-      (el) => el.textContent === "租房",
+      (el) => el.getAttribute("aria-label") === "租房",
     );
     button.click();
     await nextTick();
@@ -77,6 +82,8 @@ test("跨午夜选择回看期限用当前北京时间，手动起局则以指�
       .dispatchEvent(
         new window.Event("submit", { bubbles: true, cancelable: true }),
       );
+  root.querySelector('.topics button[aria-label="租房"]').click();
+  await nextTick();
   fill("input[required]", "房东押金");
   now = "2027-01-01T00:01";
   root.querySelector(".days button").click();
@@ -106,4 +113,36 @@ test("跨午夜选择回看期限用当前北京时间，手动起局则以指�
   submit();
   assert.equal(calls[2].timePrecision, "minute");
   assert.equal(calls[2].date, "2026-06-03T19:25");
+});
+
+test("求职、合作、租房实例只带入当前节点和已有答复，等待用户确认代称与日期", async () => {
+  const { default: Form } = await import("../src/components/QimenLifeForm.tsx");
+  for (const [topicId, stepId, evidence] of [
+    ["job", "offer", "verbal"],
+    ["business", "contract", "verbal"],
+    ["rent", "deposit", "pending"],
+  ]) {
+    const { root, unmount } = mountDOM(() =>
+      Form({
+        startCase: { topicId, stepId, evidence },
+        now: () => "2026-06-17T11:30",
+        onSubmit: () => assert.fail("预填不能自动提交"),
+      }),
+    );
+    try {
+      const selects = root.querySelectorAll("select");
+      assert.equal(selects[0].value, stepId);
+      assert.equal(selects[1].value, evidence);
+      assert.equal(root.querySelector("input[required]").value, "");
+      assert.equal(root.querySelector("input[type=date]").value, "");
+      root.querySelector(".days button").click();
+      await nextTick();
+      assert.equal(
+        root.querySelector(".days button").getAttribute("aria-pressed"),
+        "true",
+      );
+    } finally {
+      unmount();
+    }
+  }
 });

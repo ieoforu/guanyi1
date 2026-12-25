@@ -1082,3 +1082,38 @@ body:has(.gy-landing dialog[open]) {
     transition: none !important;
   }
 }
+
+.gy-landing .story-picker {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 4vw, 28px);
+}
+.gy-landing .story-picker button {
+  color: var(--muted);
+  min-height: 44px;
+  min-width: 52px;
+  font: 15px var(--serif);
+  letter-spacing: 0.12em;
+}
+.gy-landing .story-picker button[aria-pressed="true"] {
+  color: var(--glint);
+}
+.gy-landing .story-picker button[aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 10px #fac266;
+  margin: 0 9px 0.22em -14px;
+}
+.gy-landing .cases h2 {
+  padding: 0 12px;
+  text-wrap: balance;
+}
+@media (max-width: 370px) {
+  .gy-landing .cases h2 {
+    font-size: 22px;
+  }
+}

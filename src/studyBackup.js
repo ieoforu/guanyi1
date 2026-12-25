@@ -16,8 +16,23 @@ export function mergeStudyBackup(current, backup) {
     throw new Error('备份格式不正确');
   }
   const notes = {...current.notes};
+  const times = {...current.times};
+  // Dates are optional in v1. An undated older backup should never appear
+  // as a new reading on the day it was imported.
+  function restoreDate(key, replace = false) {
+    const value = backup.times?.[key];
+    if (Number.isSafeInteger(value) && value > 0 && value <= 8640000000000000) {
+      if (replace || !times[key] || value > times[key]) times[key] = value;
+    } else if (replace) delete times[key];
+  }
+  for (const kind of ['saved', 'learned']) {
+    for (const id of new Set(backup[kind])) restoreDate(kind + '.' + id);
+  }
   for (const [key, value] of Object.entries(backup.notes)) {
-    if (/^(?:[1-9]|[1-5]\d|6[0-4])$/.test(key) && typeof value === 'string') notes[key] = value;
+    if (!/^(?:[1-9]|[1-5]\d|6[0-4])$/.test(key) || typeof value !== 'string') continue;
+    if (value.trim()) restoreDate('notes.' + key, value !== notes[key]);
+    else delete times['notes.' + key];
+    notes[key] = value;
   }
   const records = new Map();
   for (const record of current.records) {
@@ -30,6 +45,7 @@ export function mergeStudyBackup(current, backup) {
     saved: [...new Set([...current.saved, ...backup.saved])],
     learned: [...new Set([...current.learned, ...backup.learned])],
     notes,
+    times,
     records: [...records.values()].sort((a,b) => b.id - a.id).slice(0,200),
   };
 }

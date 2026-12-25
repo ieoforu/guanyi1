@@ -3,6 +3,33 @@ import * as stylex from "@stylexjs/stylex";
 const mobile = "@media (max-width: 760px)";
 
 const styles = stylex.create({
+  layout: {
+    display: "grid",
+    gridTemplateColumns: {
+      default: "minmax(0, 1fr) minmax(0, 1.25fr)",
+      [mobile]: "minmax(0,1fr)",
+    },
+    gap: { default: "8%", [mobile]: "0" },
+    alignItems: "start",
+  },
+  options: { display: "grid", gap: "14px", paddingBottom: "16px" },
+  primary: {
+    width: "100%",
+    minHeight: "54px",
+    paddingInline: "20px",
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundImage: "linear-gradient(109deg,#efd8aa,#ddba7e)",
+    color: "#21180c",
+    borderRadius: "3px",
+    letterSpacing: "0.06em",
+    fontSize: "16px",
+    fontWeight: 500,
+    cursor: "pointer",
+    filter: { default: "none", ":hover": "brightness(1.06)" },
+    opacity: { default: 1, ":disabled": 0.55 },
+  },
   topics: {
     display: "grid",
     gridTemplateColumns: {
@@ -16,7 +43,7 @@ const styles = stylex.create({
   days: {
     display: "flex",
     gap: "10px",
-    marginTop: "-16px",
+    marginBlock: "10px",
   },
   choice: {
     backgroundColor: { default: "transparent", ":hover": "#bc9e5a18" },
@@ -47,6 +74,9 @@ const styles = stylex.create({
 });
 
 export const sx = {
+  layout: stylex.attrs(styles.layout).class,
+  primary: stylex.attrs(styles.primary).class,
+  options: stylex.attrs(styles.options).class,
   topics: stylex.attrs(styles.topics).class,
   days: stylex.attrs(styles.days).class,
   topic: stylex.attrs(styles.choice, styles.topic).class,

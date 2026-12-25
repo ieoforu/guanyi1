@@ -1,0 +1,1032 @@
+/* One continuous page. The chapter, the catalogue and the reading column
+   share a left margin; the broad wash ends before it reaches the type. */
+.yi-book {
+  --yi-paper: #e5eee9;
+  --yi-secondary: #b8cbc6;
+  --yi-muted: #91aaa7;
+  --yi-jade: #98dfcb;
+  --yi-gold: #dbbe86;
+  --yi-rule: #99c6ba33;
+  --yi-serif:
+    "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "STSong", SimSun, serif;
+  --yi-size: 18px;
+  --yi-canon: 24px;
+  padding: 68px 0 clamp(80px, 11vh, 150px);
+  background:
+    radial-gradient(ellipse 1100px 540px at 66% 165px, #0f2423, transparent),
+    linear-gradient(#091110 0, #080f0f 860px, #080e0e 100%);
+  font:
+    16px/1.7 "PingFang SC",
+    "Noto Sans CJK SC",
+    "Microsoft YaHei",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.yi-sheet {
+  width: min(88%, 1180px);
+  margin: auto;
+}
+.yi-book[data-scale="0"] {
+  --yi-size: 16px;
+  --yi-canon: 21px;
+}
+.yi-book[data-scale="2"] {
+  --yi-size: 21px;
+  --yi-canon: 28px;
+}
+.yi-book :is(h1, h2, h3, h4) {
+  font-family: var(--yi-serif);
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--yi-paper);
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+.yi-book h2 {
+  font-size: clamp(28px, 2.8vw, 40px);
+}
+.yi-book [id^="yi-"],
+.yi-book #hex-note {
+  scroll-margin-top: 18px;
+}
+.yi-book button {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.yi-book :is(button, select, a):not(:disabled):hover,
+.yi-book button[aria-pressed="true"] {
+  color: var(--yi-jade);
+}
+.yi-book :is(button, select, a, input, textarea):focus-visible {
+  outline: 2px solid var(--yi-jade);
+  outline-offset: 3px;
+}
+.yi-book button:disabled {
+  opacity: 0.37;
+  cursor: default;
+}
+.yi-book .yi-front {
+  min-height: clamp(325px, 29.5vw, 414px);
+  padding: 42px 0;
+  align-items: flex-start;
+}
+.yi-front h1 {
+  font-size: clamp(46px, 4.8vw, 72px);
+  letter-spacing: 0.11em;
+  margin: 16px 0 13px;
+  line-height: 1.36;
+}
+.yi-front h1 span {
+  display: inline-block;
+  color: var(--yi-gold);
+  font-size: clamp(16px, 1.45vw, 22px);
+  letter-spacing: 0.23em;
+  border-left: 1px solid #b99f6b80;
+  margin-left: 24px;
+  padding-left: 25px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+.yi-front .yi-kicker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.6;
+}
+.yi-front .yi-kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+.yi-book .yi-saying {
+  font: 400 clamp(18px, 1.47vw, 22px)/1.9 var(--yi-serif);
+  letter-spacing: 0.065em;
+  color: #d2ded4;
+}
+.yi-book .yi-practice,
+.yi-book .yi-subject {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--yi-muted);
+  margin-top: 6px;
+  letter-spacing: 0.05em;
+}
+.yi-book .yi-primary {
+  margin-top: 27px;
+  padding: 0 22px;
+  gap: 22px;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  border: 1px solid #7cc4b379;
+  color: var(--yi-jade);
+  background: #84ddc309;
+}
+.yi-book .yi-primary:hover {
+  background: #84ddc320;
+}
+.yi-book .yi-art {
+  position: absolute;
+  width: 69%;
+  right: -3.3%;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: 2;
+  z-index: -1;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 32%, #000 84%, transparent),
+    linear-gradient(0deg, transparent 3%, #000 24%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.yi-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.yi-book .yi-art canvas {
+  position: absolute;
+  top: 42.43%;
+  left: 60%;
+  transform: translate(-50%, -50%);
+  width: 12.8%;
+  height: 26%;
+  filter: brightness(1.26);
+}
+.yi-path {
+  border-block: 1px solid var(--yi-rule);
+  padding: 15px 0;
+}
+.yi-book .yi-path button {
+  position: relative;
+  color: #cddbd5;
+  font: 400 16px/1.6 var(--yi-serif);
+  letter-spacing: 0.08em;
+}
+.yi-path small {
+  font:
+    italic 16px Georgia,
+    serif;
+  color: #84b9ac;
+  margin-right: 17px;
+  letter-spacing: 0.04em;
+}
+.yi-path button + button::before {
+  content: "";
+  position: absolute;
+  inset: 11px auto 11px 0;
+  border-left: 1px solid var(--yi-rule);
+}
+.yi-titlebar {
+  margin-top: clamp(50px, 6.3vw, 90px);
+  gap: 16px;
+}
+.yi-titlebar h2 small {
+  font:
+    13px/1.5 "PingFang SC",
+    sans-serif;
+  letter-spacing: 0.05em;
+  color: var(--yi-muted);
+  margin-left: 12px;
+}
+.yi-search {
+  border-bottom: 1px solid #7db4a874;
+  width: min(322px, 100%);
+  color: var(--yi-secondary);
+  gap: 12px;
+}
+.yi-book .yi-search input {
+  font: inherit;
+  font-size: 15px;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--yi-paper);
+  border-radius: 0;
+}
+.yi-book .yi-search input::placeholder {
+  color: #90a5a1;
+}
+.yi-search button,
+.yi-turn div button,
+.yi-book .yi-bookmark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+}
+.yi-filter {
+  gap: 10px 30px;
+  padding: 24px 0 17px;
+  border-bottom: 1px solid var(--yi-rule);
+}
+.yi-trigrams {
+  gap: clamp(7px, 1.4vw, 20px);
+  color: #adbfbb;
+}
+.yi-book .yi-trigrams button {
+  position: relative;
+  padding: 0 3px;
+  font-size: 15px;
+  white-space: nowrap;
+  min-width: 44px;
+}
+.yi-trigrams button span {
+  font-size: 18px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.yi-trigrams [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 1px 0;
+  border-bottom: 1px solid currentColor;
+}
+.yi-sort {
+  gap: 22px;
+  color: var(--yi-secondary);
+  font-size: 14px;
+}
+.yi-book .yi-sort select {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-width: 100px;
+  padding: 0 4px;
+  height: 44px;
+  line-height: 1.5;
+  border: none;
+  background: transparent;
+}
+.yi-book option {
+  background: #10201f;
+  color: var(--yi-paper);
+}
+.yi-result {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--yi-rule);
+  font-size: 14px;
+  color: var(--yi-secondary);
+}
+.yi-book .yi-result button,
+.yi-book .yi-empty button {
+  color: var(--yi-jade);
+}
+.yi-list {
+  column-gap: 2.6%;
+}
+.yi-entry {
+  position: relative;
+  min-width: 0;
+  border-bottom: 1px solid var(--yi-rule);
+}
+.yi-book .yi-open {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 21px);
+  width: 100%;
+  text-align: left;
+  padding: 32px 0;
+}
+.yi-index {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  font:
+    14px/1.35 Georgia,
+    serif;
+  color: var(--yi-muted);
+  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+}
+.yi-index span {
+  color: #84c5af;
+}
+.yi-book .yi-open canvas {
+  width: 39px;
+  height: 54px;
+  flex: none;
+}
+.yi-entry-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.yi-entry-copy strong {
+  font: 500 clamp(20px, 1.55vw, 24px)/1.35 var(--yi-serif);
+  letter-spacing: 0.06em;
+}
+.yi-entry-copy span {
+  font-size: 14px;
+  color: var(--yi-secondary);
+  letter-spacing: 0.09em;
+}
+.yi-entry-copy small {
+  font-size: 12px;
+  color: var(--yi-muted);
+  letter-spacing: 0.04em;
+}
+.yi-book .yi-bookmark {
+  position: absolute;
+  top: 20px;
+  right: -7px;
+  color: #86a29e;
+}
+.yi-book .yi-bookmark[aria-pressed="true"] {
+  color: var(--yi-gold);
+}
+.yi-book .yi-open:hover {
+  text-shadow: 0 0 24px #70c6b050;
+}
+.yi-empty,
+.yi-end {
+  padding: 65px 0 0;
+  text-align: center;
+  color: var(--yi-muted);
+}
+.yi-empty p {
+  margin: 15px auto;
+  font-size: 15px;
+}
+.yi-end {
+  font: 16px var(--yi-serif);
+  letter-spacing: 0.25em;
+}
+
+/* Chapter navigation and reading preferences */
+.yi-turn {
+  height: 66px;
+  position: relative;
+  z-index: 1;
+  color: var(--yi-secondary);
+  font-size: 14px;
+}
+.yi-turn div span {
+  min-width: 68px;
+  text-align: center;
+  font:
+    16px Georgia,
+    serif;
+  letter-spacing: 0.08em;
+}
+.yi-book .yi-chapter {
+  min-height: clamp(255px, 23vw, 310px);
+  padding-top: 22px;
+}
+.yi-book .yi-chapter .yi-art {
+  width: 60%;
+  right: 1%;
+  top: 47%;
+}
+.yi-book .yi-subject {
+  font: 17px/1.85 var(--yi-serif);
+  color: #c3d4ce;
+  margin-top: 0;
+  letter-spacing: 0.11em;
+}
+.yi-actions {
+  gap: 29px;
+  margin-top: 21px;
+  font-size: 14px;
+  color: #c6d5d0;
+}
+.yi-bar {
+  border-block: 1px solid var(--yi-rule);
+  padding: 7px 0;
+  gap: 10px;
+}
+.yi-tabs {
+  gap: clamp(32px, 5.2vw, 80px);
+}
+.yi-book .yi-tabs button {
+  font: 500 18px/1.5 var(--yi-serif);
+  letter-spacing: 0.09em;
+  position: relative;
+  min-height: 52px;
+}
+.yi-tabs button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--yi-jade);
+}
+.yi-prefs {
+  color: var(--yi-secondary);
+  font-size: 14px;
+  gap: 8px;
+}
+.yi-book .yi-prefs button {
+  min-width: 44px;
+}
+.yi-prefs button:first-child:nth-last-child(3) {
+  margin-right: 12px;
+}
+.yi-reading {
+  padding-top: clamp(36px, 5vw, 72px);
+  font-size: var(--yi-size);
+  color: #cbdbd6;
+}
+.yi-reading :is(p, blockquote) {
+  margin: 0;
+  line-height: 2;
+  letter-spacing: 0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.yi-reading p + p {
+  margin-top: 1.1em;
+}
+.yi-book .yi-reading blockquote {
+  font: 400 var(--yi-canon)/2.05 var(--yi-serif);
+  letter-spacing: 0.09em;
+  background: transparent;
+  color: #edf2e9;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  max-width: 34em;
+}
+.yi-reading blockquote + p {
+  margin-top: 1.28em;
+}
+.yi-reading .yi-label {
+  font: 500 0.9em/1.6 var(--yi-serif);
+  letter-spacing: 0.22em;
+  color: var(--yi-jade);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+.yi-label::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: currentColor;
+  box-shadow: 0 0 12px #86ddc979;
+}
+.yi-verses > div,
+.yi-verses > aside {
+  min-width: 0;
+}
+.yi-reading aside {
+  font-size: 0.94em;
+  color: #b8cec6;
+  position: relative;
+}
+.yi-reading aside h3 {
+  font-size: 1.28em;
+  letter-spacing: 0.035em;
+  line-height: 1.7;
+  margin-bottom: 0.64em;
+}
+.yi-reading .yi-now {
+  padding-left: clamp(24px, 3.6vw, 60px);
+  border-left: 1px solid var(--yi-rule);
+}
+.yi-reading .yi-now .yi-label {
+  font-size: 0.94em;
+  color: var(--yi-gold);
+}
+.yi-reading aside button,
+.yi-book .yi-annotate,
+.yi-book .yi-continue,
+.yi-reading footer button,
+.yi-notes button {
+  color: var(--yi-jade);
+  font-size: 15px;
+  letter-spacing: 0.075em;
+  margin-top: 12px;
+}
+.yi-book .yi-annotate {
+  font-size: 14px;
+  color: #9bc3b8;
+}
+.yi-divider {
+  border-top: 1px solid var(--yi-rule);
+  padding-top: clamp(32px, 4vw, 58px);
+  margin-top: clamp(35px, 4.2vw, 62px);
+}
+.yi-pair h3 {
+  font-size: 1.06em;
+}
+.yi-pair h3 span {
+  display: inline-block;
+  min-width: 1.5em;
+  font-size: 1.3em;
+  color: var(--yi-gold);
+  vertical-align: middle;
+}
+.yi-pair p,
+.yi-pair small {
+  font-size: 0.92em;
+  line-height: 1.9;
+  color: #b3c6c1;
+}
+.yi-pair p {
+  margin-top: 0.7em;
+}
+.yi-pair small {
+  display: block;
+  font-size: 0.85em;
+  color: #95ada6;
+}
+.yi-book .yi-reading details {
+  color: var(--yi-secondary);
+  border: 0;
+  background: none;
+  margin: 1em 0 0;
+  padding: 0;
+  line-height: 1.9;
+  font-size: 1em;
+}
+.yi-book .yi-reading summary {
+  cursor: pointer;
+  line-height: 44px;
+  font-size: 0.94em;
+  color: var(--yi-jade);
+}
+.yi-reading details p {
+  font-size: 0.95em;
+  margin-top: 0.6em;
+}
+.yi-reading details blockquote {
+  padding-top: 15px;
+}
+.yi-book .yi-continue {
+  margin-top: 30px;
+  border-bottom: 1px solid #80bfb279;
+}
+.yi-book .yi-original article {
+  max-width: 790px;
+  margin: auto;
+}
+.yi-book .yi-original .yi-verses {
+  display: block;
+}
+.yi-original .yi-label {
+  font-size: 1em;
+}
+.yi-sequence h2,
+.yi-notes label {
+  display: block;
+  color: var(--yi-paper);
+  font: 500 1.46em/1.6 var(--yi-serif);
+  margin: 0 0 0.5em;
+  letter-spacing: 0.08em;
+}
+.yi-positions {
+  width: min(100%, 525px);
+  margin-top: 24px;
+}
+.yi-book .yi-positions button {
+  display: grid;
+  place-items: center;
+  gap: 7px;
+  color: var(--yi-secondary);
+  font: 500 0.92em/1.6 var(--yi-serif);
+  padding: 8px 0;
+}
+.yi-positions i {
+  display: block;
+  width: 32px;
+  height: 3px;
+  background: var(--yi-gold);
+}
+.yi-positions i.broken {
+  background: linear-gradient(
+    to right,
+    var(--yi-gold) 43%,
+    transparent 43% 57%,
+    var(--yi-gold) 57%
+  );
+}
+.yi-small-xiang {
+  margin-top: 1.5em;
+}
+.yi-small-xiang b {
+  font: 400 0.85em/2 var(--yi-serif);
+  color: var(--yi-gold);
+  letter-spacing: 0.16em;
+}
+.yi-book .yi-small-xiang blockquote {
+  font-size: 1.09em;
+  color: #d4e2d8;
+}
+.yi-line-case {
+  margin-top: 24px;
+}
+.yi-line-case h4 {
+  font: 500 1.04em/1.75 var(--yi-serif);
+  color: var(--yi-gold);
+  margin-bottom: 0.55em;
+}
+.yi-book .yi-notes textarea {
+  display: block;
+  width: 100%;
+  margin-top: 28px;
+  min-height: 330px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--yi-rule);
+  font: 400 1em/2.35 var(--yi-serif);
+  background: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(2.35em - 1px),
+    #b2c9bc24 calc(2.35em - 1px),
+    #b2c9bc24 2.35em
+  );
+  color: var(--yi-paper);
+  padding: 0 0.4em;
+  outline-offset: 8px;
+}
+.yi-notes textarea::placeholder {
+  color: #809b92;
+}
+.yi-notes > div {
+  margin-top: 10px;
+  gap: 4px 16px;
+}
+.yi-reading .yi-source {
+  margin-top: 64px;
+  padding: 28px 0 0;
+  border-top: 1px solid var(--yi-rule);
+  color: var(--yi-muted);
+  font-size: 14px;
+  gap: 18px;
+}
+.yi-reading .yi-source p {
+  line-height: 1.8;
+  margin-top: 6px;
+}
+.yi-source a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--yi-secondary);
+  font-family: var(--yi-serif);
+}
+.yi-source a svg {
+  margin-left: 4px;
+}
+.yi-book .yi-source button,
+.yi-book .yi-notes button {
+  margin: 0;
+}
+
+@media (max-width: 1080px) {
+  .yi-sheet {
+    width: 90%;
+  }
+  .yi-book .yi-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .yi-trigrams {
+    gap: 8px;
+  }
+  .yi-book .yi-front {
+    min-height: 300px;
+  }
+  .yi-book .yi-chapter {
+    min-height: 242px;
+  }
+  .yi-front h1 span {
+    margin-left: 14px;
+    padding-left: 15px;
+  }
+  .yi-book .yi-saying {
+    max-width: 53%;
+  }
+  .yi-book .yi-practice {
+    max-width: 51%;
+  }
+  .yi-book .yi-art {
+    width: 67%;
+  }
+  .yi-path small {
+    margin-right: 9px;
+  }
+  .yi-book .yi-verses {
+    gap: 5%;
+  }
+}
+@media (max-width: 800px) {
+  .yi-book .yi-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yi-book .yi-verses {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .yi-book .yi-now {
+    padding-left: 23px;
+  }
+  .yi-book .yi-reading {
+    padding-top: 38px;
+  }
+  .yi-book .yi-pair {
+    gap: 5%;
+  }
+  .yi-book .yi-front h1 {
+    font-size: 42px;
+  }
+  .yi-book .yi-art {
+    right: -5%;
+  }
+  .yi-book .yi-chapter .yi-art {
+    right: -4%;
+  }
+  .yi-book .yi-path button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .yi-book {
+    padding-top: 61px;
+    --yi-size: 17px;
+    --yi-canon: 21px;
+  }
+  .yi-book[data-scale="0"] {
+    --yi-size: 16px;
+    --yi-canon: 19px;
+  }
+  .yi-book[data-scale="2"] {
+    --yi-size: 20px;
+    --yi-canon: 25px;
+  }
+  .yi-book .yi-front {
+    padding: 40px 0 27px;
+    min-height: 0;
+  }
+  .yi-sheet {
+    width: 88%;
+  }
+  .yi-book .yi-front h1 {
+    font-size: clamp(36px, 7.7vw, 47px);
+    letter-spacing: 0.09em;
+    margin: 20px 0 30px;
+    line-height: 1.35;
+  }
+  .yi-book .yi-front h1 span {
+    display: block;
+    border: 0;
+    margin: 9px 0 0;
+    padding: 0;
+    font-size: 16px;
+    letter-spacing: 0.18em;
+  }
+  .yi-book .yi-front .yi-kicker {
+    font-size: 12px;
+    gap: 8px;
+    letter-spacing: 0.12em;
+  }
+  .yi-front .yi-kicker::before {
+    width: 17px;
+  }
+  .yi-book .yi-art,
+  .yi-book .yi-chapter .yi-art {
+    width: 88%;
+    right: -6%;
+    top: calc(92px + 4vw);
+    transform: translateY(-50%);
+    mask-image:
+      linear-gradient(90deg, transparent 0%, #000 35%, #000 82%, transparent),
+      linear-gradient(0deg, transparent 3%, #000 24%, #000 94%, transparent);
+  }
+  .yi-book .yi-saying {
+    font-size: 17px;
+    max-width: 100%;
+    line-height: 1.8;
+  }
+  .yi-book .yi-practice {
+    font-size: 14px;
+    max-width: 100%;
+    margin-top: 8px;
+  }
+  .yi-book .yi-primary {
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .yi-book .yi-path {
+    padding: 10px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .yi-book .yi-path button {
+    text-align: left;
+    padding-left: 10px;
+    font-size: 15px;
+  }
+  .yi-path small {
+    font-size: 14px;
+  }
+  .yi-path button:nth-child(odd)::before {
+    display: none;
+  }
+  .yi-path button:nth-child(even) {
+    padding-left: 20px;
+  }
+  .yi-titlebar {
+    margin-top: 40px;
+  }
+  .yi-search {
+    width: 100%;
+  }
+  .yi-book .yi-search input {
+    font-size: 16px;
+  }
+  .yi-filter {
+    padding: 14px 0 8px;
+    gap: 2px;
+  }
+  .yi-book .yi-trigrams {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .yi-book .yi-trigrams button {
+    font-size: 14px;
+    min-width: 0;
+    padding: 6px 0;
+    display: grid;
+    align-items: center;
+    gap: 4px;
+    min-height: 56px;
+    flex: 1;
+    line-height: 1.3;
+  }
+  .yi-trigrams button span {
+    font: 16px/1 sans-serif;
+    margin-right: 0;
+  }
+  .yi-trigrams button:first-child {
+    display: block;
+    flex: 1.22;
+  }
+  .yi-book .yi-sort {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .yi-book .yi-sort select {
+    min-width: 0;
+  }
+  .yi-book .yi-entry-copy strong {
+    font-size: 18px;
+  }
+  .yi-book .yi-open {
+    padding: 26px 0 19px;
+    gap: 14px;
+  }
+  .yi-book .yi-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .yi-book .yi-tabs button {
+    font-size: 16px;
+    letter-spacing: 0.05em;
+  }
+  .yi-book .yi-tabs button svg {
+    display: none;
+  }
+  .yi-book .yi-bar {
+    padding: 0;
+    gap: 0;
+  }
+  .yi-tabs button[aria-pressed="true"]::after {
+    bottom: -1px;
+  }
+  .yi-book .yi-prefs {
+    width: 100%;
+    border-top: 1px solid var(--yi-rule);
+    gap: 0;
+    justify-content: flex-end;
+  }
+  .yi-book .yi-prefs button:first-child:nth-last-child(3) {
+    margin-right: auto;
+  }
+  .yi-book .yi-prefs button:last-child {
+    margin-right: 0;
+  }
+  .yi-book .yi-turn {
+    height: 56px;
+  }
+  .yi-book .yi-chapter {
+    padding: 15px 0 20px;
+  }
+  .yi-book .yi-chapter .yi-art {
+    top: calc(67px + 4vw);
+  }
+  .yi-book .yi-actions {
+    margin-top: 9px;
+    font-size: 14px;
+    gap: 26px;
+  }
+  .yi-book .yi-subject {
+    font-size: 16px;
+    letter-spacing: 0.06em;
+  }
+  .yi-book .yi-pair {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .yi-book .yi-reading {
+    padding-top: 30px;
+  }
+  .yi-reading .yi-now {
+    padding-left: 19px;
+  }
+  .yi-reading .yi-source {
+    margin-top: 44px;
+  }
+}
+@media (max-width: 585px) {
+  .yi-book .yi-list {
+    column-gap: 6%;
+  }
+  .yi-book .yi-open {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 20px 0;
+    gap: 12px;
+  }
+  .yi-book .yi-open canvas {
+    width: 33px;
+    height: 42px;
+    margin-left: 32px;
+  }
+  .yi-book .yi-index {
+    position: absolute;
+    left: 0;
+    top: 20px;
+  }
+  .yi-book .yi-bookmark {
+    right: -4px;
+    top: 10px;
+  }
+  .yi-book .yi-entry-copy {
+    gap: 5px;
+  }
+  .yi-book .yi-entry-copy strong {
+    letter-spacing: 0.09em;
+  }
+}
+@media (max-width: 460px) {
+  .yi-book .yi-trigrams {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .yi-book .yi-trigrams button {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .yi-book .yi-trigrams button:first-child {
+    grid-row: span 2;
+    justify-self: start;
+    width: 44px;
+  }
+}
+@media (max-width: 355px) {
+  .yi-book .yi-front h1 {
+    font-size: 32px;
+  }
+  .yi-book .yi-front .yi-kicker {
+    letter-spacing: 0.06em;
+    font-size: 11px;
+  }
+  .yi-book .yi-path button {
+    font-size: 14px;
+    letter-spacing: 0;
+    padding-left: 4px;
+  }
+  .yi-book .yi-path button:nth-child(even) {
+    padding-left: 12px;
+  }
+  .yi-book .yi-turn {
+    font-size: 13px;
+  }
+  .yi-turn div span {
+    min-width: 48px;
+  }
+  .yi-book .yi-tabs button {
+    font-size: 15px;
+  }
+  .yi-book .yi-subject {
+    font-size: 15px;
+  }
+}

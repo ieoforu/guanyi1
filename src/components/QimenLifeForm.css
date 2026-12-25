@@ -1,40 +1,307 @@
-.life[data-s-qimenlifeform] {
-  column-gap: 7%;
+.qimen-workbench .qm-page {
+  min-width: 0;
+  max-width: 1000px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.8;
+  color: #dbd5c8;
+  overflow-wrap: anywhere;
 }
-.life[data-s-qimenlifeform] > * {
+.qm-page h2,
+.qm-page .goal h3 {
+  margin: 0 0 12px;
+  font: 400 clamp(26px, 2.8vw, 36px)/1.48 var(--serif);
+  color: #f7edd8;
+  text-wrap: balance;
+}
+.qm-page p {
+  margin: 0;
+}
+.qimen-workbench .qm-page label {
+  font-size: 15px;
+  color: #d2bb95;
+  letter-spacing: 0;
+  gap: 8px;
+}
+.qimen-workbench .qm-page :is(input, textarea, select) {
+  color: #f2e9d8;
+  font-size: 16px;
+  background: #0c0d0d;
+  color-scheme: dark;
+  min-width: 0;
+  border-color: #d8b6754d;
+}
+.qm-page :is(input, textarea)::placeholder {
+  color: #9c9588;
+  font-size: 14px;
+}
+.qimen-workbench .qm-page :is(input[type="checkbox"], input[type="radio"]) {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+  accent-color: #e4c285;
+}
+.qm-page :is(.qm-case-form, .qm-scenes) p {
+  font-size: 13px;
+  color: #b3ab9d;
+}
+.life .goal p {
+  font-size: 15px;
+  text-wrap: balance;
+}
+.life .goal {
+  margin-bottom: 20px;
+}
+.life .qm-case-form {
+  min-width: 0;
+  gap: 0;
+}
+.qm-page .qm-scenes,
+.life .qm-case-form > label {
+  border-bottom: 1px solid #d8b67538;
+}
+.qm-page .qm-scenes {
+  border-top: 1px solid #d8b67538;
+}
+.qm-page .qm-scenes p {
+  padding-bottom: 12px;
+}
+.qm-scenes summary,
+.qimen-workbench .life .qm-case-form > label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5em minmax(0, 1fr);
+  min-height: 54px;
+  gap: 8px;
+  color: #c1b49c;
+  font-size: 15px;
+}
+.qimen-workbench .life .qm-case-form > label :is(input, select) {
+  border: 0;
+  padding: 7px 2px;
+  background-color: transparent;
+}
+.life option {
+  background: #121312;
+}
+.qm-page summary {
+  cursor: pointer;
+  color: #e4c285;
+  font-size: 15px;
+  padding: 14px 0;
+}
+.qm-scenes summary {
+  grid-template-columns: 5em 1fr auto;
+}
+.qm-scenes strong {
+  color: #f2e9d8;
+  font-weight: 400;
+}
+.qm-scenes summary span {
+  font-size: 14px;
+  color: #e4c285;
+}
+.qm-scenes summary span::after {
+  content: " ＋";
+}
+.qm-scenes[open] summary span::after {
+  content: " －";
+}
+.life .qm-advanced {
+  margin: 8px 0 16px;
+  border-bottom: 1px solid #d8b67538;
+}
+.qimen-workbench .life .qm-case-form p.qm-error {
+  color: #efab97;
+  margin: 0 0 12px;
+}
+.qm-primary + p {
+  margin-top: 12px;
+}
+.qm-primary > span {
+  font-size: 23px;
+  font-weight: 400;
+}
+@media (min-width: 761px) {
+  .life .qm-case-form {
+    border-top: 1px solid #d8b67538;
+  }
+}
+.qm-review fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
   min-width: 0;
 }
-.life p[data-s-qimenlifeform] {
-  font-size: 13px;
-  line-height: 1.9;
-  color: #ada28e;
+.qm-review legend,
+.qm-review aside h3 {
+  font: 400 20px/1.6 var(--serif);
+  margin: 0 0 10px;
+  padding: 0;
+  color: #ebd3a7;
 }
-.life .goal[data-s-qimenlifeform] {
-  border-left: 2px solid #cba969;
-  padding: 5px 0 5px 18px;
+.qimen-workbench .qm-review fieldset label {
+  flex-direction: row;
+  align-items: center;
+  color: #dbd5c8;
+  gap: 14px;
+  padding: 12px 0;
+  cursor: pointer;
+  border-bottom: 1px solid #d8b67538;
 }
-.life h3[data-s-qimenlifeform] {
-  font: 400 clamp(21px, 2.4vw, 29px)/1.65 var(--serif);
-  color: #e3c889;
-  margin: 0 0 8px;
+.qimen-workbench .qm-review fieldset label:has(:checked) {
+  color: #f0ce91;
 }
-.life label[data-s-qimenlifeform],
-.life input[data-s-qimenlifeform],
-.life textarea[data-s-qimenlifeform],
-.life select[data-s-qimenlifeform] {
+.qm-review :is(aside, fieldset) {
+  margin-bottom: 8px;
+}
+.qm-review aside {
+  border-top: 1px solid #d8b67538;
+  padding-top: 16px;
+  margin-top: 20px;
+}
+.qm-review p + p {
+  margin-top: 8px;
+}
+.qm-review p[role="status"] {
   font-size: 14px;
-  line-height: 1.65;
-}
-.life .qm-error[data-s-qimenlifeform] {
-  color: #efab97;
+  color: #e4c285;
+  margin: 0;
 }
 @media (max-width: 760px) {
-  .life[data-s-qimenlifeform] {
-    gap: 28px;
+  .qm-review > div:first-child {
+    margin-bottom: 24px;
   }
-  .life input[data-s-qimenlifeform],
-  .life textarea[data-s-qimenlifeform],
-  .life select[data-s-qimenlifeform] {
+}
+.qm-page .days button[aria-pressed="true"] {
+  border-color: #e4c285;
+  color: #f2cd91;
+  background-color: #bc9e5a18;
+}
+.qm-workspace .qm-page .qm-scenes > summary {
+  min-height: 54px;
+  padding-block: 10px;
+}
+.qm-workspace .qm-page .qm-scenes[open] {
+  padding-bottom: 10px;
+}
+
+.qm-workspace .qm-picker .qm-intent {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  column-gap: 6%;
+}
+.qm-workspace .qm-picker .qm-scenes summary {
+  display: none;
+}
+.qm-workspace .qm-picker .qm-scenes {
+  border: 0;
+  padding: 0;
+}
+.qm-picker .qm-pick-heading {
+  padding: 25px 0;
+  position: relative;
+  isolation: isolate;
+}
+.qm-picker .qm-pick-heading p {
+  font: 16px/1.9 var(--gy-sans);
+  color: var(--gy-quiet);
+  max-width: 17em;
+}
+.qm-picker .qm-pick-heading::after {
+  content: "";
+  position: absolute;
+  inset: -10px -5% -100px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../assets/horizon.webp") 65% 58% / cover;
+  opacity: 0.34;
+  mask-image: radial-gradient(
+    ellipse 62% 52% at 56% 58%,
+    black 2%,
+    transparent 87%
+  );
+}
+.qm-workspace .qm-picker .topics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(14px, 4vw, 38px);
+  margin: 0;
+}
+.qm-workspace .topics button :is(svg, small) {
+  display: none;
+}
+.qm-workspace .qm-picker .topics button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 20px 3px;
+  color: var(--gy-paper);
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--gy-rule);
+  font: 19px/1.5 var(--gy-song);
+}
+.qm-workspace .qm-picker .topics button svg {
+  display: block;
+  color: var(--gy-gold);
+  flex: none;
+}
+.qm-workspace .qm-picker .topics button small {
+  display: block;
+  color: var(--gy-quiet);
+  font: 13px/1.65 var(--gy-sans);
+  margin-top: 4px;
+}
+.qm-workspace .qm-picker .topics button:hover,
+.qm-workspace .qm-picker .topics button:focus-visible {
+  color: var(--gy-gold);
+  background: linear-gradient(90deg, #cb9d4c0f, transparent);
+}
+.qm-workspace .goal h3:focus {
+  outline: none;
+}
+@media (max-width: 760px) {
+  .qm-workspace .qm-picker .qm-intent {
+    display: block;
+  }
+  .qm-picker .qm-pick-heading {
+    padding: 0 0 20px;
+  }
+  .qm-picker .qm-pick-heading::after {
+    inset: -10px -5% -8px 34%;
+    opacity: 0.46;
+  }
+  .qm-picker .qm-pick-heading h2 {
+    margin-bottom: 7px;
+  }
+  .qm-picker .qm-pick-heading p {
+    font-size: 14px;
+    max-width: none;
+  }
+  .qm-workspace .qm-picker .topics button {
+    font-size: 17px;
+    gap: 10px;
+    padding: 13px 0;
+  }
+  .qm-workspace .qm-picker .topics button small {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+}
+@media (max-width: 354px) {
+  .qm-workspace .qm-picker .topics button {
     font-size: 16px;
+    gap: 6px;
+    padding: 10px 0;
+  }
+  .qm-workspace .qm-picker .topics button small {
+    font-size: 11px;
+  }
+  .qm-workspace .qm-picker .topics button svg {
+    width: 18px;
   }
 }

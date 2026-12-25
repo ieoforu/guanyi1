@@ -1,3 +1,4 @@
+import type { Example, Viewpoint } from "../perspectives";
 import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createOpening } from "../three/celestialOpening.js";
@@ -18,7 +19,7 @@ const paths = [
     panel: "ask",
     caption: "问事 · 等书面录用",
     title: "周五前，能收到书面录用通知吗？",
-    copy: "先别急着提离职。面试通过、内部审批、发出录用通知是三步。选「求职」里的「已面试，等书面录用」，到周五再核对进展。",
+    copy: "先别急着提离职。面试通过、内部审批、发出录用通知是三步。先问清审批走到哪一步，再给自己定个回看的日子。",
     quote:
       "「您好，想确认一下，目前审批到哪一步了？预计哪天能收到写明岗位和待遇的录用通知？」",
     link: "进入奇门问事",
@@ -55,6 +56,85 @@ const paths = [
     destination: "hex/20",
   },
 ] as const;
+
+const stories = [
+  {
+    id: "job",
+    label: "求职",
+    lead: "收到口头录用，",
+    question: "现在能提离职吗？",
+    readings: paths,
+  },
+  {
+    id: "rent",
+    label: "租房",
+    lead: "钥匙已经交了，",
+    question: "押金迟迟没退怎么办？",
+    readings: [
+      {
+        caption: "问事 · 退租押金",
+        title: "这笔押金能全额退回吗？",
+        copy: "交接完成后，先找出合同约定的退款期限，再把交接照片、水电结清单和押金凭证放在一起。到账前，别急着把这笔钱安排出去。",
+        quote:
+          "「您好，我们已经完成交接，想确认一下押金的退回时间。如有扣费，可以发一份明细和依据吗？」",
+        link: "按退租进度问事",
+        destination: "qimen",
+      },
+      {
+        caption: "观己 · 居住选择",
+        title: "下次租房，我最想安顿好什么？",
+        copy: "从田宅宫读起，回想上一次住得最踏实的地方。让你安心的是空间本身，还是清楚的合约和稳定的邻里关系？",
+        quote:
+          "下次看房时，除了采光和通勤，我还会问清楚日常维修由谁负责、退租时怎么交接。",
+        link: "从居住主题看命盘",
+        destination: "ziwei",
+      },
+      {
+        caption: "读卦 · 火山旅",
+        title: "「山上有火，旅。」",
+        copy: "旅卦写人在外暂居。把目光放回眼前，回想搬进来和搬出去时，哪些情况双方都亲眼见过、留下了记录？",
+        quote: "把入住清单与退租清单并排放好。哪些是新添的损伤，哪些原来就有？",
+        link: "读第五十六卦 · 火山旅",
+        destination: "hex/56",
+      },
+    ],
+  },
+  {
+    id: "business",
+    label: "合作",
+    lead: "朋友约我合作，",
+    question: "现在就开始做吗？",
+    readings: [
+      {
+        caption: "问事 · 等签约",
+        title: "合作意向能落到正式合同上吗？",
+        copy: "开始投入时间前，先对一版交付范围、验收标准和付款节点。口头说过的事，双方各写一遍，往往能发现遗漏。",
+        quote:
+          "「我把第一阶段的工作列好了。我们能一起核对一下验收条件、付款时间和签字人吗？」",
+        link: "按合作进度问事",
+        destination: "qimen",
+      },
+      {
+        caption: "观己 · 合伙关系",
+        title: "一起做事，怎样分工最自在？",
+        copy: "从官禄宫和交友宫读起。选一次合作最顺畅的经历，想想自己在做什么、对方补上了什么。",
+        quote:
+          "遇上临时改需求的情况，哪些事可以各自拍板，哪些必须两个人都同意？",
+        link: "从合作主题看命盘",
+        destination: "ziwei",
+      },
+      {
+        caption: "读卦 · 天火同人",
+        title: "「天与火，同人。」",
+        copy: "同人卦让人想到，同行要有共同的方向。把这次合作最重要的目标各自写成一句话，再交换着读。",
+        quote: "如果项目只能做好一件事，我们最想交付的东西一样吗？",
+        link: "读第十三卦 · 天火同人",
+        destination: "hex/13",
+      },
+    ],
+  },
+] as const;
+type FollowExample = (to: Viewpoint, example: Example) => void;
 
 function Glyph(props: { name: string; class?: string }) {
   return (
@@ -119,8 +199,13 @@ function Sky(props: { running: boolean }) {
   );
 }
 
-function Examples(props: { follow: (e: MouseEvent, key: string) => void }) {
+function Examples(props: {
+  onExample?: FollowExample;
+  follow: (e: MouseEvent, key: string) => void;
+}) {
   const [selected, select] = createSignal(0);
+  const [story, choose] = createSignal(0);
+  const current = () => stories[story()];
   const buttons: HTMLButtonElement[] = [];
   const move: JSX.EventHandler<HTMLButtonElement, KeyboardEvent> = (event) => {
     const count = paths.length;
@@ -152,11 +237,23 @@ function Examples(props: { follow: (e: MouseEvent, key: string) => void }) {
       class="cases"
       aria-labelledby="question"
     >
-      <p class="landing-eyebrow">生活实例 · 求职</p>
-      <h2 id="question">
-        收到口头录用，
+      <div class="story-picker" role="group" aria-label="选择生活实例">
+        <For each={stories}>
+          {(entry, i) => (
+            <button
+              type="button"
+              aria-pressed={story() === i() ? "true" : "false"}
+              onClick={() => choose(i())}
+            >
+              {entry.label}
+            </button>
+          )}
+        </For>
+      </div>
+      <h2 id="question" aria-live="polite">
+        {current().lead}
         <br class="phone-break" />
-        现在能提离职吗？
+        {current().question}
       </h2>
       <div role="tablist" class="tabs" aria-label="从三个角度看这件事">
         <For each={paths}>
@@ -180,33 +277,48 @@ function Examples(props: { follow: (e: MouseEvent, key: string) => void }) {
         </For>
       </div>
       <For each={paths}>
-        {(item, index) => (
-          <article
-            id={item.panel}
-            role="tabpanel"
-            aria-labelledby={item.tab}
-            class="panel"
-            hidden={selected() !== index()}
-          >
-            <div class="illustration">
-              <Glyph name={item.symbol} />
-              <span>{item.caption}</span>
-            </div>
-            <div class="landing-insight">
-              <h3>{item.title}</h3>
-              <p>{item.copy}</p>
-              <blockquote>{item.quote}</blockquote>
-              <a
-                class="home-link"
-                href={"#/" + item.destination}
-                onClick={(e) => props.follow(e, item.destination)}
-              >
-                {item.link}
-                <Glyph name="arr" />
-              </a>
-            </div>
-          </article>
-        )}
+        {(item, index) => {
+          const reading = () => current().readings[index()];
+          return (
+            <article
+              id={item.panel}
+              role="tabpanel"
+              aria-labelledby={item.tab}
+              class="panel"
+              hidden={selected() !== index()}
+            >
+              <div class="illustration">
+                <Glyph name={item.symbol} />
+                <span>{reading().caption}</span>
+              </div>
+              <div class="landing-insight">
+                <h3>{reading().title}</h3>
+                <p>{reading().copy}</p>
+                <blockquote>{reading().quote}</blockquote>
+                <a
+                  class="home-link"
+                  href={"#/" + reading().destination}
+                  onClick={(e) => {
+                    if (
+                      !props.onExample ||
+                      e.button ||
+                      e.metaKey ||
+                      e.ctrlKey ||
+                      e.shiftKey ||
+                      e.altKey
+                    )
+                      return props.follow(e, reading().destination);
+                    e.preventDefault();
+                    props.onExample(item.key, current().id);
+                  }}
+                >
+                  {reading().link}
+                  <Glyph name="arr" />
+                </a>
+              </div>
+            </article>
+          );
+        }}
       </For>
     </section>
   );
@@ -215,6 +327,7 @@ function Examples(props: { follow: (e: MouseEvent, key: string) => void }) {
 export default function Landing(props: {
   onNavigate: (key: string) => void;
   onReadExample: () => void;
+  onExample?: FollowExample;
 }) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const [playing, setPlaying] = createSignal(!reduce.matches);
@@ -298,7 +411,7 @@ export default function Landing(props: {
               onClick={(e) => follow(e, "notebook")}
             >
               <Glyph name="book" />
-              我的研习
+              我的观易
             </a>
           </div>
         </header>
@@ -352,7 +465,7 @@ export default function Landing(props: {
           </button>
         </div>
       </section>
-      <Examples follow={follow} />
+      <Examples follow={follow} onExample={props.onExample} />
       <footer>
         <nav class="endlinks" aria-label="延伸阅读">
           <a

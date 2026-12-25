@@ -10,6 +10,7 @@ import {
   createStore,
   snapshot,
   reconcile,
+  untrack,
 } from "solid-js";
 
 import {
@@ -20,7 +21,6 @@ import {
   Check,
   ChevronDown,
 } from "../icons";
-import InkText from "./InkText.tsx";
 import {
   QIMEN_CAST_ENABLED,
   QIMEN_PAUSED_MESSAGE,
@@ -29,14 +29,22 @@ import {
 import QimenEvidence from "./QimenEvidence.tsx";
 import QimenModernStudy from "./QimenModernStudy.tsx";
 import QimenQuestionReading from "./QimenQuestionReading.tsx";
-import QimenLifeForm from "./QimenLifeForm.tsx";
+import QimenLifeForm, { type StartCase } from "./QimenLifeForm.tsx";
+import QimenLifeReview from "./QimenLifeReview.tsx";
+import {
+  hasQimenFeedback,
+  needsQimenReview,
+  isLifeReview,
+  reviewDraft,
+  reviewLabel,
+  singleReview,
+} from "./QimenReviewModel.ts";
 import QimenLifeReport from "./QimenLifeReport.tsx";
 import QimenPlainReport from "./QimenPlainReport.tsx";
 import QimenQuestionFeedback, {
   type QuestionResults,
 } from "./QimenQuestionFeedback.tsx";
 import QimenPartnerQuestionCheck from "./QimenPartnerQuestionCheck.tsx";
-import { feedbackDraft } from "../qimenQuestionResults.js";
 import QimenIndependentReadings from "./QimenIndependentReadings.tsx";
 import QimenRuleAssessmentReview from "./QimenRuleAssessmentReview.tsx";
 import { prepareIndependentImport } from "../qimenIndependent.js";
@@ -72,28 +80,45 @@ import {
 } from "../qimen.js";
 import "./QimenWorkbench.css";
 interface WorkbenchProps {
+  startCase?: StartCase;
+  startOffer?: boolean;
+  recordId?: string;
+  archive?: boolean;
+  renderPerspectives?: (
+    topicId: string,
+    recordId: string,
+  ) => import("@solidjs/web").JSX.Element;
   onReady?: () => void;
   onHome?: () => void;
 }
 export default function QimenWorkbench(props: WorkbenchProps) {
   onSettled(() => {
     props.onReady?.();
+    if (props.recordId) {
+      const record = records().find((item) => item.id === props.recordId);
+      if (record) void openRecord(record);
+      else setNotice("当前浏览器没有这条记录。可导入之前导出的档案再查看。");
+    }
     return () => {
       openRequest++;
     };
   });
+  const [onlyAwaiting, setOnlyAwaiting] = createSignal(false);
   const [guided, setGuided] = createSignal(true),
     [resetVersion, setResetVersion] = createSignal(0),
-    [tab, setTab] = createSignal("ask"),
+    [tab, setTab] = createSignal(
+      untrack(() => (props.archive || props.recordId ? "records" : "ask")),
+    ),
     [selected, setSelected] = createSignal(5),
     [error, setError] = createSignal(""),
     [notice, setNotice] = createSignal(""),
-    [currentId, setCurrentId] = createSignal(null);
+    [currentId, setCurrentId] = createSignal<string | null>(null);
   const [busy, setBusy] = createSignal(false),
     [auditState, setAuditState] = createSignal(null);
   let importFile: HTMLInputElement,
     readingFile: HTMLInputElement,
-    professional: HTMLDetailsElement;
+    professional: HTMLDetailsElement,
+    steps: HTMLElement;
   // Enter and a click can submit in the same batch, before busy() commits.
   let inFlight = false;
   function setPending(value: boolean) {
@@ -101,16 +126,21 @@ export default function QimenWorkbench(props: WorkbenchProps) {
     setBusy(value);
   }
   let openRequest = 0;
-  function chooseTab(value) {
+  function focusStep(request: number) {
+    onSettled(() => {
+      if (request !== openRequest) return;
+      steps
+        ?.querySelector<HTMLButtonElement>('[aria-current="step"]')
+        ?.focus({ preventScroll: true });
+      scrollTo(".qm-masthead", { offset: -90, immediate: true });
+    });
+  }
+  function chooseTab(value: "ask" | "chart" | "review" | "rules" | "records") {
+    setNotice("");
+    if (value === "records") setOnlyAwaiting(false);
     const request = ++openRequest;
     setTab(value);
-    onSettled(() => {
-      if (request === openRequest)
-        scrollTo(".qm-tabs", {
-          offset: -90,
-          immediate: true,
-        });
-    });
+    focusStep(request);
   }
   const storageKey = "guanyi.qimen.records.v1";
   const load = () => {
@@ -260,8 +290,8 @@ export default function QimenWorkbench(props: WorkbenchProps) {
   }
   const stats = createMemo(() => ({
     total: records().length,
-    feedback: records().filter((r) => r.feedback?.actual).length,
-    awaiting: records().filter((r) => !r.feedback?.actual).length,
+    feedback: records().filter((r) => !needsQimenReview(r)).length,
+    awaiting: records().filter(needsQimenReview).length,
   }));
   const categoryPrompts = {
     回款: "实际到账、全额或部分、截止时间分别确认；付款意愿不等于到账。",
@@ -392,16 +422,10 @@ export default function QimenWorkbench(props: WorkbenchProps) {
         return false;
       }
       setCurrentId(record.id);
-      setFeedback(reconcile(feedbackDraft(record), "index"));
+      setFeedback(reconcile(reviewDraft(record), "index"));
       setSelected(record.report.chart.chief.starTarget);
       setTab("chart");
-      onSettled(() => {
-        if (request !== openRequest) return;
-        scrollTo("#qimen-output", {
-          offset: -90,
-          immediate: true,
-        });
-      });
+      focusStep(request);
       return true;
     } catch (e) {
       if (request === openRequest) setNotice("无法打开此记录：" + e.message);
@@ -419,17 +443,22 @@ export default function QimenWorkbench(props: WorkbenchProps) {
       if (!record) return;
       // Appending a visit clones the archive. The sealed report is unchanged,
       // so keep the displayed chart, focus and expanded evidence panels intact.
-      const archived = await appendQimenFeedback(record, draft);
+      const visit = isLifeReview(record.report)
+        ? singleReview(
+            draft.questionResults.answers[0],
+            record.report.caseInfo.deadline,
+            now().slice(0, 10),
+          )
+        : draft;
+      const archived = await appendQimenFeedback(record, visit);
       const audit = await verifyQimenRecord(archived);
       if (!records().some((r) => r.id === id)) return;
       const next = { ...archived, report: record.report };
-      // The persisted feedback adds only a timestamp. Never replace the live
-      // draft here: the reader may already be typing the next observation.
+      // Keep any edits made while the visit was being saved.
       if (currentId() === id && request === openRequest) setAuditState(audit);
       if (!save(records().map((r) => (r.id === id ? next : r)))) return;
-      setNotice(
-        "回访已追加到历史；原问题和报告未改写。保存后继续编辑的内容仍为未提交草稿。",
-      );
+      if (currentId() === id && request === openRequest)
+        setNotice("回访已保存，原问题和解读已保留。后续变化可以继续追加。");
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -566,69 +595,76 @@ export default function QimenWorkbench(props: WorkbenchProps) {
 
   return (
     <>
-      <div data-s-qimenworkbench="" data-page-shell="" class="qimen-workbench">
-        <header data-s-qimenworkbench="" class="qm-heading">
-          <span data-s-qimenworkbench="" class="origin-eyebrow">
-            {"TIME / SPACE / EVIDENCE"}
-          </span>
-          <h1 data-s-qimenworkbench="">
-            {"奇门遁甲"}
-            <span data-s-qimenworkbench="">{"。"}</span>
+      <div
+        data-s-qimenworkbench=""
+        data-page-shell=""
+        class="qimen-workbench qm-workspace"
+      >
+        <header class={["qm-masthead", sx.masthead]}>
+          <h1>
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width=".9"
+              aria-hidden="true"
+            >
+              <circle cx="24" cy="24" r="21" stroke-opacity=".48" />
+              <circle cx="24" cy="24" r="18.5" stroke-dasharray=".9 2" />
+              <path d="M12 12h24v24H12zM20 12v24M28 12v24M12 20h24M12 28h24" />
+              <path d="m24 3 21 21-21 21L3 24z" stroke-opacity=".5" />
+              <path
+                d="m24 21 3 3-3 3-3-3zM22 3l2-2 2 2-2 2zM22 45l2-2 2 2-2 2zM1 24l2-2 2 2-2 2zM43 24l2-2 2 2-2 2z"
+                fill="currentColor"
+                stroke="none"
+              />
+            </svg>
+            奇门遁甲
           </h1>
-          <p data-s-qimenworkbench="">
-            <InkText text="先定其问，后观其局。" />
-          </p>
-          <span data-s-qimenworkbench="" class="qm-profile-pill">
-            {profile.name} <i data-s-qimenworkbench="" />
-            {" 生活解读"}
-          </span>
+          <div class="qm-inline-actions">
+            <button
+              aria-pressed={tab() === "records" ? "true" : "false"}
+              onClick={() => chooseTab("records")}
+            >
+              研习档案 <Show when={records().length}>{records().length}</Show>
+            </button>
+            <button
+              aria-pressed={tab() === "rules" ? "true" : "false"}
+              onClick={() => chooseTab("rules")}
+            >
+              规则与验证
+            </button>
+          </div>
         </header>
-        <nav data-s-qimenworkbench="" aria-label="奇门工作区" class="qm-tabs">
+        <nav
+          ref={(el) => {
+            steps = el;
+          }}
+          aria-label="奇门工作区"
+          class={["qm-tabs", sx.tabs]}
+        >
           <button
-            data-s-qimenworkbench=""
-            class={{
-              active: tab() === "ask",
-            }}
-            onClick={() => {
-              chooseTab("ask");
-            }}
+            aria-current={tab() === "ask" ? "step" : undefined}
+            onClick={() => chooseTab("ask")}
           >
-            {"一 · 定其问"}
+            <span>01</span> 问事
           </button>
           <button
-            data-s-qimenworkbench=""
             disabled={!chart()}
-            class={{
-              active: tab() === "chart",
-            }}
-            onClick={() => {
-              chooseTab("chart");
-            }}
+            aria-current={tab() === "chart" ? "step" : undefined}
+            onClick={() => chooseTab("chart")}
           >
-            {"二 · 观其局"}
+            <span>02</span> 解读
           </button>
           <button
-            data-s-qimenworkbench=""
-            class={{
-              active: tab() === "rules",
-            }}
-            onClick={() => {
-              chooseTab("rules");
-            }}
+            aria-current={
+              tab() === "review" || tab() === "records" ? "step" : undefined
+            }
+            onClick={() => chooseTab(chart() ? "review" : "records")}
           >
-            {"规则与验证"}
-          </button>
-          <button
-            data-s-qimenworkbench=""
-            class={{
-              active: tab() === "records",
-            }}
-            onClick={() => {
-              chooseTab("records");
-            }}
-          >
-            {"研习档案 "}
-            <span data-s-qimenworkbench="">{String(records().length)}</span>
+            <span>03</span> 回看
           </button>
         </nav>
         <Show when={!QIMEN_CAST_ENABLED}>
@@ -645,7 +681,7 @@ export default function QimenWorkbench(props: WorkbenchProps) {
             </button>
           </p>
         </Show>
-        <Show when={notice()}>
+        <Show when={notice() && tab() !== "review"}>
           <p data-s-qimenworkbench="" role="status" class="qm-notice">
             {notice()}
           </p>
@@ -698,35 +734,31 @@ export default function QimenWorkbench(props: WorkbenchProps) {
               aria-label="提问方式"
               class={["qm-modes", sx.qmModes]}
             >
+              <span>{guided() ? "一次问一件事" : "自定义研习"}</span>
               <button
-                data-s-qimenworkbench=""
                 type="button"
                 disabled={busy()}
-                aria-pressed={guided() ? "true" : "false"}
                 onClick={() => {
-                  setGuided(true);
+                  setGuided((value) => !value);
                   setError("");
                   setNotice("");
                 }}
               >
-                {"生活解读"}
-              </button>
-              <button
-                data-s-qimenworkbench=""
-                type="button"
-                disabled={busy()}
-                aria-pressed={!guided() ? "true" : "false"}
-                onClick={() => {
-                  setGuided(false);
-                  setError("");
-                  setNotice("");
-                }}
-              >
-                {"自定义研习"}
+                {guided() ? "自定义研习 ↗" : "返回生活解读 ↗"}
               </button>
             </div>
             <div style={{ display: guided() ? "contents" : "none" }}>
               <QimenLifeForm
+                startCase={
+                  props.startCase ??
+                  (props.startOffer
+                    ? {
+                        topicId: "job",
+                        stepId: "offer",
+                        evidence: "verbal",
+                      }
+                    : undefined)
+                }
                 resetVersion={resetVersion()}
                 now={now}
                 busy={busy()}
@@ -1158,8 +1190,13 @@ export default function QimenWorkbench(props: WorkbenchProps) {
             </section>
           </div>
         </Show>
-        <Show when={tab() === "chart" && chart()}>
-          <section data-s-qimenworkbench="" id="qimen-output" class="qm-output">
+        <Show when={(tab() === "chart" || tab() === "review") && chart()}>
+          <section
+            data-s-qimenworkbench=""
+            id="qimen-output"
+            class="qm-output"
+            style={{ display: tab() === "chart" ? undefined : "none" }}
+          >
             <Show
               when={report().life}
               fallback={
@@ -1169,6 +1206,19 @@ export default function QimenWorkbench(props: WorkbenchProps) {
               <QimenLifeReport
                 report={report()}
                 onLocate={locatePalace}
+                perspectives={
+                  report().caseInfo.life?.topicId &&
+                  props.renderPerspectives?.(
+                    report().caseInfo.life.topicId,
+                    currentId(),
+                  )
+                }
+                onReview={() => chooseTab("review")}
+                reviewLabel={
+                  hasQimenFeedback(currentRecord())
+                    ? "查看进展 · " + reviewLabel(currentRecord())
+                    : "记录进展"
+                }
                 onExport={exportReport}
                 onAgain={() => {
                   chooseTab("ask");
@@ -1549,230 +1599,282 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                 </div>
               </Show>
             </details>
-            <section data-s-qimenworkbench="" class="qm-feedback">
-              <div data-s-qimenworkbench="">
-                <span data-s-qimenworkbench="" class="origin-eyebrow">
-                  {"04 / 结果发生后，再回看"}
-                </span>
-                <h3 data-s-qimenworkbench="">{"把真实结果留下来。"}</h3>
-                <p data-s-qimenworkbench="">
-                  {"结果和时间分开记录。"}
-                  {report().questions.some((q) => q.ruleAssessment?.issued)
-                    ? "本报告含待验证的传统规则倾向，真实事前记录与结果仍需独立核实。"
-                    : "本报告未形成已登记的事件预测。"}
-                  {"独立解读另行封存核验，不自动计算准确率。"}
-                </p>
-              </div>
-              <div data-s-qimenworkbench="">
-                <div data-s-qimenworkbench="" class="qm-form-row">
-                  <label data-s-qimenworkbench="">
-                    {"事项实际结果"}
-                    <select
-                      data-s-qimenworkbench=""
-                      value={feedback.result}
-                      onChange={($event) => {
-                        const value = $event.currentTarget.value;
-                        setFeedback((draft) => {
-                          draft.result = value;
-                        });
-                      }}
-                    >
-                      <option data-s-qimenworkbench="">{"未到期"}</option>
-                      <option data-s-qimenworkbench="">{"按期全部达成"}</option>
-                      <option data-s-qimenworkbench="">{"部分达成"}</option>
-                      <option data-s-qimenworkbench="">{"未达成"}</option>
-                      <option data-s-qimenworkbench="">{"无法核实"}</option>
-                    </select>
-                  </label>
-                  <label data-s-qimenworkbench="">
-                    {"时间结果"}
-                    <select
-                      data-s-qimenworkbench=""
-                      value={feedback.timing}
-                      onChange={($event) => {
-                        const value = $event.currentTarget.value;
-                        setFeedback((draft) => {
-                          draft.timing = value;
-                        });
-                      }}
-                    >
-                      <option data-s-qimenworkbench="">{"未核实"}</option>
-                      <option data-s-qimenworkbench="">{"期限内"}</option>
-                      <option data-s-qimenworkbench="">{"超过期限"}</option>
-                      <option data-s-qimenworkbench="">{"尚未发生"}</option>
-                    </select>
-                  </label>
-                </div>
-                <label data-s-qimenworkbench="">
-                  {"实际发生日期"}
-                  <input
-                    data-s-qimenworkbench=""
-                    value={feedback.actualDate}
-                    type="date"
-                    onInput={($event) => {
-                      const value = $event.currentTarget.value;
-                      setFeedback((draft) => {
-                        draft.actualDate = value;
-                      });
-                    }}
-                  />
-                </label>
-                <label data-s-qimenworkbench="">
-                  {"实际结果与凭证摘要"}
-                  <textarea
-                    data-s-qimenworkbench=""
-                    value={feedback.actual}
-                    maxlength="2000"
-                    rows="3"
-                    placeholder="记录实际到账、书面通知等；背景中已知的信息不计命中。"
-                    onInput={($event) => {
-                      const value = $event.currentTarget.value;
-                      setFeedback((draft) => {
-                        draft.actual = value;
-                      });
-                    }}
-                  />
-                </label>
-                <QimenQuestionFeedback
-                  results={feedback.questionResults}
-                  onChange={(index, update) =>
-                    setFeedback((draft) => {
-                      const answer = draft.questionResults?.answers[index];
-                      if (answer) update(answer);
-                    })
-                  }
-                  questions={report().questions}
-                />
-                <button
-                  data-s-qimenworkbench=""
-                  disabled={busy()}
-                  class="origin-link"
-                  onClick={saveFeedback}
-                >
-                  <Check scope={{ "data-s-qimenworkbench": "" }} size={16} />
-                  {" 保存回访"}
-                </button>
-              </div>
-            </section>
+            <Show when={!report().life}>
+              <button
+                type="button"
+                class="origin-link qm-review-link"
+                onClick={() => chooseTab("review")}
+              >
+                记录进展 →
+              </button>
+            </Show>
           </section>
+          <div style={{ display: tab() === "review" ? undefined : "none" }}>
+            <Show
+              when={isLifeReview(report())}
+              fallback={
+                <section data-s-qimenworkbench="" class="qm-feedback">
+                  <div data-s-qimenworkbench="">
+                    <span data-s-qimenworkbench="" class="origin-eyebrow">
+                      {"03 / 结果发生后，再回看"}
+                    </span>
+                    <h3 data-s-qimenworkbench="">{"把真实结果留下来。"}</h3>
+                    <p data-s-qimenworkbench="">
+                      {"结果和时间分开记录。"}
+                      {report().questions.some((q) => q.ruleAssessment?.issued)
+                        ? "本报告含待验证的传统规则倾向，真实事前记录与结果仍需独立核实。"
+                        : "本报告未形成已登记的事件预测。"}
+                      {"独立解读另行封存核验，不自动计算准确率。"}
+                    </p>
+                  </div>
+                  <div data-s-qimenworkbench="">
+                    <div data-s-qimenworkbench="" class="qm-form-row">
+                      <label data-s-qimenworkbench="">
+                        {"事项实际结果"}
+                        <select
+                          data-s-qimenworkbench=""
+                          value={feedback.result}
+                          onChange={($event) => {
+                            const value = $event.currentTarget.value;
+                            setFeedback((draft) => {
+                              draft.result = value;
+                            });
+                          }}
+                        >
+                          <option data-s-qimenworkbench="">{"未到期"}</option>
+                          <option data-s-qimenworkbench="">
+                            {"按期全部达成"}
+                          </option>
+                          <option data-s-qimenworkbench="">{"部分达成"}</option>
+                          <option data-s-qimenworkbench="">{"未达成"}</option>
+                          <option data-s-qimenworkbench="">{"无法核实"}</option>
+                        </select>
+                      </label>
+                      <label data-s-qimenworkbench="">
+                        {"时间结果"}
+                        <select
+                          data-s-qimenworkbench=""
+                          value={feedback.timing}
+                          onChange={($event) => {
+                            const value = $event.currentTarget.value;
+                            setFeedback((draft) => {
+                              draft.timing = value;
+                            });
+                          }}
+                        >
+                          <option data-s-qimenworkbench="">{"未核实"}</option>
+                          <option data-s-qimenworkbench="">{"期限内"}</option>
+                          <option data-s-qimenworkbench="">{"超过期限"}</option>
+                          <option data-s-qimenworkbench="">{"尚未发生"}</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label data-s-qimenworkbench="">
+                      {"实际发生日期"}
+                      <input
+                        data-s-qimenworkbench=""
+                        value={feedback.actualDate}
+                        type="date"
+                        onInput={($event) => {
+                          const value = $event.currentTarget.value;
+                          setFeedback((draft) => {
+                            draft.actualDate = value;
+                          });
+                        }}
+                      />
+                    </label>
+                    <label data-s-qimenworkbench="">
+                      {"实际结果与凭证摘要"}
+                      <textarea
+                        data-s-qimenworkbench=""
+                        value={feedback.actual}
+                        maxlength="2000"
+                        rows="3"
+                        placeholder="记录实际到账、书面通知等；背景中已知的信息不计命中。"
+                        onInput={($event) => {
+                          const value = $event.currentTarget.value;
+                          setFeedback((draft) => {
+                            draft.actual = value;
+                          });
+                        }}
+                      />
+                    </label>
+                    <QimenQuestionFeedback
+                      results={feedback.questionResults}
+                      onChange={(index, update) =>
+                        setFeedback((draft) => {
+                          const answer = draft.questionResults?.answers[index];
+                          if (answer) update(answer);
+                        })
+                      }
+                      questions={report().questions}
+                    />
+                    <button
+                      data-s-qimenworkbench=""
+                      disabled={busy()}
+                      class="origin-link"
+                      onClick={saveFeedback}
+                    >
+                      <Check
+                        scope={{ "data-s-qimenworkbench": "" }}
+                        size={16}
+                      />
+                      {" 保存回访"}
+                    </button>
+                    <p role="status">{notice()}</p>
+                    <button
+                      type="button"
+                      class="origin-link"
+                      onClick={() => chooseTab("chart")}
+                    >
+                      返回解读
+                    </button>
+                  </div>
+                </section>
+              }
+            >
+              <QimenLifeReview
+                record={currentRecord()}
+                answer={feedback.questionResults.answers[0]}
+                busy={busy()}
+                now={now}
+                status={notice()}
+                onRead={() => chooseTab("chart")}
+                onArchive={() => chooseTab("records")}
+                onSave={saveFeedback}
+                onChange={(update) => {
+                  setNotice("");
+                  setFeedback((draft) =>
+                    update(draft.questionResults.answers[0]),
+                  );
+                }}
+              />
+            </Show>
+          </div>
         </Show>
         <Show when={tab() === "rules"}>
           <QimenEvidence mode="rules" />
         </Show>
         <Show when={tab() === "records"}>
           <section data-s-qimenworkbench="" class="qm-records">
-            <div data-s-qimenworkbench="" class="qm-result-heading">
-              <div data-s-qimenworkbench="">
-                <span data-s-qimenworkbench="" class="origin-eyebrow">
-                  {"原问题 / 原始盘面 / 版本 / 后续反馈"}
-                </span>
-                <h2 data-s-qimenworkbench="">{"研习档案。"}</h2>
+            <h2>研习档案</h2>
+            <p>保存在当前浏览器。打开记录可回看原局、解读和后续进展。</p>
+            <details class="qm-tools">
+              <summary>导入、导出与核验工具</summary>
+              <div data-s-qimenworkbench="" class="qm-archive-actions">
+                <button
+                  data-s-qimenworkbench=""
+                  class="origin-link"
+                  onClick={exportArchive}
+                >
+                  <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
+                  {" 导出全部档案"}
+                </button>
+                <button
+                  data-s-qimenworkbench=""
+                  disabled={busy()}
+                  class="origin-link"
+                  onClick={() => {
+                    importFile.click();
+                  }}
+                >
+                  <Upload scope={{ "data-s-qimenworkbench": "" }} size={15} />
+                  {" 导入并核验"}
+                </button>
+                <button
+                  data-s-qimenworkbench=""
+                  disabled={busy() || !records().length}
+                  class="origin-link"
+                  onClick={exportMasked}
+                >
+                  <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
+                  {" 导出无结果研读包"}
+                </button>
+                <input
+                  data-s-qimenworkbench=""
+                  ref={(el) => {
+                    importFile = el;
+                  }}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden={true}
+                  onChange={importArchive}
+                />
+                <button
+                  data-s-qimenworkbench=""
+                  disabled={busy() || !records().length}
+                  class="origin-link"
+                  onClick={() => {
+                    readingFile.click();
+                  }}
+                >
+                  <Upload scope={{ "data-s-qimenworkbench": "" }} size={15} />
+                  {" 导入独立解读"}
+                </button>
+                <input
+                  data-s-qimenworkbench=""
+                  ref={(el) => {
+                    readingFile = el;
+                  }}
+                  type="file"
+                  accept=".json,application/json"
+                  hidden={true}
+                  onChange={importReading}
+                />
               </div>
-            </div>
-            <div data-s-qimenworkbench="" class="qm-archive-actions">
-              <button
+              <details
                 data-s-qimenworkbench=""
-                class="origin-link"
-                onClick={exportArchive}
+                class={["qm-validation-tools", sx.qmValidationTools]}
               >
-                <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
-                {" 导出全部档案"}
-              </button>
-              <button
-                data-s-qimenworkbench=""
-                disabled={busy()}
-                class="origin-link"
-                onClick={() => {
-                  importFile.click();
-                }}
-              >
-                <Upload scope={{ "data-s-qimenworkbench": "" }} size={15} />
-                {" 导入并核验"}
-              </button>
-              <button
-                data-s-qimenworkbench=""
-                disabled={busy() || !records().length}
-                class="origin-link"
-                onClick={exportMasked}
-              >
-                <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
-                {" 导出无结果研读包"}
-              </button>
-              <input
-                data-s-qimenworkbench=""
-                ref={(el) => {
-                  importFile = el;
-                }}
-                type="file"
-                accept=".json,application/json"
-                hidden={true}
-                onChange={importArchive}
-              />
-              <button
-                data-s-qimenworkbench=""
-                disabled={busy() || !records().length}
-                class="origin-link"
-                onClick={() => {
-                  readingFile.click();
-                }}
-              >
-                <Upload scope={{ "data-s-qimenworkbench": "" }} size={15} />
-                {" 导入独立解读"}
-              </button>
-              <input
-                data-s-qimenworkbench=""
-                ref={(el) => {
-                  readingFile = el;
-                }}
-                type="file"
-                accept=".json,application/json"
-                hidden={true}
-                onChange={importReading}
-              />
-            </div>
-            <details
-              data-s-qimenworkbench=""
-              class={["qm-validation-tools", sx.qmValidationTools]}
-            >
-              <summary data-s-qimenworkbench="">{"验证准备清单"}</summary>
-              <p data-s-qimenworkbench="">
+                <summary data-s-qimenworkbench="">{"验证准备清单"}</summary>
+                <p data-s-qimenworkbench="">
+                  {
+                    "按保存的方法、版本、目标和逐题标准分组，列出未判断与资料缺项。清单排除测试记录，只供核验准备。预测准确率未验证。"
+                  }
+                </p>
+                <button
+                  data-s-qimenworkbench=""
+                  disabled={busy() || !records().length}
+                  class="origin-link"
+                  onClick={exportValidationInventory}
+                >
+                  <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
+                  {" 导出验证分组清单"}
+                </button>
+              </details>
+              <p data-s-qimenworkbench="" class="qm-tiny">
                 {
-                  "按保存的方法、版本、目标和逐题标准分组，列出未判断与资料缺项；测试记录排除。清单只供核验准备，不计算命中率。"
+                  "导入前逐条核验摘要与追加历史，同编号冲突不覆盖。研读包隐藏回访结果；是否为真实前瞻记录，仍需独立核验。"
                 }
               </p>
-              <button
-                data-s-qimenworkbench=""
-                disabled={busy() || !records().length}
-                class="origin-link"
-                onClick={exportValidationInventory}
-              >
-                <Download scope={{ "data-s-qimenworkbench": "" }} size={15} />
-                {" 导出验证分组清单"}
-              </button>
             </details>
-            <p data-s-qimenworkbench="" class="qm-tiny">
-              {
-                "导入前逐条核验摘要与追加历史，同编号冲突不覆盖。研读包隐藏回访结果；是否为真实前瞻记录，仍需独立核验。"
-              }
-            </p>
             <div data-s-qimenworkbench="" class="qm-record-stats">
               <span data-s-qimenworkbench="">
-                <b data-s-qimenworkbench="">{stats().total}</b>
+                <b data-s-qimenworkbench="">{String(stats().total)}</b>
                 {"原始记录"}
               </span>
               <span data-s-qimenworkbench="">
-                <b data-s-qimenworkbench="">{stats().awaiting}</b>
+                <b data-s-qimenworkbench="">{String(stats().awaiting)}</b>
                 {"待回访"}
               </span>
               <span data-s-qimenworkbench="">
-                <b data-s-qimenworkbench="">{stats().feedback}</b>
-                {"已记录实际结果"}
-              </span>
-              <span data-s-qimenworkbench="">
-                <b data-s-qimenworkbench="">{"—"}</b>
-                {"预测准确率 · 未验证"}
+                <b data-s-qimenworkbench="">{String(stats().feedback)}</b>
+                {"已有结果"}
               </span>
             </div>
+            <Show when={records().length}>
+              <label class="qm-checkbox qm-filter">
+                <input
+                  type="checkbox"
+                  checked={onlyAwaiting()}
+                  onChange={(e) => setOnlyAwaiting(e.currentTarget.checked)}
+                />
+                只看待回访
+              </label>
+            </Show>
+            <Show when={onlyAwaiting() && !stats().awaiting}>
+              <p>当前没有待回访的记录。</p>
+            </Show>
             <Show when={!records().length}>
               <p data-s-qimenworkbench="" class="qm-empty">
                 {QIMEN_CAST_ENABLED
@@ -1780,7 +1882,11 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                   : "当前浏览器没有历史档案。可导入已导出的档案查看。"}
               </p>
             </Show>
-            <For each={records()}>
+            <For
+              each={
+                onlyAwaiting() ? records().filter(needsQimenReview) : records()
+              }
+            >
               {(r) => (
                 <button
                   data-s-qimenworkbench=""
@@ -1790,7 +1896,10 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                   }}
                 >
                   <span data-s-qimenworkbench="">
-                    {r.report.chart.input.replace("T", " ")}
+                    {reviewLabel(r)} ·{" "}
+                    {r.report.caseInfo.deadline
+                      ? r.report.caseInfo.deadline + " 回看"
+                      : "未设回看日期"}
                     {" · "}
                     {reviewReadiness(r).purpose}
                   </span>
@@ -1799,6 +1908,7 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                     {r.report.questions[0]?.question}
                   </h3>
                   <small data-s-qimenworkbench="">
+                    {r.report.chart.input.replace("T", " ")} 起局 ·{" "}
                     {r.report.reportVersion || "旧版未记录报告版本"}
                     {" · "}
                     {r.report.profile}
@@ -1811,8 +1921,6 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                   <small data-s-qimenworkbench="">
                     {"求测人："}
                     {r.report.caseInfo.asker}
-                    {" · "}
-                    {r.feedback?.result || "待回访"}
                     {r.parentId ? " · 有前序记录" : ""}
                   </small>
                   <small data-s-qimenworkbench="" class="qm-record-readiness">

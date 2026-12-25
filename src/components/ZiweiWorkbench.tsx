@@ -1,90 +1,46 @@
-import { sx } from "./ZiweiWorkbench.stylex";
-import { onSettled } from "solid-js";
-import InkText from "./InkText.tsx";
+import { Show, onSettled } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { PROFESSIONAL_TOPICS } from "../ziweiTopicCatalog.js";
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
-import ZiweiChart from "./ZiweiReader.tsx";
-import { scrollTo } from "../motion";
+import ZiweiReader from "./ZiweiReader.tsx";
+import { sx } from "./ZiweiWorkbench.stylex";
 import "./ZiweiWorkbench.css";
-export default function ZiweiWorkbench(props: { onReady?: () => void }) {
+
+type WorkbenchProps = {
+  onReady?: () => void;
+  topic?: string;
+  historySaved?: number;
+  renderPerspectives?: () => JSX.Element;
+};
+
+export default function ZiweiWorkbench(props: WorkbenchProps) {
+  const topic = () =>
+    PROFESSIONAL_TOPICS.find((item) => item.id === props.topic);
   onSettled(() => {
     props.onReady?.();
   });
-  function enterChart() {
-    scrollTo("#zw-chart", {
-      offset: -90,
-    });
-  }
-
   return (
-    <>
-      <div
-        data-s-ziweiworkbench=""
-        data-page-shell=""
-        class={["zw-page", sx.zwPage]}
-      >
-        <section
-          data-s-ziweiworkbench=""
-          aria-labelledby="zw-title"
-          class={["zw-hero", sx.zwHero]}
-        >
-          <div data-s-ziweiworkbench="" class={["zw-hero-copy", sx.zwHeroCopy]}>
-            <p data-s-ziweiworkbench="" class={["zw-eyebrow", sx.zwEyebrow]}>
-              {"观易 / 紫微斗数"}
-            </p>
-            <h1 data-s-ziweiworkbench="" id="zw-title">
-              {"星河有序，"}
-              <br data-s-ziweiworkbench="" />
-              <span data-s-ziweiworkbench="">{"观照人生。"}</span>
-            </h1>
-            <p data-s-ziweiworkbench="" class={["zw-lead", sx.zwLead]}>
-              <InkText text="以星为象，以人为本。" speed={100} />
-            </p>
-            <p
-              data-s-ziweiworkbench=""
-              class={["zw-hero-description", sx.zwHeroDescription]}
-            >
-              {"从十二宫，看见人生的不同侧面。"}
-              <br data-s-ziweiworkbench="" />
-              {"循着星曜的落点，走近自己的内在世界。"}
-            </p>
-            <button
-              data-s-ziweiworkbench=""
-              type="button"
-              class={["zw-enter", sx.zwEnter]}
-              onClick={enterChart}
-            >
-              {"开启你的命盘 "}
-              <span data-s-ziweiworkbench="" aria-hidden="true">
-                {"↗"}
-              </span>
-            </button>
-            <p
-              data-s-ziweiworkbench=""
-              class={["zw-hero-footnote", sx.zwHeroFootnote]}
-            >
-              {"星河为序，人生由你。"}
-            </p>
-          </div>
-          <ZiweiOrbit
-            illuminate={true}
-            class={["zw-hero-art", sx.zwHeroArt]}
-            scope={{ "data-s-ziweiworkbench": "" }}
-          />
-          <button
-            data-s-ziweiworkbench=""
-            type="button"
-            aria-label="下滑查看紫微排盘"
-            class={["zw-scroll", sx.zwScroll]}
-            onClick={enterChart}
-          >
-            <span data-s-ziweiworkbench="">{"向下，入盘"}</span>
-            <i data-s-ziweiworkbench="" aria-hidden="true">
-              {"↓"}
-            </i>
-          </button>
-        </section>
-        <ZiweiChart />
-      </div>
-    </>
+    <div data-page-shell="" class={["zw-page", sx.page]}>
+      <header class={["zw-intro", sx.intro]}>
+        <div class={sx.copy}>
+          <p class={["zw-kicker", sx.eyebrow]}>
+            观易　·　{topic()?.name ?? "十二宫"}
+          </p>
+          <h1 id="zw-title">紫微斗数</h1>
+          <p class={sx.lead}>
+            {topic()
+              ? "排盘后，先从「" + topic().name + "」看起。"
+              : "从十二宫，读懂自己的选择。"}
+          </p>
+        </div>
+        <div class="zw-sky" aria-hidden="true">
+          <ZiweiOrbit compact illuminate />
+        </div>
+      </header>
+      <Show when={props.renderPerspectives}>
+        <div class="zw-perspectives">{props.renderPerspectives?.()}</div>
+      </Show>
+      <ZiweiReader topic={topic()?.id} historySaved={props.historySaved} />
+    </div>
   );
 }

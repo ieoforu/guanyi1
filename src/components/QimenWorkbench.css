@@ -1,18 +1,174 @@
-.qm-modes[data-s-qimenworkbench] {
-  margin: 0 0 30px;
-  border-bottom: 1px solid #a1824438;
+.qimen-workbench.qm-workspace {
+  background:
+    radial-gradient(ellipse 55% 350px at 65% 0%, #d8b6750c, transparent),
+    #080909;
+  padding: 112px max(6%, calc((100vw - 1180px) / 2)) 96px;
 }
-.qm-modes button[data-s-qimenworkbench] {
-  padding: 12px 20px;
-  min-height: 44px;
-  color: #b8a98e;
+.qm-workspace
+  :is(
+    .qm-masthead,
+    .qm-tabs,
+    .qm-modes,
+    .qm-notice,
+    .qm-professional-report,
+    .qm-records
+  ) {
+  max-width: 1000px;
+  margin-inline: auto;
+}
+.qm-masthead h1 svg {
+  color: #e4c285;
+  flex-shrink: 0;
+}
+.qm-masthead h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 clamp(23px, 2.6vw, 34px)/1.5 var(--serif);
+  letter-spacing: 0.08em;
+  color: #f7edd8;
+  margin: 0;
+}
+.qm-inline-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.qm-workspace .qm-inline-actions button,
+.qm-workspace .qm-modes button {
   background: none;
-  font: 16px var(--serif);
+  font-size: 14px;
+  padding: 0;
+  min-height: 44px;
+  color: #cfbc9a;
 }
-.qm-modes button[aria-pressed="true"][data-s-qimenworkbench] {
-  color: #e7c788;
-  border-bottom: 2px solid #d9b87d;
-  background: #ba965315;
+.qm-workspace .qm-inline-actions button:is(:hover, [aria-pressed="true"]),
+.qm-workspace .qm-modes button:hover {
+  color: #f3ce8c;
+}
+.qm-workspace .qm-tabs {
+  display: grid;
+  gap: 0;
+  margin-block: 18px 22px;
+  border-color: #d8b67538;
+}
+.qm-workspace .qm-tabs button {
+  color: #bcb4a4;
+  position: relative;
+  letter-spacing: 0.1em;
+  font-size: 16px;
+  padding: 12px 0;
+  min-height: 52px;
+}
+.qm-workspace .qm-tabs button:disabled {
+  opacity: 0.64;
+}
+.qm-workspace .qm-tabs button > span {
+  color: inherit;
+  font:
+    14px Georgia,
+    serif;
+  letter-spacing: 0.04em;
+  margin: 0 4px 0 0;
+}
+.qm-workspace .qm-tabs button[aria-current="step"] {
+  color: #e4c285;
+  border-bottom: 1px solid #d8b675;
+}
+.qm-workspace .qm-tabs button[aria-current="step"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  position: absolute;
+  background: #e4c285;
+  left: 50%;
+  bottom: -3.5px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.qm-workspace .qm-modes {
+  margin-bottom: 12px;
+  color: #e4c285;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.qm-workspace .qm-caption {
+  color: #e4c285;
+  font-size: 15px;
+}
+.qm-workspace .qm-review .qm-caption {
+  margin: 6px 0 16px;
+}
+.qm-workspace .qm-notice {
+  font-size: 14px;
+}
+.qm-workspace .qm-tools summary {
+  min-height: 46px;
+  color: #dfbc84;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 12px 0;
+}
+.qm-workspace .qm-record-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px 0 22px;
+  gap: 14px;
+}
+.qm-workspace .qm-record-stats span,
+.qm-workspace .qm-record small {
+  display: block;
+  font-size: 13px;
+  color: #bfb5a4;
+  line-height: 1.8;
+}
+.qm-workspace .qm-record {
+  overflow-wrap: anywhere;
+}
+.qm-workspace .qm-record > span {
+  color: #e4c285;
+  font-size: 14px;
+}
+.qm-workspace .qm-record h3 {
+  color: #f4e6cb;
+}
+.qm-workspace .qm-review-link {
+  min-height: 48px;
+  font-size: 16px;
+  color: #e4c285;
+}
+.qm-workspace .qm-record-stats b {
+  font-size: 28px;
+  line-height: 1.4;
+}
+.qm-workspace
+  :is(.qm-tabs, .qm-inline-actions, .qm-modes, .qm-page)
+  :is(button, summary):focus-visible {
+  outline: 1px solid #e4c285;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .qimen-workbench.qm-workspace {
+    padding: 80px max(5%, 16px) 110px;
+  }
+  .qm-workspace .qm-tabs {
+    margin-block: 8px 16px;
+  }
+  .qm-workspace .qm-inline-actions {
+    gap: 12px;
+  }
+  .qm-workspace .qm-masthead button {
+    font-size: 13px;
+  }
+  .qm-workspace .qm-modes {
+    margin-bottom: 6px;
+  }
+  .qm-workspace .qm-masthead h1 {
+    gap: 8px;
+  }
+  .qm-workspace .qm-masthead svg {
+    width: 32px;
+    height: 32px;
+  }
 }
 .qm-casting-paused[data-s-qimenworkbench] {
   padding: 60px 0 100px;
@@ -68,8 +224,8 @@
   padding: 18px 0 0;
 }
 .qm-professional-report > summary[data-s-qimenworkbench] {
-  color: #baa06e;
-  font-size: 13px;
+  color: #e4c285;
+  font-size: 15px;
   line-height: 2;
   cursor: pointer;
   padding: 12px 0;
@@ -77,4 +233,78 @@
 }
 .qm-professional-report[open] > summary[data-s-qimenworkbench] {
   margin-bottom: 28px;
+}
+
+.qm-workspace
+  :is(.qm-page details, .qm-tools, .qm-professional-report:not([open])) {
+  padding: 0;
+  background: none;
+  border-inline: none;
+  border-radius: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.qm-workspace .qm-masthead {
+  row-gap: 0;
+}
+.qm-workspace .qm-professional-report:not([open]) {
+  margin-inline: auto;
+}
+.qm-workspace :is(.qm-page details:not(.qm-scenes, .qm-symbols), .qm-tools) {
+  border-top: none;
+}
+.qm-workspace .qm-tools {
+  border-bottom: 1px solid #d8b67538;
+  margin-block: 6px 10px;
+}
+.qm-workspace .qm-records > h2 {
+  font: 400 clamp(26px, 2.8vw, 36px)/1.48 var(--serif);
+  color: #f7edd8;
+  margin: 0 0 8px;
+}
+.qm-workspace .qm-records > p {
+  color: #bdb6a7;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+.qm-workspace .qm-records .qm-filter {
+  color: #d8c09a;
+  min-height: 48px;
+  font-size: 14px;
+}
+.qm-workspace .qm-filter input {
+  width: 16px;
+  min-height: 0;
+  height: 16px;
+  accent-color: #e4c285;
+}
+.qm-workspace .qm-page .qm-next-step details {
+  border-bottom: 0;
+}
+.qm-workspace .qm-record {
+  padding-block: 14px 20px;
+}
+.qm-workspace .qm-professional-report:not([open]) {
+  margin-top: 18px;
+}
+.qm-workspace .qm-page blockquote {
+  background: none;
+  border-radius: 0;
+}
+@media (max-width: 350px) {
+  .qm-workspace .qm-masthead h1 {
+    font-size: 20px;
+  }
+  .qm-workspace .qm-masthead svg {
+    width: 26px;
+    height: 26px;
+  }
+  .qm-workspace .qm-masthead .qm-inline-actions {
+    gap: 8px;
+  }
+  .qm-workspace .qm-masthead button {
+    font-size: 12px;
+  }
 }

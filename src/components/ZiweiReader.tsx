@@ -7,6 +7,7 @@ import {
   For,
   Show,
   onSettled,
+  createEffect,
   createSignal,
   createStore,
   createMemo,
@@ -36,41 +37,61 @@ import {
   storeHistory,
   addHistory,
 } from "../ziweiHistory.js";
+import { PROFESSIONAL_TOPICS } from "../ziweiTopicCatalog.js";
 import { firstZiweiQueryDate } from "../ziweiPeriodBasis.js";
 import "./ZiweiReader.css";
 const ZiweiPlainReading = asyncPage(() => import("./ZiweiPlainReading.tsx"));
-export default function ZiweiReader() {
+const ZiweiInsights = asyncPage(() => import("./ZiweiInsights.tsx"));
+const levels = { self: "认识自己", explore: "探索人生", study: "深入研习" };
+type Level = keyof typeof levels;
+type ChartPacket = ReturnType<typeof buildProfessionalChart>;
+type ReaderProps = { topic?: string; historySaved?: number };
+
+export default function ZiweiReader(props: ReaderProps = {}) {
+  const incomingTopic = createMemo(() =>
+    PROFESSIONAL_TOPICS.find((item) => item.id === props.topic),
+  );
+  const initialLevel = (): Level => {
+    const id = incomingTopic()?.id;
+    return !id || id === "self"
+      ? "self"
+      : id === "review"
+        ? "study"
+        : "explore";
+  };
+  const [level, setLevel] = createSignal<Level>(initialLevel);
+  const [topicId, setTopicId] = createSignal(() =>
+    initialLevel() === "explore" ? incomingTopic().id : "career",
+  );
+  const [returnTo, setReturnTo] = createSignal<Level | null>(null);
+  const [savedAt, setSavedAt] = createSignal<number | null>(null);
+  const [saving, setSaving] = createSignal(false);
   const [form, setForm] = createStore<BirthForm>(birthDefaults());
-  const example = buildProfessionalChart({
-    ...birthDefaults(),
-    date: "1990-06-15",
-    time: "12:00",
-    gender: "男",
-    province: 110000,
-    city: 110101,
-    longitude: 116.4074,
-  });
   const natalBranch = (c) =>
     c?.chart.palaces.find((p) => p.name === "命宫")?.branchIndex ?? null;
   const [label, setLabel] = createSignal(""),
-    [remember, setRemember] = createSignal(true),
+    [remember, setRemember] = createSignal(false),
     [history, setHistory] = createSignal([]);
+  let trigger: HTMLButtonElement | undefined;
   let historyPanel!: HTMLDetailsElement,
     board: HTMLDivElement,
+    study: HTMLDivElement,
+    fields: HTMLFormElement,
     reader: HTMLDivElement;
-  const [packet, setPacket] = createSignal(example),
-    [slot, setSlot] = createSignal(example.candidates[0].id),
-    [isDemo, setIsDemo] = createSignal(true),
+  const [packet, setPacket] = createSignal<ChartPacket | null>(null),
+    [slot, setSlot] = createSignal(""),
+    [isDemo, setIsDemo] = createSignal(false),
     [error, setError] = createSignal(""),
     [notice, setNotice] = createSignal(""),
     [storageNote, setStorageNote] = createSignal("");
   const [building, setBuilding] = createSignal(false),
     [tab, setTab] = createSignal("palace"),
-    [natal, setNatal] = createSignal(natalBranch(example.candidates[0]));
+    [natal, setNatal] = createSignal<number | null>(null);
   const candidate = createMemo(() =>
     packet()?.candidates.find((c) => c.id === slot()),
   );
   const chart = createMemo(() => candidate()?.chart);
+  const saved = () => history().some((row) => row.saved === savedAt());
   const today = () =>
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Shanghai",
@@ -130,6 +151,10 @@ export default function ZiweiReader() {
 
   function reset() {
     cancel();
+    trigger = undefined;
+    setSaving(false);
+    setSavedAt(null);
+    setReturnTo(null);
     setPacket(null);
     setSlot("");
     setNatal(null);
@@ -148,6 +173,15 @@ export default function ZiweiReader() {
   }
   function demo() {
     reset();
+    const example = buildProfessionalChart({
+      ...birthDefaults(),
+      date: "1990-06-15",
+      time: "12:00",
+      gender: "男",
+      province: 110000,
+      city: 110101,
+      longitude: 116.4074,
+    });
     setIsDemo(true);
     setPacket(example);
     activate(example.candidates[0].id, false, example);
@@ -156,7 +190,9 @@ export default function ZiweiReader() {
     reset();
     setForm(() => birthDefaults());
     setLabel("");
+    setRemember(false);
     setNotice("当前资料已清空。");
+    reveal(() => fields);
   }
   function refresh() {
     try {
@@ -173,6 +209,22 @@ export default function ZiweiReader() {
       window.removeEventListener("storage", refresh);
     };
   });
+  // A saved timestamp is supplied only by an explicit pick in 我的观易.
+  createEffect(
+    () => props.historySaved,
+    (saved) => {
+      if (!saved) return;
+      try {
+        const row = readHistory(localStorage).find(
+          (item) => item.saved === saved,
+        );
+        if (row) restore(row);
+        else setStorageNote("这份排盘已移除，请重新填写出生资料。");
+      } catch {
+        setStorageNote("当前浏览器无法读取历史排盘。");
+      }
+    },
+  );
   function remove(row) {
     if (!row && !window.confirm("清空这台设备上的全部紫微排盘历史？")) return;
     try {
@@ -187,6 +239,7 @@ export default function ZiweiReader() {
         ),
       );
       setStorageNote("");
+      setNotice(row ? "已删除本机记录。" : "已清空本机历史。");
     } catch {
       setStorageNote("删除失败，请检查浏览器的存储权限。");
     }
@@ -200,16 +253,26 @@ export default function ZiweiReader() {
     setDate(now < earliest ? earliest : now);
     setTab("palace");
     setNatal(natalBranch(next));
-    if (save && remember() && !isDemo()) {
-      try {
-        setHistory(
-          addHistory(localStorage, birthRecord(snapshot(form), id, label())),
-        );
-        setStorageNote("");
-        setNotice("已保存到本机历史排盘。");
-      } catch {
-        setStorageNote("排盘成功，但浏览器未能保存记录。");
-      }
+    setSavedAt(null);
+    setSaving(false);
+    setReturnTo(null);
+    setLevel(initialLevel());
+    if (save && remember() && !isDemo()) saveChart(id);
+  }
+
+  function saveChart(id: string) {
+    try {
+      const row = birthRecord(snapshot(form), id, label());
+      if (!row) throw Error("出生资料不完整");
+      setHistory(addHistory(localStorage, row));
+      setSavedAt(row.saved);
+      setSaving(false);
+      setStorageNote("");
+      setNotice(
+        "已存本机。可在「我的观易」重新打开，在本页「历史排盘」管理和删除。",
+      );
+    } catch {
+      setStorageNote("浏览器未能保存记录，请检查存储权限。");
     }
   }
   function reveal(element: () => HTMLElement) {
@@ -241,6 +304,7 @@ export default function ZiweiReader() {
       }
       if (record || rows.length === 1)
         activate(record?.slot || rows[0].id, !record, result.packet);
+      if (record) setSavedAt(record.saved);
       reveal(() => board);
     } catch (e) {
       if (version === token) setError(e.message);
@@ -251,9 +315,54 @@ export default function ZiweiReader() {
   function restore(row) {
     setForm(() => ({ ...birthDefaults(), ...row.form }));
     setLabel(row.label);
+    setRemember(false);
     historyPanel.open = false;
     create(row);
   }
+  function switchLevel(next: Level) {
+    setReturnTo(null);
+    trigger = undefined;
+    setLevel(next);
+    reveal(() => board);
+  }
+
+  function evidence(branchIndex: number, source: HTMLButtonElement) {
+    trigger = source;
+    setReturnTo(level());
+    setLevel("study");
+    setTab("palace");
+    setNatal(branchIndex);
+    showOnBoard();
+  }
+
+  function showOnBoard() {
+    onSettled(() => {
+      const cell = study?.querySelector<HTMLButtonElement>(
+        ".zp-palace.is-selected",
+      );
+      if (cell?.isConnected) {
+        cell.focus({ preventScroll: true });
+        cell.scrollIntoView({ block: "center" });
+      } else if (study?.isConnected) {
+        study.scrollIntoView({ block: "start" });
+      }
+    });
+  }
+
+  function resumeReading() {
+    setLevel(returnTo() ?? initialLevel());
+    setReturnTo(null);
+    onSettled(() => {
+      if (!trigger?.isConnected) return;
+      trigger.focus({ preventScroll: true });
+      trigger.scrollIntoView({ block: "center" });
+    });
+  }
+  function edit() {
+    reset();
+    reveal(() => fields);
+  }
+
   function openPalace(p) {
     setTab("palace");
     setNatal(p.branchIndex);
@@ -270,24 +379,15 @@ export default function ZiweiReader() {
       <section
         data-s-ziweireader=""
         id="zw-chart"
-        aria-labelledby="zp-title"
+        aria-label="紫微排盘"
         class="zp"
       >
-        <header data-s-ziweireader="" class="zp-heading">
-          <div data-s-ziweireader="">
-            <p data-s-ziweireader="" class="zp-eyebrow">
-              {"观易 · 紫微斗数"}
-            </p>
-            <h2 data-s-ziweireader="" id="zp-title">
-              {"紫微排盘"}
-            </h2>
-          </div>
-        </header>
         <details
           data-s-ziweireader=""
           ref={(el) => {
             historyPanel = el;
           }}
+          hidden={!history().length}
           class="zr-history"
         >
           <summary data-s-ziweireader="">
@@ -357,6 +457,11 @@ export default function ZiweiReader() {
         </details>
         <form
           data-s-ziweireader=""
+          hidden={!!chart()}
+          ref={(el) => {
+            fields = el;
+          }}
+          autocomplete="off"
           class="zp-form"
           onSubmit={($event) => {
             $event.preventDefault();
@@ -392,8 +497,8 @@ export default function ZiweiReader() {
           </div>
           <p data-s-ziweireader="" class="zp-note">
             {remember()
-              ? "出生资料仅存在此浏览器，保留最近 30 份。共用设备建议取消勾选。"
-              : "本次不保存出生资料。"}
+              ? "仅保存在此浏览器，最多 30 份。可在本页「历史排盘」删除，共用设备请取消勾选。"
+              : "本次不保存，排盘后也可以再选。"}
           </p>
           <div data-s-ziweireader="" class="zp-form-actions">
             <button
@@ -434,6 +539,15 @@ export default function ZiweiReader() {
               {"清空资料"}
             </button>
           </div>
+        </form>
+        <div
+          data-s-ziweireader=""
+          ref={(el) => {
+            board = el;
+          }}
+          class="zr-board"
+          tabindex="-1"
+        >
           <Show when={error() || storageNote()}>
             <p data-s-ziweireader="" role="alert" class="zp-error">
               {error() || storageNote()}
@@ -444,351 +558,465 @@ export default function ZiweiReader() {
               {notice()}
             </p>
           </Show>
-        </form>
-        <div
-          data-s-ziweireader=""
-          ref={(el) => {
-            board = el;
-          }}
-          class="zr-board"
-        >
-          <Show when={packet()?.status === "held"}>
-            <p data-s-ziweireader="" role="alert" class="zp-message">
-              {packet().reason}
-            </p>
-          </Show>
-          <Show
-            when={
-              packet()?.invalidSamples ||
-              packet()?.unavailableCandidates?.length
-            }
-          >
-            <p data-s-ziweireader="" class="zp-note">
-              {"部分时段无法排盘，请确认出生时间。"}
-            </p>
-          </Show>
-          <Show when={packet()?.candidates.length > 1}>
-            <label
-              data-s-ziweireader=""
-              class={["zr-candidates", sx.zrCandidates]}
+          <Show when={packet()}>
+            <Show when={packet()?.status === "held"}>
+              <p data-s-ziweireader="" role="alert" class="zp-message">
+                {packet().reason}
+              </p>
+            </Show>
+            <Show
+              when={
+                packet()?.invalidSamples ||
+                packet()?.unavailableCandidates?.length
+              }
             >
-              {"这个时间有多种可能，请选择一份查看 "}
-              <select
+              <p data-s-ziweireader="" class="zp-note">
+                {"部分时段无法排盘，请确认出生时间。"}
+              </p>
+            </Show>
+            <Show when={packet()?.candidates.length > 1}>
+              <label
                 data-s-ziweireader=""
-                ref={selectValue(() => slot())}
-                onChange={($event) => {
-                  activate($event.currentTarget.value, true);
-                }}
+                class={["zr-candidates", sx.zrCandidates]}
               >
-                <option data-s-ziweireader="" disabled={true} value="">
-                  {"选择出生时段"}
-                </option>
-                <For each={packet().candidates}>
-                  {(c) => (
-                    <option data-s-ziweireader="" value={c.id}>
-                      {c.recordRangeStart.slice(0, 19).replace("T", " ")}
-                      {" · "}
-                      {c.time.hour}
-                      {" · "}
-                      {c.time.policyLabel}
-                      {" · 命宫"}
-                      {c.chart.life}
-                    </option>
-                  )}
-                </For>
-              </select>
-            </label>
-          </Show>
-          <Show when={chart()}>
-            <Group>
-              <div data-s-ziweireader="" class="zp-board-label">
-                <span data-s-ziweireader="">
-                  {isDemo() ? "示例命盘" : label() || "我的命盘"}
-                </span>
-                <span data-s-ziweireader="">
-                  {active() ? layer().label : "本命"}
-                  {"盘"}
-                </span>
-                <span data-s-ziweireader="">{"点选宫位，查看本命解读"}</span>
-              </div>
-              <div data-s-ziweireader="" class="zp-board-wrap">
-                <div
+                {"这个时间有多种可能，请选择一份查看 "}
+                <select
                   data-s-ziweireader=""
-                  role="group"
-                  aria-label="紫微十二宫命盘"
-                  class="zp-board"
+                  ref={selectValue(() => slot())}
+                  onChange={($event) => {
+                    activate($event.currentTarget.value, true);
+                    reveal(() => board);
+                  }}
                 >
-                  <For each={chart().palaces}>
-                    {(p) => (
-                      <div
-                        data-s-ziweireader=""
-                        style={{
-                          "grid-row": ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
-                          "grid-column":
-                            ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
-                        }}
-                        class="zp-palace-slot"
-                      >
-                        <button
-                          data-s-ziweireader=""
-                          type="button"
-                          data-branch-index={p.branchIndex}
-                          aria-pressed={
-                            branch() === p.branchIndex ? "true" : "false"
-                          }
-                          aria-label={identity(p).accessibleName}
-                          aria-describedby={
-                            "zr-support-" +
-                            p.branchIndex +
-                            " zr-misc-" +
-                            p.branchIndex
-                          }
-                          class={[
-                            "zp-palace",
-                            {
-                              "is-selected": branch() === p.branchIndex,
-                              "is-related": related().includes(p.branchIndex),
-                              "is-period": active()?.index === p.index,
-                            },
-                          ]}
-                          onClick={() => {
-                            openPalace(p);
-                          }}
-                        >
-                          <span data-s-ziweireader="" class="zp-palace-top">
-                            {p.ganzhi}
-                            <Show when={p.isBody}>
-                              <i data-s-ziweireader="">{"身"}</i>
-                            </Show>
-                          </span>
-                          <span data-s-ziweireader="" class="zp-major">
-                            <For each={p.majorStars}>
-                              {(s) => (
-                                <span data-s-ziweireader="" class="zp-star">
-                                  <strong data-s-ziweireader="">
-                                    {s.name}
-                                  </strong>
-                                  <small data-s-ziweireader="">
-                                    {s.brightness}
-                                  </small>
-                                  <Show when={s.mutagen}>
-                                    <b
-                                      data-s-ziweireader=""
-                                      class={"mut-" + s.mutagen}
-                                    >
-                                      {s.mutagen}
-                                    </b>
-                                  </Show>
-                                  <For each={marksFor(s)}>
-                                    {(m) => (
-                                      <em data-s-ziweireader="">
-                                        {scope() === "yearly" ? "年" : "运"}
-                                        {m.kind}
-                                      </em>
-                                    )}
-                                  </For>
-                                </span>
-                              )}
-                            </For>
-                            <Show when={!p.majorStars.length}>
-                              <small data-s-ziweireader="" class="zp-empty">
-                                {"无主星"}
-                              </small>
-                            </Show>
-                          </span>
-                          <span
-                            data-s-ziweireader=""
-                            id={"zr-support-" + p.branchIndex}
-                            class="zp-minor"
-                          >
-                            <For each={p.supportStars}>
-                              {(s) => (
-                                <span data-s-ziweireader="" class={s.type}>
-                                  <span
-                                    data-s-ziweireader=""
-                                    class="zr-star-name"
-                                  >
-                                    {s.name}
-                                    <Show when={s.brightness}>
-                                      <small data-s-ziweireader="">
-                                        {s.brightness}
-                                      </small>
-                                    </Show>
-                                  </span>
-                                  <Show when={s.mutagen}>
-                                    <b
-                                      data-s-ziweireader=""
-                                      class={"mut-" + s.mutagen}
-                                    >
-                                      {s.mutagen}
-                                    </b>
-                                  </Show>
-                                  <For each={marksFor(s)}>
-                                    {(m) => (
-                                      <em data-s-ziweireader="">
-                                        {scope() === "yearly" ? "年" : "运"}
-                                        {m.kind}
-                                      </em>
-                                    )}
-                                  </For>
-                                </span>
-                              )}
-                            </For>
-                          </span>
-                          <span
-                            data-s-ziweireader=""
-                            id={"zr-misc-" + p.branchIndex}
-                            class="zp-adjectives zr-misc"
-                          >
-                            <For each={p.adjectiveStars}>
-                              {(s) => (
-                                <span data-s-ziweireader="">
-                                  {s.name}
-                                  <Show when={s.brightness}>
-                                    <small data-s-ziweireader="">
-                                      {s.brightness}
-                                    </small>
-                                  </Show>
-                                </span>
-                              )}
-                            </For>
-                          </span>
-                          <span data-s-ziweireader="" class="zp-palace-bottom">
-                            <strong data-s-ziweireader="">
-                              {identity(p).displayName}
-                            </strong>
-                            <Show when={active()}>
-                              <span data-s-ziweireader="">
-                                {"本"}
-                                {p.name}
-                              </span>
-                            </Show>
-                            <small data-s-ziweireader="">
-                              {p.decadal.range.join("–")}
-                            </small>
-                          </span>
-                        </button>
-                      </div>
+                  <option data-s-ziweireader="" disabled={true} value="">
+                    {"选择出生时段"}
+                  </option>
+                  <For each={packet().candidates}>
+                    {(c) => (
+                      <option data-s-ziweireader="" value={c.id}>
+                        {c.recordRangeStart.slice(0, 19).replace("T", " ")}
+                        {" · "}
+                        {c.time.hour}
+                        {" · "}
+                        {c.time.policyLabel}
+                        {" · 命宫"}
+                        {c.chart.life}
+                      </option>
                     )}
                   </For>
-                  <Show when={selected()}>
-                    <ZiweiTrineLines
-                      branchIndex={branch()}
-                      related={related()}
-                      label="三方四正"
-                    />
-                  </Show>
-                  <div data-s-ziweireader="" class="zp-center">
-                    <p data-s-ziweireader="" class="zp-center-brand">
-                      {"观 易"}
-                    </p>
-                    <h3 data-s-ziweireader="">{"紫微斗数"}</h3>
-                    <p data-s-ziweireader="">
-                      {chart().gender}
-                      {"命 · "}
-                      {chart().fiveElementsClass}
-                    </p>
-                    <p data-s-ziweireader="">
-                      {candidate()
-                        .time.calculationTime.slice(0, 16)
-                        .replace("T", " ")}
-                      <br data-s-ziweireader="" />
-                      {chart().lunarDate}
-                      {" · "}
-                      {chart().time}
-                    </p>
-                    <p data-s-ziweireader="" class="zp-fourpillars">
-                      {chart().chineseDate}
-                    </p>
-                    <Show when={active()}>
-                      <p data-s-ziweireader="" class="zp-center-period">
-                        {date()}
-                        {" · "}
-                        {layer().label}
-                        <br data-s-ziweireader="" />
-                        {"虚岁 "}
-                        {query().periods.age.nominalAge}
-                      </p>
-                    </Show>
-                  </div>
-                </div>
-              </div>
-              <details data-s-ziweireader="" class="zr-levels">
-                <summary data-s-ziweireader="">
-                  {"亮度说明 · "}
-                  {chart().brightnessTable === "iztro"
-                    ? "iztro 原表"
-                    : "观易补表"}
-                </summary>
-                <Show when={chart().brightnessTable === "extended"}>
-                  <p data-s-ziweireader="">
-                    {
-                      "沿用 iztro 原有标注，按本命地支补充辅煞和杂曜。参照 destiny-core 通用表，左右取中州表，禄存取全书表。不同流派有差异，可在「更多设置」中改用原表。"
-                    }
-                  </p>
-                </Show>
-                <p data-s-ziweireader="">
-                  {
-                    "星名后的小字表示亮度。「得」指得地，「不」指不得地，「闲」指闲地。留空表示没有采用值。亮度与禄、权、科、忌分开看。"
-                  }
-                </p>
-              </details>
-              <div
-                data-s-ziweireader=""
-                ref={(el) => {
-                  reader = el;
-                }}
-                class="zr-anchor"
-              >
-                <nav
-                  data-s-ziweireader=""
-                  aria-label="解盘"
-                  class={["zr-tabs", sx.zrTabs]}
-                >
-                  <For
-                    each={Object.entries({
-                      palace: "十二宫",
-                      natal: "本命格局",
-                      decadal: "大限",
-                      yearly: "流年",
-                    })}
-                  >
-                    {([key, text]) => (
+                </select>
+              </label>
+            </Show>
+            <Show when={chart()}>
+              <Group>
+                <div class={["zr-result-bar", sx.row]}>
+                  <strong>
+                    {isDemo() ? "示例命盘" : label() || "我的命盘"}
+                  </strong>
+                  <Show when={!isDemo()}>
+                    <Show when={!saved()} fallback={<span>已存本机</span>}>
                       <button
-                        data-s-ziweireader=""
                         type="button"
-                        aria-pressed={tab() === key ? "true" : "false"}
-                        onClick={() => {
-                          changeTab(key);
-                        }}
+                        aria-expanded={saving() ? "true" : "false"}
+                        onClick={() => setSaving((value) => !value)}
                       >
-                        {text}
+                        保存到本机
+                      </button>
+                    </Show>
+                  </Show>
+                  <button type="button" onClick={edit}>
+                    {isDemo() ? "为自己排盘" : "修改资料"}
+                  </button>
+                  <Show when={!isDemo()}>
+                    <button type="button" onClick={clear}>
+                      清空资料
+                    </button>
+                  </Show>
+                </div>
+                <Show when={saving() && !isDemo() && !saved()}>
+                  <div class="zr-consent">
+                    <p>
+                      出生资料仅存在此浏览器。可在「我的观易」重新打开，在本页「历史排盘」管理和删除。共用设备请勿保存。
+                    </p>
+                    <div class={sx.row}>
+                      <input
+                        type="text"
+                        maxlength="24"
+                        aria-label="保存备注"
+                        placeholder="备注（选填）"
+                        value={label()}
+                        onInput={(e) => setLabel(e.currentTarget.value)}
+                      />
+                      <button type="button" onClick={() => saveChart(slot())}>
+                        确认保存
+                      </button>
+                      <button type="button" onClick={() => setSaving(false)}>
+                        取消
+                      </button>
+                    </div>
+                  </div>
+                </Show>
+                <nav class={["zr-modes", sx.modes]} aria-label="解读层次">
+                  <For each={Object.keys(levels) as Level[]}>
+                    {(key) => (
+                      <button
+                        type="button"
+                        aria-pressed={level() === key ? "true" : "false"}
+                        onClick={() => switchLevel(key)}
+                      >
+                        {levels[key]}
                       </button>
                     )}
                   </For>
                 </nav>
-                <ZiweiPlainReading
-                  candidate={candidate()}
-                  tab={tab()}
-                  selected={selected()}
-                  query={query()}
-                  date={date()}
-                  first={first()}
-                  hour={hour}
-                  onSelect={openPalace}
-                  onDate={($event) => {
-                    setDate($event);
-                  }}
-                  onBoard={() => {
-                    reveal(() => board);
-                  }}
-                  onTab={changeTab}
-                />
-              </div>
-              <p data-s-ziweireader="" class="zp-privacy">
-                {"解读取自传统象意，供自我观察。人生选择仍由你决定。"}
-              </p>
-            </Group>
+                <div hidden={level() === "study"}>
+                  <Show when={level() !== "study" || !!returnTo()}>
+                    <ZiweiInsights
+                      chart={chart()}
+                      mode={returnTo() ?? level()}
+                      topicId={topicId()}
+                      onTopic={setTopicId}
+                      onEvidence={evidence}
+                      onExplore={() => switchLevel("explore")}
+                    />
+                  </Show>
+                </div>
+                <Show when={level() === "study"}>
+                  <div
+                    ref={(el) => {
+                      study = el;
+                    }}
+                    class="zr-study"
+                  >
+                    <Show when={returnTo()}>
+                      <div class="zr-evidence">
+                        <button type="button" onClick={resumeReading}>
+                          ← 返回{levels[returnTo()]}
+                        </button>
+                        <Show when={selected() && scope() === "origin"}>
+                          <span role="status">
+                            已点亮{selected()?.name}
+                            {selected()?.name === "命宫" ? "" : "宫"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openPalace(selected())}
+                          >
+                            细读本宫 ↓
+                          </button>
+                        </Show>
+                      </div>
+                    </Show>
+                    <div data-s-ziweireader="" class="zp-board-label">
+                      <span data-s-ziweireader="">
+                        {active() ? layer().label : "本命"}
+                        {"盘"}
+                      </span>
+                      <span data-s-ziweireader="">
+                        {"点选宫位，查看本命解读"}
+                      </span>
+                    </div>
+                    <div data-s-ziweireader="" class="zp-board-wrap">
+                      <div
+                        data-s-ziweireader=""
+                        role="group"
+                        aria-label="紫微十二宫命盘"
+                        class="zp-board"
+                      >
+                        <For each={chart().palaces}>
+                          {(p) => (
+                            <div
+                              data-s-ziweireader=""
+                              style={{
+                                "grid-row":
+                                  ZIWEI_BRANCH_POSITIONS[p.branchIndex][0],
+                                "grid-column":
+                                  ZIWEI_BRANCH_POSITIONS[p.branchIndex][1],
+                              }}
+                              class="zp-palace-slot"
+                            >
+                              <button
+                                data-s-ziweireader=""
+                                type="button"
+                                data-branch-index={p.branchIndex}
+                                aria-pressed={
+                                  branch() === p.branchIndex ? "true" : "false"
+                                }
+                                aria-label={identity(p).accessibleName}
+                                aria-describedby={
+                                  "zr-support-" +
+                                  p.branchIndex +
+                                  " zr-misc-" +
+                                  p.branchIndex
+                                }
+                                class={[
+                                  "zp-palace",
+                                  {
+                                    "is-selected": branch() === p.branchIndex,
+                                    "is-related": related().includes(
+                                      p.branchIndex,
+                                    ),
+                                    "is-period": active()?.index === p.index,
+                                  },
+                                ]}
+                                onClick={() => {
+                                  openPalace(p);
+                                }}
+                              >
+                                <span
+                                  data-s-ziweireader=""
+                                  class="zp-palace-top"
+                                >
+                                  {p.ganzhi}
+                                  <Show when={p.isBody}>
+                                    <i data-s-ziweireader="">{"身"}</i>
+                                  </Show>
+                                </span>
+                                <span data-s-ziweireader="" class="zp-major">
+                                  <For each={p.majorStars}>
+                                    {(s) => (
+                                      <span
+                                        data-s-ziweireader=""
+                                        class="zp-star"
+                                      >
+                                        <strong data-s-ziweireader="">
+                                          {s.name}
+                                        </strong>
+                                        <small data-s-ziweireader="">
+                                          {s.brightness}
+                                        </small>
+                                        <Show when={s.mutagen}>
+                                          <b
+                                            data-s-ziweireader=""
+                                            class={"mut-" + s.mutagen}
+                                          >
+                                            {s.mutagen}
+                                          </b>
+                                        </Show>
+                                        <For each={marksFor(s)}>
+                                          {(m) => (
+                                            <em data-s-ziweireader="">
+                                              {scope() === "yearly"
+                                                ? "年"
+                                                : "运"}
+                                              {m.kind}
+                                            </em>
+                                          )}
+                                        </For>
+                                      </span>
+                                    )}
+                                  </For>
+                                  <Show when={!p.majorStars.length}>
+                                    <small
+                                      data-s-ziweireader=""
+                                      class="zp-empty"
+                                    >
+                                      {"无主星"}
+                                    </small>
+                                  </Show>
+                                </span>
+                                <span
+                                  data-s-ziweireader=""
+                                  id={"zr-support-" + p.branchIndex}
+                                  class="zp-minor"
+                                >
+                                  <For each={p.supportStars}>
+                                    {(s) => (
+                                      <span
+                                        data-s-ziweireader=""
+                                        class={s.type}
+                                      >
+                                        <span
+                                          data-s-ziweireader=""
+                                          class="zr-star-name"
+                                        >
+                                          {s.name}
+                                          <Show when={s.brightness}>
+                                            <small data-s-ziweireader="">
+                                              {s.brightness}
+                                            </small>
+                                          </Show>
+                                        </span>
+                                        <Show when={s.mutagen}>
+                                          <b
+                                            data-s-ziweireader=""
+                                            class={"mut-" + s.mutagen}
+                                          >
+                                            {s.mutagen}
+                                          </b>
+                                        </Show>
+                                        <For each={marksFor(s)}>
+                                          {(m) => (
+                                            <em data-s-ziweireader="">
+                                              {scope() === "yearly"
+                                                ? "年"
+                                                : "运"}
+                                              {m.kind}
+                                            </em>
+                                          )}
+                                        </For>
+                                      </span>
+                                    )}
+                                  </For>
+                                </span>
+                                <span
+                                  data-s-ziweireader=""
+                                  id={"zr-misc-" + p.branchIndex}
+                                  class="zp-adjectives zr-misc"
+                                >
+                                  <For each={p.adjectiveStars}>
+                                    {(s) => (
+                                      <span data-s-ziweireader="">
+                                        {s.name}
+                                        <Show when={s.brightness}>
+                                          <small data-s-ziweireader="">
+                                            {s.brightness}
+                                          </small>
+                                        </Show>
+                                      </span>
+                                    )}
+                                  </For>
+                                </span>
+                                <span
+                                  data-s-ziweireader=""
+                                  class="zp-palace-bottom"
+                                >
+                                  <strong data-s-ziweireader="">
+                                    {identity(p).displayName}
+                                  </strong>
+                                  <Show when={active()}>
+                                    <span data-s-ziweireader="">
+                                      {"本"}
+                                      {p.name}
+                                    </span>
+                                  </Show>
+                                  <small data-s-ziweireader="">
+                                    {p.decadal.range.join("–")}
+                                  </small>
+                                </span>
+                              </button>
+                            </div>
+                          )}
+                        </For>
+                        <Show when={selected()}>
+                          <ZiweiTrineLines
+                            branchIndex={branch()}
+                            related={related()}
+                            label="三方四正"
+                          />
+                        </Show>
+                        <div data-s-ziweireader="" class="zp-center">
+                          <p data-s-ziweireader="" class="zp-center-brand">
+                            {"观 易"}
+                          </p>
+                          <h3 data-s-ziweireader="">{"紫微斗数"}</h3>
+                          <p data-s-ziweireader="">
+                            {chart().gender}
+                            {"命 · "}
+                            {chart().fiveElementsClass}
+                          </p>
+                          <p data-s-ziweireader="">
+                            {candidate()
+                              .time.calculationTime.slice(0, 16)
+                              .replace("T", " ")}
+                            <br data-s-ziweireader="" />
+                            {chart().lunarDate}
+                            {" · "}
+                            {chart().time}
+                          </p>
+                          <p data-s-ziweireader="" class="zp-fourpillars">
+                            {chart().chineseDate}
+                          </p>
+                          <Show when={active()}>
+                            <p data-s-ziweireader="" class="zp-center-period">
+                              {date()}
+                              {" · "}
+                              {layer().label}
+                              <br data-s-ziweireader="" />
+                              {"虚岁 "}
+                              {query().periods.age.nominalAge}
+                            </p>
+                          </Show>
+                        </div>
+                      </div>
+                    </div>
+                    <details data-s-ziweireader="" class="zr-levels">
+                      <summary data-s-ziweireader="">
+                        {"亮度说明 · "}
+                        {chart().brightnessTable === "iztro"
+                          ? "iztro 原表"
+                          : "观易补表"}
+                      </summary>
+                      <Show when={chart().brightnessTable === "extended"}>
+                        <p data-s-ziweireader="">
+                          {
+                            "沿用 iztro 原有标注，按本命地支补充辅煞和杂曜。参照 destiny-core 通用表，左右取中州表，禄存取全书表。不同流派有差异，可在「更多设置」中改用原表。"
+                          }
+                        </p>
+                      </Show>
+                      <p data-s-ziweireader="">
+                        {
+                          "星名后的小字表示亮度。「得」指得地，「不」指不得地，「闲」指闲地。留空表示没有采用值。亮度与禄、权、科、忌分开看。"
+                        }
+                      </p>
+                    </details>
+                    <div
+                      data-s-ziweireader=""
+                      ref={(el) => {
+                        reader = el;
+                      }}
+                      class="zr-anchor"
+                    >
+                      <nav
+                        data-s-ziweireader=""
+                        aria-label="解盘"
+                        class={["zr-tabs", sx.zrTabs]}
+                      >
+                        <For
+                          each={Object.entries({
+                            palace: "十二宫",
+                            natal: "本命格局",
+                            decadal: "大限",
+                            yearly: "流年",
+                          })}
+                        >
+                          {([key, text]) => (
+                            <button
+                              data-s-ziweireader=""
+                              type="button"
+                              aria-pressed={tab() === key ? "true" : "false"}
+                              onClick={() => {
+                                changeTab(key);
+                              }}
+                            >
+                              {text}
+                            </button>
+                          )}
+                        </For>
+                      </nav>
+                      <ZiweiPlainReading
+                        candidate={candidate()}
+                        tab={tab()}
+                        selected={selected()}
+                        query={query()}
+                        date={date()}
+                        first={first()}
+                        hour={hour}
+                        onSelect={openPalace}
+                        onDate={($event) => {
+                          setDate($event);
+                        }}
+                        onBoard={showOnBoard}
+                        onTab={changeTab}
+                      />
+                    </div>
+                  </div>
+                </Show>
+                <p data-s-ziweireader="" class="zp-privacy">
+                  {"解读取自传统象意，供自我观察。人生选择仍由你决定。"}
+                </p>
+              </Group>
+            </Show>
           </Show>
         </div>
       </section>

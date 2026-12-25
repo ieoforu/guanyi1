@@ -1,0 +1,300 @@
+.gy-journal {
+  font: 16px/1.85 var(--gy-sans);
+  width: min(88%, 860px);
+  min-height: 80svh;
+  padding: 112px 0 72px;
+  margin: 0 auto;
+  color: var(--gy-paper);
+  overflow-wrap: anywhere;
+}
+.gy-journal .journal-header {
+  position: relative;
+  isolation: isolate;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--gy-rule);
+}
+.journal-vista {
+  height: 100%;
+  width: 72%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: -1;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 37%,
+    #000 91%,
+    transparent
+  );
+}
+.gy-journal .journal-header h1 {
+  font: 400 clamp(36px, 6vw, 60px)/1.35 var(--gy-song);
+  margin: 14px 0;
+  color: var(--gy-paper);
+  letter-spacing: 0.1em;
+}
+.gy-journal p {
+  margin: 0;
+  font: 15px/1.95 var(--gy-sans);
+  color: var(--gy-quiet);
+}
+.gy-journal .journal-header p {
+  color: #d1c6ad;
+  font: 17px/1.8 var(--gy-song);
+  letter-spacing: 0.08em;
+}
+.journal-status {
+  padding: 7px 0 17px;
+}
+.journal-status i {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--gy-quiet);
+  margin-right: 3px;
+}
+.journal-status i.has-visit {
+  background: var(--gy-cinnabar);
+  box-shadow: 0 0 9px #ec6143aa;
+}
+.journal-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--gy-rule);
+}
+.journal-tabs button {
+  font: 17px var(--gy-song);
+  color: var(--gy-quiet);
+  padding: 12px 0 15px;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+  background: none;
+}
+.journal-tabs button[aria-pressed="true"] {
+  color: var(--gy-gold);
+  box-shadow: 0 1px var(--gy-gold);
+}
+.journal-tabs button:hover {
+  color: var(--gy-paper);
+}
+.gy-journal .journal-progress {
+  margin-top: 20px;
+  font-size: 14px;
+}
+.journal-filters {
+  display: flex;
+  gap: clamp(14px, 5vw, 32px);
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.journal-filters button {
+  padding: 0;
+  font-size: 14px;
+  color: var(--gy-quiet);
+  min-height: 44px;
+  background: none;
+}
+.journal-filters button[aria-pressed="true"] {
+  color: var(--gy-gold);
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.journal-empty {
+  padding: clamp(32px, 5vw, 64px) 6px 30px;
+  text-align: center;
+}
+.journal-empty h2 {
+  margin: 0 0 8px;
+  color: var(--gy-paper);
+  font: 24px/1.5 var(--gy-song);
+}
+.journal-empty p {
+  max-width: 24em;
+  margin: 0 auto 10px;
+}
+.journal-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 8px;
+  color: var(--gy-quiet);
+  border-bottom: 1px solid #fff2;
+}
+.journal-search input {
+  font: 16px/1.7 var(--gy-sans);
+  border: none;
+  background: transparent;
+  color: var(--gy-paper);
+  padding: 12px 0;
+  width: 100%;
+  min-width: 0;
+}
+.journal-search input::placeholder {
+  color: #a5a29b;
+  font-size: 14px;
+}
+.journal-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.journal-date {
+  color: var(--gy-quiet);
+  font: 14px/1.75 var(--gy-song);
+  letter-spacing: 0.07em;
+  margin: 24px 0 0;
+}
+.journal-entry {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 20px;
+  gap: 16px;
+  align-items: center;
+  text-align: left;
+  padding: 20px 0;
+  color: var(--gy-paper);
+  background: none;
+  border-bottom: 1px solid #eed9ac21;
+}
+.journal-entry > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.journal-entry small {
+  color: var(--gy-accent);
+  font: 13px/1.65 var(--gy-sans);
+}
+.journal-entry strong {
+  color: var(--gy-paper);
+  font: 20px/1.55 var(--gy-song);
+  letter-spacing: 0.03em;
+}
+.journal-entry span span {
+  color: var(--gy-quiet);
+  font: 15px/1.8 var(--gy-sans);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.journal-entry > svg {
+  color: var(--gy-accent);
+}
+.journal-entry .hexagram.tiny {
+  width: 22px;
+  gap: 3px;
+}
+.journal-entry .hexagram.tiny .hex-line {
+  height: 2px;
+  gap: 3px;
+}
+.journal-entry .hexagram i {
+  background: var(--gy-accent);
+}
+.journal-entry:hover strong {
+  color: var(--gy-gold);
+}
+.journal-timeline [data-category="library"] {
+  --gy-accent: var(--gy-jade);
+}
+.journal-timeline [data-category="ziwei"] {
+  --gy-accent: var(--gy-violet);
+}
+.gy-journal .journal-backup {
+  padding: 0;
+  margin: 22px 0 0;
+  border: none;
+  border-top: 1px solid var(--gy-rule);
+  border-radius: 0;
+  background: none;
+}
+.journal-backup summary {
+  padding: 20px 0;
+  font: 17px/1.5 var(--gy-song);
+  list-style: none;
+  color: #d6cbba;
+  cursor: pointer;
+}
+.journal-backup summary::-webkit-details-marker {
+  display: none;
+}
+.journal-backup summary::after {
+  content: "＋";
+  float: right;
+  color: var(--gy-gold);
+}
+.journal-backup[open] summary::after {
+  content: "－";
+}
+.journal-backup h3 {
+  font: 19px var(--gy-song);
+  margin: 24px 0 8px;
+}
+.journal-backup p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+@media (max-width: 760px) {
+  .gy-journal {
+    padding: 82px 0 45px;
+  }
+  .gy-journal .journal-header {
+    min-height: 180px;
+  }
+  .gy-journal .journal-header h1 {
+    font-size: clamp(30px, 8vw, 40px);
+    margin: 11px 0;
+  }
+  .gy-journal .journal-header p {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .journal-vista {
+    width: 65%;
+    right: -5%;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 66%,
+      #000 95%,
+      transparent
+    );
+  }
+  .journal-status {
+    padding: 4px 0 10px;
+  }
+  .journal-status button {
+    font-size: 13px;
+  }
+  .journal-entry {
+    gap: 11px;
+    grid-template-columns: 23px minmax(0, 1fr) 18px;
+  }
+  .journal-entry strong {
+    font-size: 18px;
+  }
+}
+
+.gy-journal .journal-header {
+  background: radial-gradient(
+    ellipse 46% 90% at 80% 55%,
+    #d0a75e0c,
+    transparent
+  );
+}
+.journal-vista {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 38%, #000 89%, transparent),
+    linear-gradient(0deg, transparent, #000 18%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 550px) {
+  .journal-vista {
+    width: 76%;
+    right: -3%;
+  }
+}
