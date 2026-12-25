@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {prepareZiweiQuestion,normalizeZiweiDraft,loadZiweiDraft,saveZiweiDraft,ZIWEI_DRAFT_KEY} from '../src/ziweiPreparation.js';
 import {QIMEN_CAST_ENABLED,assertQimenCastingEnabled} from '../src/availability.js';
 
-test('奇门公开起卦开关关闭，创建入口明确拒绝新起卦',()=>{
-  assert.equal(QIMEN_CAST_ENABLED,false);
-  assert.throws(assertQimenCastingEnabled,/起卦暂时关闭/);
+test('奇门生活解读上线，公开入口与创建开关一致',()=>{
+  assert.equal(QIMEN_CAST_ENABLED,true);
+  assert.doesNotThrow(assertQimenCastingEnabled);
 });
 test('问题单保留原问题、任务和期限，两套方法不擅自生成结论',()=>{
   const packet=prepareZiweiQuestion({topic:'career',task:'event',questions:'能正式晋升吗？\r\n只有加薪算不算晋升？',period:'2027年',criterion:'正式职级变化'});

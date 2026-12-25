@@ -6,6 +6,8 @@ import {QIMEN_CAST_ENABLED,QIMEN_PAUSED_MESSAGE,assertQimenCastingEnabled} from 
 import QimenEvidence from './QimenEvidence.vue';
 import QimenModernStudy from './QimenModernStudy.vue';
 import QimenQuestionReading from './QimenQuestionReading.vue';
+import QimenLifeForm from './QimenLifeForm.vue';
+import QimenLifeReport from './QimenLifeReport.vue';
 import QimenPlainReport from './QimenPlainReport.vue';
 import QimenQuestionFeedback from './QimenQuestionFeedback.vue';
 import QimenPartnerQuestionCheck from './QimenPartnerQuestionCheck.vue';
@@ -26,6 +28,7 @@ import {scrollTo} from '../motion';
 import {QIMEN_PROFILE as profile,QIMEN_SOURCES as sources,GRID,PALACES,castQimen,makeQimenReport,explainPalace} from '../qimen';
 const emit=defineEmits(['home','cast','ready']);
 onMounted(()=>emit('ready'));
+const guided=ref(true), lifeForm=ref(null);
 const tab=ref('ask'),selected=ref(5),chart=ref(null),report=ref(null),error=ref(''),notice=ref(''),currentId=ref(null);
 const busy=ref(false),auditState=ref(null),importFile=ref(null),readingFile=ref(null);
 let openRequest=0;
@@ -54,27 +57,52 @@ watch(()=>form.value.methodCase,value=>{if(value!=='civil-job-self')form.value.n
 const feedback=ref({result:'未到期',actual:'',actualDate:'',timing:'未核实'});
 const currentCell=computed(()=>chart.value?.cells[selected.value]);
 const palaceReading=computed(()=>currentCell.value?explainPalace(currentCell.value):null);
+const professional=ref(null);
+async function locatePalace(number){
+ if(!professional.value || !GRID.includes(number))return;
+ professional.value.open=true;
+ selected.value=number;
+ await nextTick();
+ const target=professional.value?.querySelector('.qm-nine-grid button.chosen');
+ if(target){
+  target.focus({preventScroll:true});
+  scrollTo('.qm-chart-layout',{offset:-95,immediate:true});
+ }
+}
 const stats=computed(()=>({total:records.value.length,feedback:records.value.filter(r=>r.feedback?.actual).length,awaiting:records.value.filter(r=>!r.feedback?.actual).length}));
 const categoryPrompts={回款:'实际到账、全额或部分、截止时间分别确认；付款意愿不等于到账。',求职:'面试、书面录用、背调与实际入职分别确认。',合作:'意向、签约、履约、验收与最终收益分别确认。',其他:'把结果、期限与成功条件写清楚，每行只放一个问题。'};
 function selectionName(kind){const s=report.value.selection,identity=s[kind+'Identity'],label=kind==='day'?'日干':'时干';return identity?label+' '+identity.real+(identity.real!==identity.position?'（以'+identity.position+'定位）':''):label+'取用干 '+s[kind+'Stem'];}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(records.value));return true;}catch{notice.value='浏览器未能保存，当前报告仍可导出。';return false;}}
-async function build(){
+async function build(input){
  if(!QIMEN_CAST_ENABLED){error.value=QIMEN_PAUSED_MESSAGE;return;}
  assertQimenCastingEnabled();
  if(busy.value)return;busy.value=true;error.value='';notice.value='';
  const request=++openRequest;
  try{
-  if(!form.value.asker.trim())throw new Error('请填写求测人。');
-  if(!form.value.questions.trim())throw new Error('请至少写下一个要回答的问题。');
-  if(form.value.questions.split(/\n/).filter(s=>s.trim()).length>8)throw new Error('一次最多记录八个问题，请按同一事件拆分。');
-  if(form.value.progressChanged&&!form.value.progressNote.trim())throw new Error('请说明实质进展或需要更正的资料。');
-  validateQimenDeadline(form.value.deadline,form.value.date.slice(0,10));
-  const fingerprint=qimenEventFingerprint(form.value),old=records.value.find(r=>qimenEventFingerprint(r.report.caseInfo)===fingerprint);
-  if(old&&!form.value.progressChanged){const changed=(old.report.caseInfo.natalGz||'')!==(form.value.natalGz||'')||(old.report.caseInfo.methodCase||'')!==(form.value.methodCase||'')||questionCriteriaChanged(old.report.caseInfo,form.value);if(await openRecord(old))notice.value=changed?'已打开该事项已有记录；本次取用、出生年干支或成功标准不同，未回写旧档。如需更正，请勾选实质进展或资料更正并说明内容，另立关联记录。':'已打开同一问题的已有记录，保留该记录的盘面、时间和规则。';return;}
-  const date=timePrecision.value==='minute'?form.value.date.slice(0,16):form.value.date.length===16?form.value.date+':00':form.value.date;
-  const nextChart=castQimen(date),nextReport=makeQimenReport(nextChart,{...form.value,date,timePrecision:timePrecision.value});
+  if(!globalThis.crypto?.subtle||!globalThis.crypto?.randomUUID)throw new Error('请通过 HTTPS 或 localhost 打开观易，当前浏览器无法安全保存报告。');
+  if(!input.asker.trim())throw new Error('请填写求测人。');
+  if(!input.questions.trim())throw new Error('请至少写下一个要回答的问题。');
+  if(input.questions.split(/\n/).filter(s=>s.trim()).length>8)throw new Error('一次最多记录八个问题，请按同一事件拆分。');
+  if(input.progressChanged&&!input.progressNote.trim())throw new Error('请说明实质进展或需要更正的资料。');
+  validateQimenDeadline(input.deadline,input.date.slice(0,10));
+  const fingerprint=qimenEventFingerprint(input),old=records.value.find(r=>qimenEventFingerprint(r.report.caseInfo)===fingerprint);
+  if(old&&!input.progressChanged){
+   const changed=(old.report.caseInfo.situation||'')!==(input.situation||'')||
+    Boolean(input.life)!==Boolean(old.report.life)||(old.report.caseInfo.natalGz||'')!==(input.natalGz||'')||(old.report.caseInfo.methodCase||'')!==(input.methodCase||'')||
+    questionCriteriaChanged(old.report.caseInfo,input);
+   if(await openRecord(old))notice.value=changed?'已打开该事项已有记录；本次资料有变化，未覆盖旧档。如需更正，请返回提问，勾选另存并说明变化。':'已打开同一问题的已有记录，保留该记录的盘面、时间和规则。';
+   return;
+  }
+  const date=input.timePrecision==='minute'?input.date.slice(0,16):input.date.length===16?input.date+':00':input.date;
+  const nextChart=castQimen(date),nextReport=makeQimenReport(nextChart,{...input,date,timePrecision:input.timePrecision});
   const record=await sealQimenRecord({id:crypto.randomUUID(),fingerprint,parentId:old?.id||null,report:nextReport,feedback:{result:'未到期',actual:'',actualDate:'',timing:'未核实'}});
-  records.value.unshift(record);save();if(form.value.progressChanged===nextReport.caseInfo.progressChanged&&form.value.progressNote===nextReport.caseInfo.progressNote){form.value.progressChanged=false;form.value.progressNote='';}if(request===openRequest)await openRecord(record);
+  records.value.unshift(record);
+  save();
+  if(input.life)lifeForm.value?.resetProgress();
+  else if(form.value.progressChanged===nextReport.caseInfo.progressChanged&&form.value.progressNote===nextReport.caseInfo.progressNote){
+   form.value.progressChanged=false;form.value.progressNote='';
+  }
+  if(request===openRequest)await openRecord(record);
  }catch(e){error.value=e.message;}finally{busy.value=false;}
 }
 async function openRecord(record){
@@ -102,14 +130,20 @@ async function importReading(e){if(busy.value)return;const file=e.target.files?.
 
 <template>
  <div class="qimen-workbench" data-page-shell>
-  <header class="qm-heading"><span class="origin-eyebrow">TIME / SPACE / EVIDENCE</span><h1>奇门遁甲<span>。</span></h1><p><InkText text="先定其问，后观其局。" /></p><span class="qm-profile-pill">{{ profile.name }} <i></i> 规则研读版</span></header>
+  <header class="qm-heading"><span class="origin-eyebrow">TIME / SPACE / EVIDENCE</span><h1>奇门遁甲<span>。</span></h1><p><InkText text="先定其问，后观其局。" /></p><span class="qm-profile-pill">{{ profile.name }} <i></i> 生活解读</span></header>
   <nav class="qm-tabs" aria-label="奇门工作区"><button @click="chooseTab('ask')" :class="{active:tab==='ask'}">一 · 定其问</button><button @click="chooseTab('chart')" :class="{active:tab==='chart'}" :disabled="!chart">二 · 观其局</button><button @click="chooseTab('rules')" :class="{active:tab==='rules'}">规则与验证</button><button @click="chooseTab('records')" :class="{active:tab==='records'}">研习档案 <span>{{ records.length }}</span></button></nav>
   <p v-if="!QIMEN_CAST_ENABLED" class="qm-notice" role="status">{{ QIMEN_PAUSED_MESSAGE }} <button class="origin-link" @click="chooseTab('records')">查看历史档案</button></p>
   <p v-if="notice" class="qm-notice" role="status">{{ notice }}</p>
   <section v-if="tab==='ask'&&!QIMEN_CAST_ENABLED" class="qm-casting-paused" aria-labelledby="qm-paused-title"><span class="origin-eyebrow">奇门研习</span><h2 id="qm-paused-title">起卦暂时关闭。</h2><p>已有档案、原始报告与规则资料仍可查阅。</p><div><button class="origin-gold-button" @click="chooseTab('records')">查看历史档案</button><button class="origin-link" @click="chooseTab('rules')">查看规则与验证</button></div></section>
-  <section v-if="tab==='ask'&&QIMEN_CAST_ENABLED" class="qm-ask">
+  <div v-if="QIMEN_CAST_ENABLED" v-show="tab==='ask'">
+   <div class="qm-modes" role="group" aria-label="提问方式">
+    <button type="button" :disabled="busy" :aria-pressed="guided" @click="guided=true;error=notice=''">生活解读</button>
+    <button type="button" :disabled="busy" :aria-pressed="!guided" @click="guided=false;error=notice=''">自定义研习</button>
+   </div>
+   <QimenLifeForm v-show="guided" ref="lifeForm" :now="now" :busy="busy" :error="error" @edit="error=''" @submit="build" />
+  <section v-show="!guided" class="qm-ask">
    <div class="qm-form-intro"><span class="origin-eyebrow">01 / 确认同一件事</span><h2>你问的，<br>就是要回答的。</h2><p>谁问、问谁、什么事、何时为限。<br>每一个问题，都保留原来的意思。</p><div class="qm-honest-note"><b>当前开放范围</b><p>可查看基础盘、刑支与三奇入墓等条件、固定版本原文和外部核对结果。原始报告封存，回访追加；限定求职及借贷追讨组合可给待验证倾向，具体日期与其余综合判断仍待核。</p><button class="origin-link" @click="chooseTab('rules')">查看已实现的规则 <ArrowUpRight :size="14"/></button></div></div>
-   <form class="qm-case-form" @submit.prevent="build">
+   <form class="qm-case-form" @submit.prevent="build({...form,timePrecision})">
     <div class="qm-form-row"><label>求测人<input v-model="form.asker" maxlength="60" required placeholder="本人或明确的求测角色"/></label><label>相关方<span>选填</span><input v-model="form.subject" maxlength="100" placeholder="对方公司、招聘方等角色"/></label></div>
     <label>记录用途<select v-model="form.purpose"><option>研习记录</option><option>前瞻观察</option><option>回顾研读</option><option>界面测试</option></select><span>前瞻观察须在结果未知时记录；测试例不纳入后续验证。</span></label>
     <label>所问事项<select v-model="form.category"><option>回款</option><option>求职</option><option>合作</option><option>其他</option></select></label><p class="qm-field-hint">{{ categoryPrompts[form.category] }}</p>
@@ -128,9 +162,11 @@ async function importReading(e){if(busy.value)return;const file=e.target.files?.
     <p v-if="error" class="qm-error" role="alert">{{ error }}</p><button class="origin-gold-button" type="submit" :disabled="busy">{{ busy ? '正在封存' : '确认问题，起局' }} <ArrowUpRight :size="17"/></button><p class="qm-field-hint">在本机计算与保存；可导出原问题、完整盘面、版本和回访。</p>
    </form>
   </section>
+  </div>
   <section v-if="tab==='chart'&&chart" id="qimen-output" class="qm-output">
-   <QimenPlainReport :report="report" @export="exportReport"/>
-   <details class="qm-professional-report" :open="!report.questions.some(q=>q.plainAnswer)"><summary>查看排盘、规则与逐项专业依据</summary>
+   <QimenLifeReport v-if="report.life" @locate="locatePalace" :report="report" @export="exportReport" @again="chooseTab('ask')"/>
+   <QimenPlainReport v-else :report="report" @export="exportReport"/>
+   <details :key="currentId" ref="professional" class="qm-professional-report" :open="!report.questions.some(q=>q.plainAnswer)"><summary>查看排盘、规则与逐项专业依据</summary>
    <p v-if="report.caseInfo.natalGz" class="qm-tiny">本人出生年干支：{{report.caseInfo.natalGz}} · 年命与日干观察同一求职者。</p>
    <QimenEvidence :chart="chart" :report="report" :audit="auditState" :record="currentRecord"/>
    <p v-if="chart.starFuyin||chart.doorFuyin" class="qm-state-line">{{ [chart.starFuyin?'九星伏吟':'',chart.doorFuyin?'八门伏吟':''].filter(Boolean).join(' · ') }} · 位置状态，不单独判断成败</p>
@@ -147,12 +183,15 @@ async function importReading(e){if(busy.value)return;const file=e.target.files?.
     <section class="qm-feedback"><div><span class="origin-eyebrow">04 / 结果发生后，再回看</span><h3>把真实结果留下来。</h3><p>结果和时间分开记录。{{ report.questions.some(q=>q.ruleAssessment?.issued)?'本报告含待验证的传统规则倾向，真实事前记录与结果仍需独立核实。':'本报告未形成已登记的事件预测。' }}独立解读另行封存核验，不自动计算准确率。</p></div><div><div class="qm-form-row"><label>事项实际结果<select v-model="feedback.result"><option>未到期</option><option>按期全部达成</option><option>部分达成</option><option>未达成</option><option>无法核实</option></select></label><label>时间结果<select v-model="feedback.timing"><option>未核实</option><option>期限内</option><option>超过期限</option><option>尚未发生</option></select></label></div><label>实际发生日期<input v-model="feedback.actualDate" type="date"/></label><label>实际结果与凭证摘要<textarea v-model="feedback.actual" maxlength="2000" rows="3" placeholder="记录实际到账、书面通知等；背景中已知的信息不计命中。"></textarea></label><QimenQuestionFeedback :results="feedback.questionResults" :questions="report.questions"/><button class="origin-link" :disabled="busy" @click="saveFeedback"><Check :size="16"/> 保存回访</button></div></section>
   </section>
   <QimenEvidence v-if="tab==='rules'" mode="rules"/>
-  <section v-if="tab==='records'" class="qm-records"><div class="qm-result-heading"><div><span class="origin-eyebrow">原问题 / 原始盘面 / 版本 / 后续反馈</span><h2>研习档案。</h2></div></div><div class="qm-archive-actions"><button class="origin-link" @click="exportArchive"><Download :size="15"/> 导出全部档案</button><button class="origin-link" :disabled="busy" @click="importFile.click()"><Upload :size="15"/> 导入并核验</button><button class="origin-link" :disabled="busy||!records.length" @click="exportMasked"><Download :size="15"/> 导出无结果研读包</button><input ref="importFile" type="file" accept=".json,application/json" hidden @change="importArchive"/><button class="origin-link" :disabled="busy||!records.length" @click="readingFile.click()"><Upload :size="15"/> 导入独立解读</button><input ref="readingFile" type="file" accept=".json,application/json" hidden @change="importReading"/></div><details class="qm-validation-tools"><summary>验证准备清单</summary><p>按保存的方法、版本、目标和逐题标准分组，列出未判断与资料缺项；测试记录排除。清单只供核验准备，不计算命中率。</p><button class="origin-link" :disabled="busy||!records.length" @click="exportValidationInventory"><Download :size="15"/> 导出验证分组清单</button></details><p class="qm-tiny">导入前逐条核验摘要与追加历史，同编号冲突不覆盖。研读包隐藏回访结果；是否为真实前瞻记录，仍需独立核验。</p><div class="qm-record-stats"><span><b>{{ stats.total }}</b>原始记录</span><span><b>{{ stats.awaiting }}</b>待回访</span><span><b>{{ stats.feedback }}</b>已记录实际结果</span><span><b>—</b>预测准确率 · 未验证</span></div><p v-if="!records.length" class="qm-empty">{{QIMEN_CAST_ENABLED?'先确认一个问题，完成第一份起局记录。':'当前浏览器没有历史档案。可导入已导出的档案查看。'}}</p><button v-for="r in records" :key="r.id" class="qm-record" @click="openRecord(r)"><span>{{ r.report.chart.input.replace('T',' ') }} · {{ reviewReadiness(r).purpose }}</span><h3>{{ r.report.questions[0]?.question }}</h3><small>{{ r.report.reportVersion||'旧版未记录报告版本' }} · {{ r.report.profile }} · {{ r.report.chart.dun }}遁{{ r.report.chart.ju }}局</small><small>求测人：{{ r.report.caseInfo.asker }} · {{ r.feedback?.result||'待回访' }}{{ r.parentId?' · 有前序记录':'' }}</small><small class="qm-record-readiness">{{ reviewReadiness(r).state }}</small><ArrowUpRight :size="16"/></button></section>
+  <section v-if="tab==='records'" class="qm-records"><div class="qm-result-heading"><div><span class="origin-eyebrow">原问题 / 原始盘面 / 版本 / 后续反馈</span><h2>研习档案。</h2></div></div><div class="qm-archive-actions"><button class="origin-link" @click="exportArchive"><Download :size="15"/> 导出全部档案</button><button class="origin-link" :disabled="busy" @click="importFile.click()"><Upload :size="15"/> 导入并核验</button><button class="origin-link" :disabled="busy||!records.length" @click="exportMasked"><Download :size="15"/> 导出无结果研读包</button><input ref="importFile" type="file" accept=".json,application/json" hidden @change="importArchive"/><button class="origin-link" :disabled="busy||!records.length" @click="readingFile.click()"><Upload :size="15"/> 导入独立解读</button><input ref="readingFile" type="file" accept=".json,application/json" hidden @change="importReading"/></div><details class="qm-validation-tools"><summary>验证准备清单</summary><p>按保存的方法、版本、目标和逐题标准分组，列出未判断与资料缺项；测试记录排除。清单只供核验准备，不计算命中率。</p><button class="origin-link" :disabled="busy||!records.length" @click="exportValidationInventory"><Download :size="15"/> 导出验证分组清单</button></details><p class="qm-tiny">导入前逐条核验摘要与追加历史，同编号冲突不覆盖。研读包隐藏回访结果；是否为真实前瞻记录，仍需独立核验。</p><div class="qm-record-stats"><span><b>{{ stats.total }}</b>原始记录</span><span><b>{{ stats.awaiting }}</b>待回访</span><span><b>{{ stats.feedback }}</b>已记录实际结果</span><span><b>—</b>预测准确率 · 未验证</span></div><p v-if="!records.length" class="qm-empty">{{QIMEN_CAST_ENABLED?'先确认一个问题，完成第一份起局记录。':'当前浏览器没有历史档案。可导入已导出的档案查看。'}}</p><button v-for="r in records" :key="r.id" class="qm-record" @click="openRecord(r)"><span>{{ r.report.chart.input.replace('T',' ') }} · {{ reviewReadiness(r).purpose }}</span><h3>{{ r.report.life ? r.report.caseInfo.subject + " · " : "" }}{{ r.report.questions[0]?.question }}</h3><small>{{ r.report.reportVersion||'旧版未记录报告版本' }} · {{ r.report.profile }} · {{ r.report.chart.dun }}遁{{ r.report.chart.ju }}局</small><small>求测人：{{ r.report.caseInfo.asker }} · {{ r.feedback?.result||'待回访' }}{{ r.parentId?' · 有前序记录':'' }}</small><small class="qm-record-readiness">{{ reviewReadiness(r).state }}</small><ArrowUpRight :size="16"/></button></section>
   <button class="origin-link qm-return" @click="$emit('home')"><ArrowLeft :size="15"/> 返回观易</button>
  </div>
 </template>
 
 <style scoped>
+.qm-modes{display:flex;gap:6px;margin:0 0 30px;border-bottom:1px solid #a1824438}
+.qm-modes button{padding:12px 20px;min-height:44px;color:#b8a98e;background:none;font:16px var(--serif)}
+.qm-modes button[aria-pressed=true]{color:#e7c788;border-bottom:2px solid #d9b87d;background:#ba965315}
 .qm-casting-paused{padding:60px 0 100px;max-width:760px}.qm-casting-paused h2{font:400 clamp(28px,5vw,44px)/1.6 var(--serif);color:#e1d1b2;margin:20px 0}.qm-casting-paused p{font-size:16px;color:#aa9e89;line-height:2}.qm-casting-paused>div{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:30px}.qm-casting-paused button{min-height:44px}
 </style>
 

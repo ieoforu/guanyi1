@@ -1,3 +1,4 @@
+import {addLifeReading} from './qimenLife.js';
 import lunar from 'lunar-javascript';
 import {annotateQimenPlate,annotateQimenDay} from './qimenAnnotations.js';
 import {QIMEN_RULES,QIMEN_CONFLICTS} from './data/qimenRules.js';
@@ -97,20 +98,29 @@ export function makeQimenReport(chart,caseInfo){
  const dayPalaces=find(dayStem),hourPalaces=find(hourStem);
  const self=chart.cells[dayPalaces[0]],matter=chart.cells[hourPalaces[0]];
  let relation='取用位置不足，不能解释宫位关系。';
- if(self&&matter){const a=self.element,b=matter.element;relation=self.number===matter.number?'日干与时干同宫，表示两个观察点落在同一宫位。':a===b?'日干宫与时干宫五行比和。':generates(b,a)?'时干宫五行生日干宫，为宫位相生关系。':generates(a,b)?'日干宫五行生时干宫，为宫位相生关系。':controls(b,a)?'时干宫五行克日干宫，为宫位相克关系。':'日干宫五行克时干宫，为宫位相克关系。';}
+ let relationKey;
+ if(self&&matter){
+  const a=self.element,b=matter.element;
+  relationKey=self.number===matter.number?'same':a===b?'peer':generates(b,a)?'receive':generates(a,b)?'give':controls(b,a)?'constrained':'manage';
+  relation={
+   same:'日干与时干同宫，表示两个观察点落在同一宫位。',peer:'日干宫与时干宫五行比和。',
+   receive:'时干宫五行生日干宫，为宫位相生关系。',give:'日干宫五行生时干宫，为宫位相生关系。',
+   constrained:'时干宫五行克日干宫，为宫位相克关系。',manage:'日干宫五行克时干宫，为宫位相克关系。'
+  }[relationKey];
+ }
  const protocol=QIMEN_PROTOCOLS[caseInfo.category]||QIMEN_PROTOCOLS.其他;
  const modernStudy=buildModernStudy(chart,caseInfo);
  const inputTimeReview=reviewQimenInputTime(chart);
  if(caseInfo.timePrecision!==undefined&&(!['minute','second'].includes(caseInfo.timePrecision)||caseInfo.timePrecision!==inputTimeReview.precision))throw new Error('所选时间精度与起局输入不一致，请核对分钟或秒数。');
  const createdAt=new Date().toISOString(),registrationReview=reviewProspectiveChronology({createdAt,chartInput:chart.input,deadline:caseInfo.deadline});
  const research={protocol,relatedPalaces:[...new Set([...dayPalaces,...hourPalaces])],relevantSignals:[...new Set([...dayPalaces,...hourPalaces])].flatMap(n=>chart.cells[n].signals||[]),globalSignals:chart.globalSignals||[],explanation:'这些是基础观察宫与全盘的已核条件，不等同于分类用神已经核定，更不是所问事件的预测证据。'};
- return {
+ return addLifeReading({
   createdAt,inputTimeReview,registrationReview:{...registrationReview,applies:caseInfo.purpose==='前瞻观察'},reportVersion:'GY-QM-REPORT-0.2.68',profile:chart.profile,profileSnapshot:structuredClone(QIMEN_PROFILE),sourcesSnapshot:structuredClone(QIMEN_SOURCES),rulesSnapshot:structuredClone(QIMEN_RULES),conflictsSnapshot:structuredClone(QIMEN_CONFLICTS),witnessVersion:witnesses.version,witnessSourcesSnapshot:structuredClone(witnesses.sources),verificationSnapshot:structuredClone(verification),caseInfo:structuredClone(caseInfo),chart,research,modernStudy,
   questions:questions.map((question,i)=>{const criterion=resolveQuestionCriterion(caseInfo,question,i+1),questionInfo={...caseInfo,success:criterion.success};const aspects=questionAspects(question),basisOnly=asksTimingBasisOnly(question)&&aspects.length===1&&aspects[0]==='时间',reasoning=explainQimenQuestion(question,aspects,modernStudy,basisOnly,criterion.success,caseInfo.situation||''),ruleAssessment=applyInputTimeReview(applyProspectiveChronology(assessQimenRule({question,aspects,study:modernStudy,reasoning,caseInfo:questionInfo,basisOnly}),registrationReview,caseInfo.purpose),inputTimeReview),plainAnswer=buildPlainQimenAnswer({question,aspects,study:modernStudy,reasoning,basisOnly,deadline:caseInfo.deadline,assessment:ruleAssessment});return {index:i+1,question,successCriterion:criterion.success,criterionSource:criterion.source,aspects,intent:basisOnly?'timing-capability':'event',conclusion:ruleAssessment.issued?'传统规则倾向：'+ruleAssessment.forecast.direction+'，尚待验证':ruleAssessment.inputTimeReview?.issues.length?'起局分钟内跨交节，暂不作结果判断':ruleAssessment.registrationReview?.issues.length?'时间顺序未通过本地核对，未登记新的前瞻预测':basisOnly?'本版不能给出有依据的具体时间':'无法据本版已核规则判定',answer:ruleAssessment.inputTimeReview?.issues.length||ruleAssessment.issued||ruleAssessment.registrationReview?.issues.length?plainAnswer.explanation:reasoning?.summary||(basisOnly?'本项询问能否提供应期依据。本版尚未核定此类事项的应期取法、适用条件与原例，当前不能据盘推出具体日期。填写的截止日期仅是判断窗口，不是计算出的应期。':`本项涉及${aspects.join('、')}。${protocol.scope} 当前尚未完成该类事项的专用取用与综合占断校勘，不能将基础宫位或单一标记转换为此问题的确定答案。`),timing:`期限固定为${caseInfo.deadline}；未核齐应期方法的采用条件，不能给出具体日期。`,missing:reasoning?.missing.join('；')||modernStudy.missing?.join('；')||protocol.taking,...(reasoning?{reasoning}:{}),plainAnswer,ruleAssessment,status:ruleAssessment.issued?(ruleAssessment.forecast.registeredAsPrediction?'待验证预测':'规则倾向，未验证'):'未形成可验证预测'};}),
   selection:{dayStem,hourStem,dayIdentity:{real:chart.dayGz[0],position:dayStem},hourIdentity:{real:chart.hourGz[0],position:hourStem},dayPalaces,hourPalaces,note:modernStudy.protocol?modernStudy.protocol.selection+' 基础日时干观察与分类取用分别保留；完整综合成败与应期待核。':protocol.taking},relation,
   contrary:research.relatedPalaces.flatMap(n=>chart.cells[n].flags.map(f=>`${chart.cells[n].name}宫：${f}`)),
   boundary:'基础盘交叉一致不等于预测准确。问题、期限、成功标准与规则快照固定保存；盘面标记不按吉凶计票，应期不猜报。'
- };
+ },relationKey);
 }
 
 

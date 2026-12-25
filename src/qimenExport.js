@@ -1,3 +1,4 @@
+import {lifeLines} from './qimenLife.js';
 import {GRID} from './qimen.js';
 import {jobRoleLabel} from './qimenJobIntegration.js';
 import {buildReadingComparison,COMPARISON_LABELS} from './qimenReadingComparison.js';
@@ -60,7 +61,8 @@ export function qimenMarkdown(r,record){
  const criterionLines=q=>q.successCriterion?[`本题成功标准：${q.successCriterion}（${q.criterionSource==='question'?'单独填写':'沿用共用标准'}）`]:[];
  if(r.inputTimeReview)lines.splice(lines.indexOf('## 逐项回答'),0,...inputTimeReviewLines(r.inputTimeReview),'');
  if(r.registrationReview?.applies){const v=r.registrationReview;lines.splice(lines.indexOf('## 逐项回答'),0,'## 本地前瞻时间核对',v.version,`原报告生成：${v.createdAt||'未保存'}；北京时间公历日：${v.generatedBeijingDay||'无法核定'}`,`起局：${v.chartInput||'未保存'}；原期限：${v.deadline||'未保存'}`,...(v.issues.length?v.issues.map(g=>g.reason):['本次通过本地时序门槛，仍不证明真实事前或结果未知。']),v.boundary,'');}
- const plain=r.questions.filter(q=>q.plainAnswer);
+ if(r.life)lines.splice(lines.indexOf('## 逐项回答'),0,...lifeLines(r));
+ const plain=r.life?[]:r.questions.filter(q=>q.plainAnswer);
  if(plain.length){const at=lines.indexOf('## 逐项回答');lines.splice(at,0,'## 白话解读',...plain.flatMap(q=>{const a=q.plainAnswer,review=a.jobReview;const reviewLines=review?[review.title,review.guide,...(review.decision?[review.decision.title,...review.decision.items.flatMap(i=>[i.title,i.explanation,...i.facts]),review.decision.boundary]:[]),...review.paths.flatMap(p=>[p.title,...(p.sharedWith?[p.note]:p.routes.flatMap(t=>[t.title+' · '+t.status,t.meaning,...t.items.flatMap(i=>['- '+i.label+' · '+i.status,i.explanation])]))]),review.boundary]:[];return ['',`### ${q.index}. ${q.question}`,...criterionLines(q),a.answer,a.explanation,...(a.evidenceGuide?[a.evidenceGuide]:[]),...a.observations.flatMap(o=>[o.title,o.text]),...reviewLines,'还不能确定的地方：',...a.missing,...(a.timing?[a.timing]:[]),'现在可以做什么：',...a.nextSteps.map(s=>'- '+s),a.actionBoundary,a.validation];}), '');}
  for(const q of r.questions){
   lines.push('',`${q.index}. ${q.question}`,...criterionLines(q),q.conclusion,q.answer,q.timing,q.missing||'');
