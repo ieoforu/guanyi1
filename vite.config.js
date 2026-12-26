@@ -37,6 +37,15 @@ export default defineConfig({
   preview: { proxy },
   build: {
     manifest: true,
-    rollupOptions: { input: ["index.html", "invite.html"] },
+    rollupOptions: {
+      input: ["index.html", "invite.html"],
+      output: {
+        // The static publisher accepts a single extension on shared JS chunks.
+        chunkFileNames: ({ name }) =>
+          name.includes(".")
+            ? "assets/" + name.replaceAll(".", "-") + "-[hash].js"
+            : "assets/[name]-[hash].js",
+      },
+    },
   },
 });
