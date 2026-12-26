@@ -55,7 +55,7 @@ export function reviewZiweiPeriodBasis(candidate,date,timeIndex,periods,{require
   age:{expected,software,agrees:software===expected,formula:`${year} − ${birth.lunarYear} + ${increment} = ${expected}`,
    rule:config.ageDivide==='normal'?'农历年差加一；正月初一随农历年加岁。':leapBirthday?'按农历生日次日加一，生日当天尚不加，出生当天为0。':'固定库按农历月日严格晚于生日才加一；生日当天尚不加，出生当天可能为0。',
    leapNote:leapBirthday?'普通月出生按普通月过生日。闰月出生优先用同名闰月，无同名闰月则用普通月，每年只加岁一次。':null},
-  yearRule:config.horoscopeDivide==='exact'?'流年、流月干支采用库的立春与节气口径；虚岁仍按上面的农历规则独立计算。':'流年、流月采用农历年月口径；虚岁另按所选分界计算。',
+  yearRule:config.horoscopeDivide==='exact'?'流年、流月干支采用库的立春与节气口径；虚岁仍按上面的农历规则独立计算。'+(timeIndex===12?'晚子节气月按原查询日 23:30 取值，不使用换日后的早子时刻。':''):'流年、流月采用农历年月口径；虚岁另按所选分界计算。',
   yearGanzhi:periods.yearly?periods.yearly.heavenlyStem+periods.yearly.earthlyBranch:null,monthGanzhi:periods.monthly?periods.monthly.heavenlyStem+periods.monthly.earthlyBranch:null,
   boundary:'查询使用所选公历日与钟表时辰，不追加出生地太阳时。这里只解释固定计算库的日期与年龄行为，不把虚岁当周岁，也不据此预测事件。'};
 }

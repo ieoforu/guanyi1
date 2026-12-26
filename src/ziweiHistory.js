@@ -15,6 +15,7 @@ export function birthRecord(form,slot,label='',saved=Date.now()){
     if(!['string','number','boolean'].includes(typeof v)||String(v).length>120)return null;
     data[name]=v;
   }
+  if(data.province==='overseas'&&form.timeZone===undefined)data.timeZone='';
   if(data.calendarType==='solar'){
     data.lunarYear='';data.lunarMonth=1;data.lunarDay=1;data.isLeapMonth=false;
   }else{ data.date='';data.rangeEnd=''; }

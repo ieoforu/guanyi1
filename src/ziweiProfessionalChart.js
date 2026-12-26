@@ -1,7 +1,7 @@
 import {natalEngine,periodEngine} from './ziweiEngine.js';
 import {resolveZiweiLunarInput} from './ziweiBirthCalendar.js';
 import {ziweiClockSlot,parseZiweiWallTime} from './ziweiTime.js';
-import {resolveBirthTime,solarTimes,formatZiweiTime,crossesSolarMinute} from './ziweiSolarTime.js';
+import {resolveBirthTime,solarTimes,formatZiweiTime,crossesBirthMinute} from './ziweiSolarTime.js';
 import {ZIWEI_BRANCHES} from './ziweiBase.js';
 import {ZIWEI_REPRODUCTION_TRANSFORMATIONS,ZIWEI_SOFTWARE_TRANSFORMATIONS} from './data/ziweiTransformations.js';
 import {supplementalBrightness} from './data/ziweiSupplementalBrightness.js';
@@ -16,6 +16,8 @@ const palaceName=name=>name==='仆役'?'交友':name;
 export function professionalFormInput(form){
   const input={...form},birthSecond=input.birthSecond;
   if(input.calendarType==='lunar')input.rangeEnd='';
+  // A hidden, unfinished overseas longitude must not affect a clock-only chart.
+  if(input.province==='overseas'&&!['true-solar','mean-solar'].includes(input.calculationBasis))input.longitude='';
   if(birthSecond!==''&&birthSecond!=null){
     if(!Number.isInteger(birthSecond)||birthSecond<0||birthSecond>59)throw new Error('出生秒数应为 0 至 59 的整数。');
     input.time=input.time.slice(0,5)+':'+String(birthSecond).padStart(2,'0');
@@ -69,12 +71,12 @@ function* professionalChartSteps(input){
   const packet={kind:'guanyi.ziwei.professional',version:PROFESSIONAL_VERSION,engine:ENGINE_VERSION,input:{...input,wallTime},civil,candidates:[],status:'held',reason:civil.reason};
   // At minute input precision enumerate the inclusive interval, retaining each
   // distinct date/hour/policy/UTC-offset. This catches solar and DST boundaries.
-  const splitMinute=crossesSolarMinute(input,start,civil);
+  const splitMinute=crossesBirthMinute(input,start,civil);
   const end=input.rangeEnd?parseZiweiWallTime(input.rangeEnd).wallEpoch:start.wallEpoch+(splitMinute?59000:0);
   const step=splitMinute?1000:60000;
   if(end<start.wallEpoch||end-start.wallEpoch>86400000)throw new Error('出生时间范围须从起始时间往后，且不超过24小时。');
   if(input.rangeEnd&&input.calendarType==='lunar')throw new Error('时间范围比较请先切换为公历输入。');
-  if((!civil.candidates.length&&!input.rangeEnd)||input.recordBasis==='unknown')return packet;
+  if((!civil.candidates.length&&!input.rangeEnd&&!splitMinute)||input.recordBasis==='unknown')return packet;
   const samples=[];for(let ms=start.wallEpoch;ms<=end;ms+=step)samples.push(ms);if(samples.at(-1)!==end)samples.push(end);
   const groups=new Map(),unavailable=new Map(),clockSegments=[];let invalidSamples=0;
   function exclude(key,time,policy,reason){
@@ -92,7 +94,7 @@ function* professionalChartSteps(input){
     }
     for(const c of sampled.candidates){
       const instant=Date.parse(c.instant),solar=input.longitude!==''&&input.longitude!==undefined?solarTimes(instant,input.longitude):null;
-      if(['true-solar','mean-solar'].includes(input.calculationBasis)&&!solar)throw new Error('太阳时排盘需要出生地区提供代表经度。请选择具体地区，或改用钟表时间基准。');
+      if(['true-solar','mean-solar'].includes(input.calculationBasis)&&!solar)throw new Error(input.province==='overseas'?'太阳时排盘需要出生地经度。请在更多设置填写经度，或改用钟表时间基准。':'太阳时排盘需要出生地区提供代表经度。请选择具体地区，或改用钟表时间基准。');
       const calculationTime=input.calculationBasis==='true-solar'?solar.trueSolarTime:input.calculationBasis==='mean-solar'?solar.meanSolarTime:input.calculationBasis==='local-clock'?c.localTime:c.standardTime;
       if(Number(calculationTime.slice(0,4))<1950||Number(calculationTime.slice(0,4))>2099){
         exclude('range|'+calculationTime.slice(0,10),calculationTime,null,'时间换算后的日期超出1950—2099年。');
@@ -126,7 +128,7 @@ function* professionalChartSteps(input){
   if(unavailable.size)packet.unavailableCandidates=[...unavailable.values()];
   if(input.rangeEnd)packet.rangeCoverage={start:start.normalized,end:parseZiweiWallTime(input.rangeEnd).normalized,samples:samples.length,invalidSamples,clockSegments};
   packet.reason=!packet.candidates.length?(unavailable.values().next().value?.reason||civil.reason):packet.candidates.length>1?'时间范围、夏令时或换日产生不同候选，请分别查看。':null;
-  if(splitMinute&&packet.candidates.length)packet.reason='本分钟内太阳时跨越时辰或日期，已按秒分别计算。请按原始钟表的秒数范围查看候选，或补填出生秒数。';
+  if(splitMinute&&packet.candidates.length)packet.reason='本分钟内换算结果跨越时辰、日期或时区偏移边界，已按秒分别计算。请按原始钟表的秒数范围查看候选，或补填出生秒数。';
   return packet;
 }
 export function buildProfessionalChart(input){

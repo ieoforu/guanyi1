@@ -18,6 +18,7 @@ import { History, Trash2, ChevronDown } from "../icons";
 import ZiweiBirthFields, { type BirthForm } from "./ZiweiBirthFields.tsx";
 import ZiweiTrineLines from "./ZiweiTrineLines.tsx";
 import {
+  BASIS_LABELS,
   buildProfessionalChart,
   buildProfessionalChartAsync,
   professionalFormInput,
@@ -45,6 +46,17 @@ const ZiweiInsights = asyncPage(() => import("./ZiweiInsights.tsx"));
 const levels = { self: "认识自己", explore: "探索人生", study: "深入研习" };
 type Level = keyof typeof levels;
 type ChartPacket = ReturnType<typeof buildProfessionalChart>;
+type Candidate = ChartPacket["candidates"][number];
+
+function recordSpan(c: Candidate) {
+  const { recordRangeStart: start, recordRangeEnd: end } = c;
+  const until =
+    start.slice(0, 10) === end.slice(0, 10)
+      ? end.slice(11)
+      : end.replace("T", " ");
+  return start.replace("T", " ") + (start === end ? "" : " 至 " + until);
+}
+
 type ReaderProps = { topic?: string; historySaved?: number };
 
 export default function ZiweiReader(props: ReaderProps = {}) {
@@ -605,7 +617,10 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                   <For each={packet().candidates}>
                     {(c) => (
                       <option data-s-ziweireader="" value={c.id}>
-                        {c.recordRangeStart.slice(0, 19).replace("T", " ")}
+                        {"UTC"}
+                        {c.time.recordOffset}
+                        {" · "}
+                        {recordSpan(c)}
                         {" · "}
                         {c.time.hour}
                         {" · "}
@@ -667,6 +682,112 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                     </div>
                   </div>
                 </Show>
+                <details class="zr-levels zr-calculation" data-s-ziweireader="">
+                  <summary data-s-ziweireader="">
+                    {"核对排盘 · "}
+                    {BASIS_LABELS[candidate().time.calculationBasis]}{" "}
+                    {candidate().time.calculationTime.slice(11, 16)}
+                    {" · "}
+                    {candidate().time.hour}
+                  </summary>
+                  <p data-s-ziweireader="">
+                    {packet().input.recordBasis === "standard-beijing"
+                      ? "已换算的北京时间 "
+                      : "出生地钟表记录 "}
+                    {recordSpan(candidate())}
+                    {" UTC"}
+                    {candidate().time.recordOffset}
+                    {"。出生地时区 "}
+                    {packet().civil.timeZone}
+                    {"。"}
+                    <Show
+                      when={
+                        candidate().time.daylightSaving &&
+                        packet().input.recordBasis === "legal-clock"
+                      }
+                    >
+                      {"当地当时实行夏令时。"}
+                    </Show>
+                  </p>
+                  <p data-s-ziweireader="">
+                    {candidate().recordRangeStart === candidate().recordRangeEnd
+                      ? "按"
+                      : "区间起点按"}
+                    {BASIS_LABELS[candidate().time.calculationBasis]}
+                    {"换算为 "}
+                    {candidate().time.calculationTime.replace("T", " ")}
+                    <Show
+                      when={["true-solar", "mean-solar"].includes(
+                        candidate().time.calculationBasis,
+                      )}
+                    >
+                      {"（经度 "}
+                      {candidate().time.solar?.longitude}
+                      {"°，太阳时为估算）"}
+                    </Show>
+                    {"，"}
+                    {candidate().time.policyLabel}
+                    {"。"}
+                    {candidate().options.fixLeap
+                      ? "闰月十六起作下月"
+                      : "闰月整月按同名月"}
+                    {"，"}
+                    {candidate().options.config.yearDivide === "exact"
+                      ? "立春当日换年"
+                      : "正月初一换年"}
+                    {"。"}
+                  </p>
+                  <p data-s-ziweireader="">
+                    {"命宫在"}
+                    {chart().life}
+                    {"，身宫在"}
+                    {chart().body}
+                    {"，"}
+                    {chart().fiveElementsClass}
+                    {"。命主"}
+                    {chart().soul}
+                    {"，身主"}
+                    {chart().bodyStar}
+                    {"。"}
+                    {candidate().options.config.algorithm === "zhongzhou"
+                      ? "中州安星按生年支取命主"
+                      : "通行安星按命宫支取命主"}
+                    {"，"}
+                    {packet().input.transformationTable === "transcription"
+                      ? "王氏转录四化表"
+                      : "iztro 通行四化表"}
+                    {"，"}
+                    {chart().brightnessTable === "extended"
+                      ? "观易补充亮度"
+                      : "iztro 原表亮度"}
+                    {"。"}
+                  </p>
+                  <p data-s-ziweireader="">
+                    {candidate().options.config.horoscopeDivide === "exact"
+                      ? "运限按立春当日、节气月"
+                      : "运限按农历年、月"}
+                    {"，"}
+                    {candidate().options.config.ageDivide === "birthday"
+                      ? "农历生日次日加岁"
+                      : "正月初一加岁"}
+                    {"。"}
+                    <Show
+                      when={
+                        candidate().options.config.yearDivide === "exact" ||
+                        candidate().options.config.horoscopeDivide === "exact"
+                      }
+                    >
+                      {
+                        "节气月按时辰代表时刻计算，晚子取原日 23:30。交节前后需复核。"
+                      }
+                    </Show>
+                  </p>
+                  <Show when={chart().chineseDate.startsWith("辛")}>
+                    <p data-s-ziweireader="">
+                      辛年对盘时请核对天魁、天钺。观易采用天魁在午、天钺在寅，部分排盘表取法相反。
+                    </p>
+                  </Show>
+                </details>
                 <nav class={["zr-modes", sx.modes]} aria-label="解读层次">
                   <For each={Object.keys(levels) as Level[]}>
                     {(key) => (

@@ -2,9 +2,9 @@ import {parseZiweiWallTime} from './ziweiTime.js';
 const MINUTE=60000;
 const held=reason=>({status:'held',reason,coverage:null});
 function offsetMinutes(value){
- if(typeof value!=='string'||!/^([+−-])(\d{2}):([0-5]\d)$/.test(value))return null;
+ if(typeof value!=='string'||!/^([+−-])(\d{2}):([0-5]\d)(?::[0-5]\d)?$/.test(value))return null;
  const hour=Number(value.slice(1,3));if(hour>23)return null;
- return (value[0]==='+'?1:-1)*(hour*60+Number(value.slice(4)));
+ return (value[0]==='+'?1:-1)*(hour*60+Number(value.slice(4,6))+Number(value.slice(7))/60);
 }
 // Review the reported sampling grid, not the user's true birth time. No clock
 // rule or chart is recomputed, and no missing sample is synthesized here.

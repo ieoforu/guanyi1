@@ -15,17 +15,26 @@ export function equationOfTime(instant){
 }
 export function solarTimes(instant,longitude){
   if(!Number.isFinite(instant))throw new Error('太阳时换算需要有效的绝对时刻。');
-  if(longitude===''||longitude===null||longitude===undefined||!Number.isFinite(Number(longitude))||Math.abs(Number(longitude))>180)throw new Error('请填写出生地经度，东经为正、西经为负，范围 −180° 至 180°。');
+  if(!['number','string'].includes(typeof longitude)||!String(longitude).trim()||!Number.isFinite(Number(longitude))||Math.abs(Number(longitude))>180)throw new Error('请填写出生地经度，东经为正、西经为负，范围 −180° 至 180°。');
   const lon=Number(longitude),mean=instant+lon*4*MINUTE,eot=equationOfTime(instant);
   return {longitude:lon,longitudeCorrectionMinutes:(lon-120)*4,equationOfTimeMinutes:eot,meanSolarTime:formatZiweiTime(mean),trueSolarTime:formatZiweiTime(mean+eot*MINUTE),totalCorrectionMinutes:(lon-120)*4+eot,source:SOLAR_SOURCE};
 }
-function zoneOffset(instant,formatter){
+// IANA includes historical offsets with seconds, e.g. Monrovia −00:44:30.
+// Rounding to whole minutes can move a birth across a calendar or hour boundary.
+function zoneOffsetSeconds(instant,formatter){
   const parts=Object.fromEntries(formatter.formatToParts(new Date(instant)).map(p=>[p.type,p.value]));
   const wall=Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour,+parts.minute,+parts.second);
-  return Math.round((wall-Math.floor(instant/1000)*1000)/MINUTE);
+  return wall/1000-Math.floor(instant/1000);
+}
+function offsetLabel(seconds){
+  const abs=Math.abs(seconds),pad=n=>String(n).padStart(2,'0');
+  return (seconds>=0?'+':'−')+pad(Math.floor(abs/3600))+':'+pad(Math.floor(abs/60)%60)+(abs%60?':'+pad(abs%60):'');
 }
 export function resolveBirthTime(input){
-  const timeZone=input.timeZone||'Asia/Shanghai';
+  // Legacy domestic records can omit the zone. An explicitly cleared field
+  // or an overseas record must not silently become a Shanghai clock.
+  const timeZone=input.timeZone===undefined&&input.province!=='overseas'?'Asia/Shanghai':input.timeZone;
+  if(typeof timeZone!=='string'||!timeZone.trim())throw new Error('请填写出生地法定时区，例如 Asia/Tokyo。');
   if(timeZone==='Asia/Shanghai'){
     const civil=resolveZiweiCivilTime(input);
     const candidates=civil.candidates.map(candidate=>{
@@ -39,28 +48,32 @@ export function resolveBirthTime(input){
   if(!['legal-clock','standard-beijing','unknown'].includes(input.recordBasis))throw new Error('请选择出生记录的钟表口径。');
   const base={kind:'guanyi.ziwei.civil-time',timeZone,normalizedRecord:parsed.normalized,input:{wallTime:input.wallTime,recordBasis:input.recordBasis,timeZone},source:{title:'运行环境 IANA 时区数据（Intl）',url:'https://www.iana.org/time-zones'},candidates:[]};
   if(input.recordBasis==='unknown')return {...base,status:'held',reason:'请先核实记录使用的钟表时间口径。'};
-  const offsets=input.recordBasis==='standard-beijing'?[480]:[...new Set([-48,-24,0,24,48].map(h=>zoneOffset(parsed.wallEpoch+h*60*MINUTE,formatter)))];
-  const candidates=offsets.filter(offset=>input.recordBasis==='standard-beijing'||zoneOffset(parsed.wallEpoch-offset*MINUTE,formatter)===offset).map(offset=>{
-    const instant=parsed.wallEpoch-offset*MINUTE;
-    return {id:`utc-${instant}`,instant:new Date(instant).toISOString(),recordOffsetMinutes:offset,recordOffset:`${offset>=0?'+':'−'}${String(Math.floor(Math.abs(offset)/60)).padStart(2,'0')}:${String(Math.abs(offset)%60).padStart(2,'0')}`,standardTime:formatZiweiTime(instant+480*MINUTE),localTime:formatZiweiTime(instant+zoneOffset(instant,formatter)*MINUTE),correctionMinutes:480-offset};
+  const standard=input.recordBasis==='standard-beijing';
+  const offsets=standard?[480*60]:[...new Set([-48,-24,0,24,48].map(h=>zoneOffsetSeconds(parsed.wallEpoch+h*60*MINUTE,formatter)))];
+  const candidates=offsets.filter(offset=>standard||zoneOffsetSeconds(parsed.wallEpoch-offset*1000,formatter)===offset).map(offset=>{
+    const instant=parsed.wallEpoch-offset*1000;
+    return {id:`utc-${instant}`,instant:new Date(instant).toISOString(),recordOffsetMinutes:offset/60,recordOffset:offsetLabel(offset),
+      standardTime:formatZiweiTime(instant+480*MINUTE),localTime:formatZiweiTime(instant+zoneOffsetSeconds(instant,formatter)*1000),correctionMinutes:480-offset/60};
   }).sort((a,b)=>a.instant.localeCompare(b.instant));
-  return {...base,candidates,status:candidates.length>1?'ambiguous-clock-time':candidates.length?'resolved':'nonexistent-clock-time',reason:candidates.length>1?'夏令时回拨产生两个绝对时刻，分别保留。':candidates.length?null:'这段钟表时间处于夏令时跳时区间，不存在，请核实记录。'};
+  return {...base,candidates,status:candidates.length>1?'ambiguous-clock-time':candidates.length?'resolved':'nonexistent-clock-time',reason:candidates.length>1?'法定时钟回拨产生两个绝对时刻，分别保留。':candidates.length?null:'这段钟表时间处于法定时钟跳时区间，不存在，请核实记录。'};
 }
 
-// Only expand an imprecise solar minute if it actually contains two
-// different dates or birth slots. Solar time is monotone over one minute.
-// Check each UTC offset separately during a repeated civil hour.
-export function crossesSolarMinute(input,start,civil){
-  if(input.rangeEnd||start.precision!=='minute'||!['mean-solar','true-solar'].includes(input.calculationBasis))return false;
-  if(input.longitude===''||input.longitude==null)return false;
+// A single minute without seconds may straddle an adopted date, birth
+// slot or historical clock change. Compare all branches, including gaps.
+export function crossesBirthMinute(input,start,civil){
+  if(input.rangeEnd||start.precision!=='minute'||input.recordBasis==='unknown')return false;
+  const solar=['mean-solar','true-solar'].includes(input.calculationBasis);
+  if(solar&&(input.longitude===''||input.longitude==null))return false;
   civil??=resolveBirthTime({...input,wallTime:start.original});
-  const key=instant=>{
-    const times=solarTimes(instant,input.longitude);
-    const wall=input.calculationBasis==='true-solar'?times.trueSolarTime:times.meanSolarTime;
-    return wall.slice(0,10)+'|'+ziweiClockSlot(Number(wall.slice(11,13)));
+  if(!solar&&civil.timeZone==='Asia/Shanghai')return false;
+  const key=candidate=>{
+    let wall=input.calculationBasis==='local-clock'?candidate.localTime:candidate.standardTime;
+    if(solar){
+      const times=solarTimes(Date.parse(candidate.instant),input.longitude);
+      wall=input.calculationBasis==='true-solar'?times.trueSolarTime:times.meanSolarTime;
+    }
+    return [candidate.recordOffset,wall.slice(0,10),ziweiClockSlot(Number(wall.slice(11,13)))].join('|');
   };
-  return civil.candidates.some(({instant})=>{
-    const first=Date.parse(instant);
-    return key(first)!==key(first+59000);
-  });
+  const end=resolveBirthTime({...input,wallTime:formatZiweiTime(start.wallEpoch+59000)});
+  return civil.candidates.length!==end.candidates.length||civil.candidates.some((candidate,i)=>key(candidate)!==key(end.candidates[i]));
 }

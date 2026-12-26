@@ -1,6 +1,6 @@
 import {birthWallTime,chartOptions,BASIS_LABELS} from './ziweiProfessionalChart.js';
 import {parseZiweiWallTime} from './ziweiTime.js';
-import {resolveBirthTime,solarTimes,crossesSolarMinute,formatZiweiTime} from './ziweiSolarTime.js';
+import {resolveBirthTime,solarTimes,crossesBirthMinute,formatZiweiTime} from './ziweiSolarTime.js';
 import {reviewZiweiBirthCalendar} from './ziweiBirthCalendar.js';
 import {ZIWEI_QUERY_HOURS} from './ziweiQueryNavigation.js';
 const held=reason=>({status:'held',reason});
@@ -12,7 +12,7 @@ export function reviewZiweiCandidateTime(candidate,input){
  try{
   if(!candidate?.time||!candidate.options||!input)return held('候选或原始输入未齐备。');
   const c=candidate,t=c.time,start=parseZiweiWallTime(c.recordRangeStart),end=parseZiweiWallTime(c.recordRangeEnd),submitted=birthWallTime(input),from=parseZiweiWallTime(submitted),to=parseZiweiWallTime(input.rangeEnd||submitted);
-  const splitMinute=crossesSolarMinute(input,from);
+  const splitMinute=crossesBirthMinute(input,from);
   const last=to.wallEpoch+(splitMinute?59000:0);
   if(to.wallEpoch<from.wallEpoch||to.wallEpoch-from.wallEpoch>86400000||start.wallEpoch<from.wallEpoch||end.wallEpoch>last||end.wallEpoch<start.wallEpoch)return held('候选采样范围与本次提交的钟表范围不对应。');
   const onGrid=x=>(x-from.wallEpoch)%(splitMinute?1000:60000)===0||x===last;

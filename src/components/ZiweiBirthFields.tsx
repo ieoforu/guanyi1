@@ -298,7 +298,7 @@ export default function ZiweiBirthFields(incoming: BirthProps) {
         </div>
         <p class="zp-note">
           {form().province === "overseas"
-            ? "按所选时区换算当地钟表时间。"
+            ? "请填写出生地时区。使用太阳时还需在更多设置填写经度。"
             : hasSolarLocation()
               ? "已选出生地区，太阳时采用该地区的代表坐标。"
               : "选择城市或区县后可按当地真太阳时排盘。"}
@@ -360,6 +360,27 @@ export default function ZiweiBirthFields(incoming: BirthProps) {
               </For>
             </select>
           </label>
+          <Show
+            when={
+              form().province === "overseas" &&
+              ["true-solar", "mean-solar"].includes(form().calculationBasis)
+            }
+          >
+            <label>
+              {"出生地经度（东经为正，西经为负）"}
+              <input
+                type="text"
+                placeholder="例如 -74.006，范围 -180 至 180"
+                required={true}
+                value={form().longitude}
+                onInput={(event) => {
+                  incoming.onChange({
+                    longitude: event.currentTarget.value.replace(/[−－]/g, "-"),
+                  });
+                }}
+              />
+            </label>
+          </Show>
           <label>
             {"钟表记录口径"}
             <select
