@@ -1,5 +1,5 @@
 import { For, Show, createSignal, createUniqueId, onSettled } from "solid-js";
-import { stars, dippers } from "../data/dippers.ts";
+import { stars, dippers, walls } from "../data/dippers.ts";
 import { sx } from "./ZiweiOrbit.stylex";
 import "./ZiweiOrbit.css";
 
@@ -20,29 +20,6 @@ function graduation(count: number, radius: number, step: number) {
   }
   return d;
 }
-// Stylised gates on the north polar inset. Two separate walls of eight
-// and seven stars, kept visually distinct from the two highlighted Dippers.
-const walls = [
-  [
-    [-35, -73],
-    [-64, -66],
-    [-71, -39],
-    [-89, -16],
-    [-83, 18],
-    [-64, 30],
-    [-55, 57],
-    [-26, 73],
-  ],
-  [
-    [39, -73],
-    [62, -49],
-    [84, -31],
-    [79, -5],
-    [86, 17],
-    [56, 39],
-    [31, 72],
-  ],
-];
 const scaleMarks = graduation(240, 291, 10);
 const ornament = Array.from({ length: 12 }, (_, i) => i * 30);
 const dust = Array.from({ length: 4 }, (_, i) => {

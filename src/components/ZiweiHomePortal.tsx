@@ -1,6 +1,8 @@
-import { createSignal, Show, onSettled } from "solid-js";
+import { createSignal, Show, onSettled, untrack } from "solid-js";
 import { ArrowRight, ArrowUpRight, Pause, Play } from "../icons";
 import { stars } from "../data/dippers.ts";
+import { filmRoute } from "../three/dipperTimeline.ts";
+import DipperFilm from "./DipperFilm.tsx";
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
 import { sx } from "./ZiweiHomePortal.stylex";
 import "./ZiweiHomePortal.css";
@@ -9,6 +11,22 @@ export default function ZiweiHomePortal(props: {
   onEnter: () => void;
   fromWorkbench?: boolean;
 }) {
+  const [film, setFilm] = createSignal<"manual" | "route" | null>(null);
+  function closeFilm() {
+    if (film() === "route" && location.hash === filmRoute)
+      window.history.replaceState(window.history.state, "", "#/explore/stars");
+    setFilm(null);
+  }
+  onSettled(() => {
+    if (untrack(() => props.fromWorkbench)) return;
+    function syncFilm() {
+      if (location.hash === filmRoute) setFilm("route");
+      else setFilm((source) => (source === "route" ? null : source));
+    }
+    syncFilm();
+    window.addEventListener("hashchange", syncFilm);
+    return () => window.removeEventListener("hashchange", syncFilm);
+  });
   const [selection, select] = createSignal(-1);
   const selected = () =>
     selection() === stars.length
@@ -38,11 +56,20 @@ export default function ZiweiHomePortal(props: {
             北斗七星 <i /> <span>南斗六星</span>
           </p>
           <h2 id="ziwei-home-title">紫微垣</h2>
+          <button
+            type="button"
+            class={["twin-film-trigger", sx.option]}
+            aria-haspopup="dialog"
+            onClick={() => setFilm("manual")}
+          >
+            <Play size={16} />
+            播放动画
+          </button>
         </header>
         <div class="twins-plate">
           <ZiweiOrbit
             labels
-            paused={paused()}
+            paused={paused() || !!film()}
             selected={selection()}
             onSelect={select}
           />
@@ -125,6 +152,9 @@ export default function ZiweiHomePortal(props: {
           </p>
         </div>
       </div>
+      <Show when={film()}>
+        <DipperFilm onClose={closeFilm} onRead={closeFilm} />
+      </Show>
     </section>
   );
 }

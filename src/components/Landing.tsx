@@ -1,10 +1,12 @@
 import type { Example, Viewpoint } from "../perspectives";
 import { For, Show, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { filmRoute, filmSeconds } from "../three/dipperTimeline.ts";
 import { drawHorizon } from "../three/inkHorizon.ts";
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
 import { account, openPanel, panel } from "../privateAccess.js";
 import AccessMark from "./AccessMark.tsx";
+import DipperFilm from "./DipperFilm.tsx";
 import LandingFilm from "./LandingFilm.tsx";
 import LandingSymbols from "./LandingSymbols.tsx";
 import { sx } from "./Landing.stylex";
@@ -319,7 +321,7 @@ export default function Landing(props: {
 }) {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const [playing, setPlaying] = createSignal(!reduce.matches);
-  const [film, setFilm] = createSignal(false);
+  const [film, setFilm] = createSignal<"genesis" | "stars" | null>(null);
   const skyLabel = () => (playing() ? "暂停星盘" : "播放星盘");
   onSettled(() => {
     const change = () => setPlaying(!reduce.matches);
@@ -336,7 +338,8 @@ export default function Landing(props: {
     )
       return;
     event.preventDefault();
-    if (key === "hex/20") props.onReadExample();
+    if (key === filmRoute) setFilm("stars");
+    else if (key === "hex/20") props.onReadExample();
     else props.onNavigate(key);
   }
   function jump(event: MouseEvent, id: string) {
@@ -363,7 +366,7 @@ export default function Landing(props: {
           href="#/explore/stars"
           aria-label="打开紫微垣星图，认识北斗七星与南斗六星"
         >
-          <ZiweiOrbit paused={!playing() || film() || !!panel()} />
+          <ZiweiOrbit paused={!playing() || !!film() || !!panel()} />
         </a>
         <header>
           <AccessMark class="brand" onHome={() => props.onNavigate("home")}>
@@ -430,7 +433,7 @@ export default function Landing(props: {
             class="watch"
             type="button"
             aria-haspopup="dialog"
-            onClick={() => setFilm(true)}
+            onClick={() => setFilm("genesis")}
           >
             <Glyph name="play" />
             易之演化<small>01:08</small>
@@ -444,7 +447,15 @@ export default function Landing(props: {
           <a href="#/explore/palaces" aria-label="奇门九宫">
             <span>奇门</span>九宫
           </a>
-          <a href="#/explore/stars">紫微垣</a>
+          <a
+            class="star-watch"
+            href={filmRoute}
+            aria-haspopup="dialog"
+            onClick={(e) => follow(e, filmRoute)}
+          >
+            <Glyph name="play" />
+            紫微垣<small>00:{filmSeconds}</small>
+          </a>
         </nav>
         <nav aria-label="从这里开始" class="paths">
           <For each={paths}>
@@ -484,8 +495,17 @@ export default function Landing(props: {
           </a>
         </nav>
       </footer>
-      <Show when={film()}>
-        <LandingFilm onClose={() => setFilm(false)} />
+      <Show when={film() === "genesis"}>
+        <LandingFilm onClose={() => setFilm(null)} />
+      </Show>
+      <Show when={film() === "stars"}>
+        <DipperFilm
+          onClose={() => setFilm(null)}
+          onRead={() => {
+            setFilm(null);
+            location.hash = "/explore/stars";
+          }}
+        />
       </Show>
     </div>
   );

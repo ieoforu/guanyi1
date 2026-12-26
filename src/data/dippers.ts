@@ -198,3 +198,27 @@ export const dippers = [
     handle: [7, 8, 9],
   },
 ] as const;
+
+// Stylised gates on the north polar inset. Two separate walls of eight
+// and seven stars, kept visually distinct from the two highlighted Dippers.
+export const walls = [
+  [
+    [-35, -73],
+    [-64, -66],
+    [-71, -39],
+    [-89, -16],
+    [-83, 18],
+    [-64, 30],
+    [-55, 57],
+    [-26, 73],
+  ],
+  [
+    [39, -73],
+    [62, -49],
+    [84, -31],
+    [79, -5],
+    [86, 17],
+    [56, 39],
+    [31, 72],
+  ],
+];

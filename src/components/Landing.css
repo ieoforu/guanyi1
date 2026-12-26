@@ -93,7 +93,7 @@
 .gy-landing .book,
 .gy-landing .center,
 .gy-landing .paths a,
-.gy-landing .watch,
+.gy-landing :is(.watch, .star-watch),
 .gy-landing .examples,
 .gy-landing .endlinks,
 .gy-landing .sound,
@@ -377,14 +377,14 @@
 .gy-landing .chapter-links button:hover {
   color: #ffe099;
 }
-.gy-landing .chapter-links .watch {
+.gy-landing .chapter-links :is(.watch, .star-watch) {
   gap: 11px;
   color: #fdd897;
 }
-.gy-landing .watch svg {
+.gy-landing :is(.watch, .star-watch) svg {
   font-size: 28px;
 }
-.gy-landing .watch small {
+.gy-landing :is(.watch, .star-watch) small {
   font: 12px Georgia;
   letter-spacing: 0.08em;
   color: #dbc49d;
@@ -477,7 +477,7 @@
     font-size: 27px;
   }
   .gy-landing .brand-text small,
-  .gy-landing .watch small,
+  .gy-landing :is(.watch, .star-watch) small,
   .gy-landing .chapter-links a span {
     display: none;
   }
@@ -537,10 +537,10 @@
   .gy-landing .chapter-links a {
     min-width: 42px;
   }
-  .gy-landing .chapter-links .watch {
+  .gy-landing .chapter-links :is(.watch, .star-watch) {
     gap: 6px;
   }
-  .gy-landing .watch svg {
+  .gy-landing :is(.watch, .star-watch) svg {
     font-size: 21px;
   }
   .gy-landing .paths {
@@ -628,7 +628,7 @@
     padding-inline: 4vw;
     justify-content: space-evenly;
   }
-  .gy-landing .watch svg {
+  .gy-landing :is(.watch, .star-watch) svg {
     font-size: 21px;
   }
   .gy-landing .paths {
@@ -1066,6 +1066,16 @@ body:has(.gy-landing dialog[open]) {
   text-wrap: balance;
 }
 @media (max-width: 370px) {
+  .gy-landing .chapter-links {
+    padding-inline: 3vw;
+    letter-spacing: 0;
+  }
+  .gy-landing .chapter-links :is(.watch, .star-watch) {
+    gap: 4px;
+  }
+  .gy-landing :is(.watch, .star-watch) svg {
+    font-size: 19px;
+  }
   .gy-landing .cases h2 {
     font-size: 22px;
   }

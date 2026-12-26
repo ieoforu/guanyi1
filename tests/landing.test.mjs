@@ -20,9 +20,18 @@ test("首页三个入口使用站内路由，生活实例可用键盘切换并�
   assert.equal(root.querySelector(".opening-dial").hash, "#/explore/stars");
   assert.deepEqual(
     [...root.querySelectorAll(".chapter-links a")].map((link) => link.hash),
-    ["#/explore", "#/explore/bagua", "#/explore/palaces", "#/explore/stars"],
+    [
+      "#/explore",
+      "#/explore/bagua",
+      "#/explore/palaces",
+      "#/explore/stars/film",
+    ],
   );
   assert.match(root.querySelector(".watch").textContent, /易之演化/);
+  const film = root.querySelector(".chapter-links .star-watch");
+  assert.match(film.textContent, /紫微垣\s*00:40/);
+  assert.equal(film.getAttribute("aria-haspopup"), "dialog");
+  assert.ok(film.querySelector("svg"));
   assert.equal(
     root.querySelectorAll(".opening-dial .dipper-star.north").length,
     7,
