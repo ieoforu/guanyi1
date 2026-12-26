@@ -1,3 +1,8 @@
+import {
+  calendarConflict,
+  lineageNote,
+  chartAgreement,
+} from "../ziweiReviewNotes.js";
 import { selectValue } from "../dom";
 import "./ziweiChartShell.css";
 import "./ziweiMobile.css";
@@ -41,6 +46,7 @@ import {
 import { PROFESSIONAL_TOPICS } from "../ziweiTopicCatalog.js";
 import { firstZiweiQueryDate } from "../ziweiPeriodBasis.js";
 import "./ZiweiReader.css";
+const ZiweiTimeline = asyncPage(() => import("./ZiweiTimeline.tsx"));
 const ZiweiPlainReading = asyncPage(() => import("./ZiweiPlainReading.tsx"));
 const ZiweiInsights = asyncPage(() => import("./ZiweiInsights.tsx"));
 const levels = { self: "认识自己", explore: "探索人生", study: "深入研习" };
@@ -57,7 +63,13 @@ function recordSpan(c: Candidate) {
   return start.replace("T", " ") + (start === end ? "" : " 至 " + until);
 }
 
-type ReaderProps = { topic?: string; historySaved?: number };
+type ReaderProps = {
+  topic?: string;
+  historySaved?: number;
+  question?: string;
+  onQuestion?: (value: string) => void;
+  onReview?: (entry: import("../practice").ReviewSeed) => void;
+};
 
 export default function ZiweiReader(props: ReaderProps = {}) {
   const incomingTopic = createMemo(() =>
@@ -103,6 +115,27 @@ export default function ZiweiReader(props: ReaderProps = {}) {
     packet()?.candidates.find((c) => c.id === slot()),
   );
   const chart = createMemo(() => candidate()?.chart);
+  const [timelineOpen, setTimelineOpen] = createSignal(false);
+  const agreement = createMemo(() => chartAgreement(packet()?.candidates));
+  const [studyOrigin, setStudyOrigin] = createSignal<Level>(initialLevel);
+  const contextTopic = () =>
+    (level() === "study" ? (returnTo() ?? studyOrigin()) : level()) === "self"
+      ? "self"
+      : topicId();
+  const [note, setNote] = createSignal<{ topic: string; text: string } | null>(
+    null,
+  );
+  const originalQuestion = () =>
+    contextTopic() === incomingTopic()?.id
+      ? props.question
+      : note()?.topic === contextTopic()
+        ? note()?.text
+        : "";
+  function changeReadingQuestion(text: string) {
+    if (contextTopic() === incomingTopic()?.id && props.onQuestion)
+      props.onQuestion(text);
+    else setNote({ topic: contextTopic(), text });
+  }
   const saved = () => history().some((row) => row.saved === savedAt());
   const today = () =>
     new Intl.DateTimeFormat("en-CA", {
@@ -169,6 +202,8 @@ export default function ZiweiReader(props: ReaderProps = {}) {
     setReturnTo(null);
     setPacket(null);
     setSlot("");
+    setTimelineOpen(false);
+    setNote(null);
     setNatal(null);
     setTab("palace");
     setNotice("");
@@ -227,6 +262,7 @@ export default function ZiweiReader(props: ReaderProps = {}) {
     (topic) => {
       if (!topic) return;
       setLevel(levelFor(topic.id));
+      setStudyOrigin(levelFor(topic.id));
       setTopicId(topic.id);
       setReturnTo(null);
     },
@@ -280,6 +316,8 @@ export default function ZiweiReader(props: ReaderProps = {}) {
     setSaving(false);
     setReturnTo(null);
     setLevel(initialLevel());
+    setStudyOrigin(initialLevel());
+    setTopicId(initialLevel() === "explore" ? incomingTopic().id : "career");
     if (save && remember() && !isDemo()) saveChart(id);
   }
 
@@ -343,6 +381,7 @@ export default function ZiweiReader(props: ReaderProps = {}) {
     create(row);
   }
   function switchLevel(next: Level) {
+    if (next === "study" && level() !== "study") setStudyOrigin(level());
     setReturnTo(null);
     trigger = undefined;
     setLevel(next);
@@ -633,6 +672,22 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                 </select>
               </label>
             </Show>
+            <Show when={agreement()}>
+              {(a) => (
+                <div class="zp-note" role="status">
+                  <Show when={a().shared.length}>
+                    候选中一致的项目有{a().shared.join("、")}。
+                  </Show>
+                  <Show
+                    when={a().diff.length}
+                    fallback={"这些项目相同，仍需核对时间和其他星位。"}
+                  >
+                    有差异的项目是{a().diff.join("、")}
+                    。请逐份核对，解读只针对已选的一份。
+                  </Show>
+                </div>
+              )}
+            </Show>
             <Show when={chart()}>
               <Group>
                 <div class={["zr-result-bar", sx.row]}>
@@ -782,10 +837,62 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                       }
                     </Show>
                   </p>
+                  <p data-s-ziweireader="">
+                    {lineageNote(chart())}{" "}
+                    <a
+                      href="https://zh.wikisource.org/w/index.php?oldid=850734"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      核对卷二转录 ↗
+                    </a>
+                  </p>
                   <Show when={chart().chineseDate.startsWith("辛")}>
                     <p data-s-ziweireader="">
                       辛年对盘时请核对天魁、天钺。观易采用天魁在午、天钺在寅，部分排盘表取法相反。
                     </p>
+                  </Show>
+                </details>
+                <Show
+                  when={calendarConflict(
+                    candidate().options.dateStr,
+                    candidate().options,
+                  )}
+                >
+                  <p class="zp-message">
+                    这段日期的朔日接近午夜。当前历法与香港天文台的农历日期相差一天，可能影响排盘。请先
+                    <a
+                      href="https://www.hko.gov.hk/en/gts/time/conversion.htm"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      复核历表
+                    </a>
+                    。
+                  </p>
+                </Show>
+                <details
+                  data-s-ziweireader=""
+                  class="zr-levels zr-life-time"
+                  onToggle={(e) => setTimelineOpen(e.currentTarget.open)}
+                >
+                  <summary data-s-ziweireader="">
+                    人生时间线 · {date()}　大限、流年与流月
+                  </summary>
+                  <Show when={timelineOpen() && candidate()} keyed>
+                    {(c) => (
+                      <ZiweiTimeline
+                        candidate={c}
+                        date={date()}
+                        first={first()}
+                        hour={hour}
+                        topic={contextTopic()}
+                        question={originalQuestion()}
+                        multiple={!!agreement()}
+                        onDate={setDate}
+                        onReview={props.onReview}
+                      />
+                    )}
                   </Show>
                 </details>
                 <nav class={["zr-modes", sx.modes]} aria-label="解读层次">
@@ -807,6 +914,11 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                       chart={chart()}
                       mode={returnTo() ?? level()}
                       topicId={topicId()}
+                      question={originalQuestion()}
+                      selectedDate={date()}
+                      candidate={candidate()}
+                      onQuestion={changeReadingQuestion}
+                      onReview={props.onReview}
                       onTopic={setTopicId}
                       onEvidence={evidence}
                       onExplore={() => switchLevel("explore")}
@@ -1127,6 +1239,8 @@ export default function ZiweiReader(props: ReaderProps = {}) {
                         </For>
                       </nav>
                       <ZiweiPlainReading
+                        topicId={contextTopic()}
+                        question={originalQuestion()}
                         candidate={candidate()}
                         tab={tab()}
                         selected={selected()}

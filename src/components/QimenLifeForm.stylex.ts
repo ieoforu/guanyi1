@@ -12,6 +12,15 @@ const styles = stylex.create({
     gap: { default: "8%", [mobile]: "0" },
     alignItems: "start",
   },
+  carry: { minHeight: "44px", fontSize: "15px", color: "#e4c285" },
+  question: { color: "#e4c285", paddingBottom: "12px" },
+  decision: {
+    paddingBlock: "14px",
+    borderBottomWidth: "1px",
+    borderBottomStyle: "solid",
+    borderBottomColor: "#d8b67538",
+  },
+  fact: { width: "100%", minHeight: "44px" },
   options: { display: "grid", gap: "14px", paddingBottom: "16px" },
   primary: {
     width: "100%",
@@ -76,6 +85,10 @@ const styles = stylex.create({
 export const sx = {
   layout: stylex.attrs(styles.layout).class,
   primary: stylex.attrs(styles.primary).class,
+  decision: stylex.attrs(styles.decision).class,
+  question: stylex.attrs(styles.question).class,
+  carry: stylex.attrs(styles.carry).class,
+  fact: stylex.attrs(styles.fact).class,
   options: stylex.attrs(styles.options).class,
   topics: stylex.attrs(styles.topics).class,
   days: stylex.attrs(styles.days).class,

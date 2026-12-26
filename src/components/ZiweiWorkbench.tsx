@@ -8,6 +8,9 @@ import { sx } from "./ZiweiWorkbench.stylex";
 import "./ZiweiWorkbench.css";
 
 type WorkbenchProps = {
+  question?: string;
+  onQuestion?: (value: string) => void;
+  onReview?: (entry: import("../practice").ReviewSeed) => void;
   onReady?: () => void;
   topic?: string;
   historySaved?: number;
@@ -74,7 +77,13 @@ export default function ZiweiWorkbench(props: WorkbenchProps) {
       <Show when={props.renderPerspectives}>
         <div class="zw-perspectives">{props.renderPerspectives?.()}</div>
       </Show>
-      <ZiweiReader topic={topic()?.id} historySaved={props.historySaved} />
+      <ZiweiReader
+        topic={topic()?.id}
+        historySaved={props.historySaved}
+        question={props.question}
+        onQuestion={props.onQuestion}
+        onReview={props.onReview}
+      />
     </div>
   );
 }

@@ -218,6 +218,9 @@ export default function XuEntrance(props: EntranceProps) {
         </Show>
       </section>
       <ModuleLifeExamples page={props.page} onExample={props.onExample} />
+      <a class={["xu-case-link", sx.link]} href="#/cases">
+        去案例馆，把同一件事从三个角度看 <ArrowRight size={15} />
+      </a>
     </>
   );
 }

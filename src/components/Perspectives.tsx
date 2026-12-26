@@ -26,7 +26,12 @@ export default function Perspectives(props: {
             {item().name} ·{" "}
             {props.from === "library" ? "带着这件事读" : "换个角度看"}
           </span>
-          <p>{props.from === "library" ? item().practice : item().reflect}</p>
+          <Show when={props.visit.question}>
+            <p>{props.visit.question}</p>
+          </Show>
+          <Show when={props.from === "library" || !props.visit.question}>
+            <p>{props.from === "library" ? item().practice : item().reflect}</p>
+          </Show>
         </div>
         <div class={sx.links}>
           <For each={choices.filter((v) => v !== props.from)}>

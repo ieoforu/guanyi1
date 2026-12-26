@@ -23,6 +23,8 @@ import "./ZiweiPlainReading.css";
 const LiangReading = asyncPage(() => import("./ZiweiLiangReading.tsx"));
 type Palace = { name: string; branch: string; branchIndex: number };
 export type ReadingProps = {
+  topicId?: string;
+  question?: string;
   candidate: {
     time?: { policyLabel?: string };
     chart: {
@@ -204,6 +206,8 @@ export default function ZiweiPlainReading(incoming: ReadingProps) {
           </summary>
           <Show when={showLiang()}>
             <LiangReading
+              topicId={props.topicId}
+              question={props.question}
               candidate={props.candidate}
               date={props.date}
               hour={props.hour}

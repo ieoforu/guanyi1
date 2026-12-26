@@ -81,6 +81,9 @@ import {
 } from "../qimen.js";
 import "./QimenWorkbench.css";
 interface WorkbenchProps {
+  subject?: string;
+  question?: string;
+  onReview?: (entry: import("../practice").ReviewSeed) => void;
   startCase?: StartCase;
   startOffer?: boolean;
   recordId?: string;
@@ -88,6 +91,8 @@ interface WorkbenchProps {
   renderPerspectives?: (
     topicId: string,
     recordId: string,
+    question: string,
+    practice: NonNullable<import("../perspectives").Visit["practice"]>,
   ) => import("@solidjs/web").JSX.Element;
   onReady?: () => void;
   onHome?: () => void;
@@ -364,6 +369,9 @@ export default function QimenWorkbench(props: WorkbenchProps) {
         const changed =
           (old.report.caseInfo.situation || "") !== (input.situation || "") ||
           Boolean(input.life) !== Boolean(old.report.life) ||
+          input.life?.originalQuestion !==
+            old.report.caseInfo.life?.originalQuestion ||
+          input.life?.condition !== old.report.caseInfo.life?.condition ||
           (old.report.caseInfo.natalGz || "") !== (input.natalGz || "") ||
           (old.report.caseInfo.methodCase || "") !== (input.methodCase || "") ||
           questionCriteriaChanged(old.report.caseInfo, input);
@@ -759,6 +767,8 @@ export default function QimenWorkbench(props: WorkbenchProps) {
             </div>
             <div style={{ display: guided() ? "contents" : "none" }}>
               <QimenLifeForm
+                subject={props.subject}
+                question={props.question}
                 startCase={
                   props.startCase ??
                   (props.startOffer
@@ -1214,6 +1224,7 @@ export default function QimenWorkbench(props: WorkbenchProps) {
               }
             >
               <QimenLifeReport
+                onPractice={props.onReview}
                 report={report()}
                 onLocate={locatePalace}
                 perspectives={
@@ -1221,6 +1232,13 @@ export default function QimenWorkbench(props: WorkbenchProps) {
                   props.renderPerspectives?.(
                     report().caseInfo.life.topicId,
                     currentId(),
+                    report().caseInfo.life.originalQuestion ||
+                      report().caseInfo.questions,
+                    {
+                      topicId: report().caseInfo.life.topicId,
+                      stepId: report().caseInfo.life.stepId,
+                      evidence: report().caseInfo.life.evidence,
+                    },
                   )
                 }
                 onReview={() => chooseTab("review")}

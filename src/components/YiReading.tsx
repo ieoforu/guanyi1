@@ -15,8 +15,11 @@ import {
   X,
 } from "../icons";
 import { hexagrams, trigrams, lineStudy, palace } from "../engine.js";
-import { yiCases } from "../data/yiCases.ts";
-import { perspectives } from "../perspectives.ts";
+import { yiCommentaries } from "../data/yiCommentaries.ts";
+import { chapterExamples } from "../yiStudy.ts";
+import { perspectives, type Subject } from "../perspectives.ts";
+import type { ReviewSeed } from "../practice.ts";
+import { Commentaries, YiStudy } from "./YiStudy.tsx";
 import Hexagram from "./HexagramCanvas.tsx";
 import YiLandscape from "./YiLandscape.tsx";
 import { sx } from "./YiReading.stylex";
@@ -25,6 +28,10 @@ import "./YiReading.css";
 type Hex = (typeof hexagrams)[number];
 type ReadingProps = {
   hex: Hex | null;
+  subject?: Subject;
+  question?: string;
+  stepId?: string;
+  onReview?: (entry: ReviewSeed) => void;
   query: string;
   trigram: string;
   order: string;
@@ -51,7 +58,6 @@ type ReadingProps = {
 const pad = (n: number) => String(n).padStart(2, "0");
 const featured = hexagrams[19];
 const catalogue = hexagrams.map((h) => {
-  const example = yiCases[h.name];
   return {
     h,
     group: palace(h).trigram.n,
@@ -72,8 +78,11 @@ const catalogue = hexagrams.map((h) => {
       ...Object.values(perspectives)
         .filter((item) => item.hex === h.number)
         .map((item) => item.name),
-      example.question,
-      example.action,
+      ...chapterExamples(h).examples.flatMap(({ line, ...prose }) =>
+        Object.values(prose),
+      ),
+      yiCommentaries[h.name].zhuxi,
+      yiCommentaries[h.name].kong,
     ].join(" "),
   };
 });
@@ -317,8 +326,43 @@ export default function YiReading(props: ReadingProps) {
         <Show when={props.hex} keyed fallback={<Library {...props} />}>
           {(h) => {
             const house = palace(h);
-            const example = yiCases[h.name];
-            const picked = h.yaoci[example.line - 1];
+            const [mask, setMask] = createSignal(0);
+            const chapter = createMemo(() =>
+              chapterExamples(h, props.subject, props.stepId, props.query),
+            );
+            const [choice, setChoice] = createSignal<{
+              source: ReturnType<typeof chapterExamples>;
+              index: number;
+              varied: boolean;
+            } | null>(null);
+            const current = () =>
+              choice()?.source === chapter() ? choice() : null;
+            const selected = () => current()?.index ?? chapter().selected;
+            const variation = () => current()?.varied ?? false;
+            const choose = (index: number, varied = false) =>
+              setChoice({ source: chapter(), index, varied });
+            const example = () => chapter().examples[selected()];
+            const picked = () => h.yaoci[example().line - 1];
+            const review = () => {
+              const useQuestion =
+                chapter().contextual && selected() === chapter().selected;
+              const item = example();
+              props.onReview?.({
+                title: h.fullName + " · " + item.label,
+                question:
+                  (useQuestion && props.question?.trim()) || item.question,
+                action:
+                  (variation() ? item.variation : item.action) +
+                  " 回看时再问自己，" +
+                  item.review,
+                basis:
+                  picked().text +
+                  " 今读举例，" +
+                  item.question +
+                  " " +
+                  h.guide.lines[item.line - 1],
+              });
+            };
             const saved = () => props.saved.includes(h.number);
             const learned = () => props.learned.includes(h.number);
             const previous = hexagrams[h.number - 2];
@@ -470,17 +514,62 @@ export default function YiReading(props: ReadingProps) {
                         </div>
                         <Show when={!original()}>
                           <aside class="yi-now">
-                            <h2 class="yi-label">今读 · 生活一例</h2>
-                            <h3>{example.question}</h3>
-                            <p>{example.action}</p>
-                            <button
-                              class={sx.action}
-                              onClick={() =>
-                                switchTab("lines", "yi-line-" + example.line)
-                              }
-                            >
-                              对照{picked.position} <ArrowRight size={15} />
-                            </button>
+                            <div class={sx.spread}>
+                              <h2 class="yi-label">今读 · 情境练习</h2>
+                              <select
+                                class={sx.choose}
+                                aria-label="切换生活情境"
+                                value={String(selected())}
+                                onChange={(e) =>
+                                  choose(Number(e.currentTarget.value))
+                                }
+                              >
+                                <For each={chapter().examples}>
+                                  {(item, i) => (
+                                    <option value={String(i())}>
+                                      {item.label}
+                                    </option>
+                                  )}
+                                </For>
+                              </select>
+                            </div>
+                            <h3>{example().question}</h3>
+                            <p>{example().action}</p>
+                            <Show when={variation()}>
+                              <p>{example().variation}</p>
+                            </Show>
+                            <small class={sx.caption}>
+                              {picked().position}今读 ·{" "}
+                              {h.guide.lines[example().line - 1]}
+                            </small>
+                            <div class={sx.links}>
+                              <button
+                                class={sx.action}
+                                onClick={() =>
+                                  switchTab(
+                                    "lines",
+                                    "yi-line-" + example().line,
+                                  )
+                                }
+                              >
+                                对照{picked().position} <ArrowRight size={15} />
+                              </button>
+                              <button
+                                aria-expanded={variation() ? "true" : "false"}
+                                onClick={() => choose(selected(), !variation())}
+                              >
+                                {variation() ? "收起变化" : "换个条件"}
+                              </button>
+                            </div>
+                            <small class={sx.caption}>
+                              回头验证 · {example().review}
+                            </small>
+                            <Show when={props.onReview}>
+                              <button class={sx.action} onClick={review}>
+                                <Feather size={14} />
+                                {variation() ? "用新条件写复盘" : "写一则复盘"}
+                              </button>
+                            </Show>
                           </aside>
                         </Show>
                       </section>
@@ -504,6 +593,17 @@ export default function YiReading(props: ReadingProps) {
                               )}
                             </For>
                           </div>
+                          <YiStudy
+                            hex={h}
+                            mask={mask()}
+                            onToggleLine={(i) => setMask((v) => v ^ (1 << i))}
+                            onClear={() => setMask(0)}
+                            onOpen={props.onOpen}
+                            onLine={(line) =>
+                              switchTab("lines", "yi-line-" + line)
+                            }
+                          />
+                          <Commentaries hex={h} />
                         </section>
                       </Show>
                       <section class={["yi-divider", "yi-verses", sx.columns]}>
@@ -608,10 +708,28 @@ export default function YiReading(props: ReadingProps) {
                                 <aside>
                                   <h3>白话理解</h3>
                                   <p>{study().gloss}</p>
-                                  <Show when={i() + 1 === example.line}>
+                                  <Show when={!!(mask() & (1 << i()))}>
+                                    <button
+                                      class={sx.action}
+                                      onClick={() =>
+                                        switchTab("study", "yi-move")
+                                      }
+                                    >
+                                      <ChevronLeft size={15} />
+                                      返回试变 · 已选{y.position}
+                                    </button>
+                                  </Show>
+                                  <Show when={i() + 1 === example().line}>
                                     <div class="yi-line-case">
-                                      <h4>{example.question}</h4>
-                                      <p>{example.action}</p>
+                                      <h4>{example().question}</h4>
+                                      <p>{example().action}</p>
+                                      <Show when={variation()}>
+                                        <p>{example().variation}</p>
+                                      </Show>
+                                      <small class={sx.caption}>
+                                        以上为现代类比，回看时可以问自己，
+                                        {example().review}
+                                      </small>
                                     </div>
                                   </Show>
                                   <details>

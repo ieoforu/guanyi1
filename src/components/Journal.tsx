@@ -1,3 +1,5 @@
+import PracticeShelf, { type ProgressDraft } from "./PracticeShelf.tsx";
+import type { ReviewSeed } from "../practice.ts";
 import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
 import { ArrowRight, ArrowUpRight, Download, Plus, Search } from "../icons";
 import {
@@ -20,6 +22,7 @@ const tabs = [
   ["qimen", "问事"],
   ["ziwei", "命盘"],
   ["library", "研习"],
+  ["review", "复盘"],
 ] as const;
 const kinds = [
   ["saved", "收藏"],
@@ -84,6 +87,8 @@ function Eye(props: { hidden: boolean }) {
   );
 }
 export default function Journal(props: {
+  reviewRevision?: number;
+  onReview?: (entry: ReviewSeed) => void;
   times: ReadingTimes;
   notes: Record<number, string>;
   learned: number[];
@@ -94,7 +99,12 @@ export default function Journal(props: {
   onImport: (event: Event) => void;
 }) {
   const [tab, setTab] = createSignal<(typeof tabs)[number][0]>("all");
+  const empty = () => {
+    const key = tab();
+    return key === "review" ? copy.all : copy[key];
+  };
   const [kind, setKind] = createSignal<ReadingKind>("saved");
+  const drafts = new Map<string, ProgressDraft>();
   const [privateMode, mask] = createSignal(true);
   const [pendingOnly, pending] = createSignal(false);
   const [query, search] = createSignal("");
@@ -218,168 +228,182 @@ export default function Journal(props: {
           )}
         </For>
       </nav>
-      <Show when={journal().issues.length}>
-        <p role="status">
-          {journal().issues.join("、")}的部分本机记录无法读取，原数据已保留。
-        </p>
+      <Show when={tab() === "review"}>
+        <PracticeShelf
+          drafts={drafts}
+          revision={props.reviewRevision}
+          hidden={privateMode()}
+          onUnlock={() => mask(false)}
+          onReview={props.onReview}
+        />
       </Show>
-      <Show when={tab() === "library"}>
-        <p class="journal-progress">
-          已研习 {props.learned.length} / 64 卦　·　待读{" "}
-          {64 - props.learned.length} 卦
-        </p>
-        <div class="journal-filters">
-          <For each={kinds}>
-            {([key, label]) => (
-              <button
-                type="button"
-                aria-pressed={kind() === key ? "true" : "false"}
-                onClick={() => {
-                  setKind(key);
-                  search("");
-                  more(12);
-                }}
-              >
-                {label} {study().filter((e) => e.kind === key).length}
-              </button>
-            )}
-          </For>
-        </div>
-      </Show>
-      <Show when={tab() === "qimen"}>
-        <div class="journal-filters">
-          <button
-            type="button"
-            aria-pressed={!pendingOnly() ? "true" : "false"}
-            onClick={() => {
-              pending(false);
-              more(12);
-            }}
-          >
-            全部 {journal().questions.length}
-          </button>
-          <button
-            type="button"
-            aria-pressed={pendingOnly() ? "true" : "false"}
-            onClick={() => {
-              pending(true);
-              more(12);
-            }}
-          >
-            待回看 {pendingCount()}
-          </button>
-        </div>
-      </Show>
-      <Show
-        when={entries().length > 0}
-        fallback={
-          <div class="journal-empty">
-            <h2>{pendingOnly() ? "没有待回看的事" : copy[tab()][0]}</h2>
-            <p>
-              {pendingOnly()
-                ? "有新的进展，仍可以回到原局继续记录。"
-                : copy[tab()][1]}
-            </p>
-            <button class={sx.inline} onClick={() => props.go(copy[tab()][3])}>
-              {copy[tab()][2]}
-              <ArrowRight size={16} />
+      <Show when={tab() !== "review"}>
+        <Show when={journal().issues.length}>
+          <p role="status">
+            {journal().issues.join("、")}的部分本机记录无法读取，原数据已保留。
+          </p>
+        </Show>
+        <Show when={tab() === "library"}>
+          <p class="journal-progress">
+            已研习 {props.learned.length} / 64 卦　·　待读{" "}
+            {64 - props.learned.length} 卦
+          </p>
+          <div class="journal-filters">
+            <For each={kinds}>
+              {([key, label]) => (
+                <button
+                  type="button"
+                  aria-pressed={kind() === key ? "true" : "false"}
+                  onClick={() => {
+                    setKind(key);
+                    search("");
+                    more(12);
+                  }}
+                >
+                  {label} {study().filter((e) => e.kind === key).length}
+                </button>
+              )}
+            </For>
+          </div>
+        </Show>
+        <Show when={tab() === "qimen"}>
+          <div class="journal-filters">
+            <button
+              type="button"
+              aria-pressed={!pendingOnly() ? "true" : "false"}
+              onClick={() => {
+                pending(false);
+                more(12);
+              }}
+            >
+              全部 {journal().questions.length}
+            </button>
+            <button
+              type="button"
+              aria-pressed={pendingOnly() ? "true" : "false"}
+              onClick={() => {
+                pending(true);
+                more(12);
+              }}
+            >
+              待回看 {pendingCount()}
             </button>
           </div>
-        }
-      >
+        </Show>
         <Show
-          when={!privateMode()}
+          when={entries().length > 0}
           fallback={
             <div class="journal-empty">
-              <h2>已收起 {entries().length} 条记录</h2>
-              <p>只在这台设备上查看。切到后台或离开这里，内容会再次收起。</p>
-              <button class={sx.inline} onClick={() => mask(false)}>
-                展开查看 <ArrowRight size={16} />
+              <h2>{pendingOnly() ? "没有待回看的事" : empty()[0]}</h2>
+              <p>
+                {pendingOnly()
+                  ? "有新的进展，仍可以回到原局继续记录。"
+                  : empty()[1]}
+              </p>
+              <button class={sx.inline} onClick={() => props.go(empty()[3])}>
+                {empty()[2]}
+                <ArrowRight size={16} />
               </button>
             </div>
           }
         >
-          <label class="journal-search">
-            <Search size={16} />
-            <input
-              type="search"
-              aria-label="搜索当前记录"
-              placeholder="搜索当前记录"
-              value={query()}
-              onInput={(e) => {
-                search(e.currentTarget.value);
-                more(12);
-              }}
-            />
-          </label>
-          <Show when={!filtered().length}>
-            <p class="journal-progress">没有找到相关记录，换个词试试。</p>
-          </Show>
-          <ol class="journal-timeline">
-            <For each={filtered().slice(0, limit())}>
-              {(entry, i) => (
-                <li data-category={entry.category}>
-                  <Show
-                    when={
-                      tab() === "all" &&
-                      (i() === 0 ||
-                        dateLabel(filtered()[i() - 1]?.date) !==
-                          dateLabel(entry.date))
-                    }
-                  >
-                    <div class="journal-date">{dateLabel(entry.date)}</div>
-                  </Show>
-                  <button
-                    class="journal-entry"
-                    type="button"
-                    onClick={() => open(entry)}
-                  >
+          <Show
+            when={!privateMode()}
+            fallback={
+              <div class="journal-empty">
+                <h2>已收起 {entries().length} 条记录</h2>
+                <p>只在这台设备上查看。切到后台或离开这里，内容会再次收起。</p>
+                <button class={sx.inline} onClick={() => mask(false)}>
+                  展开查看 <ArrowRight size={16} />
+                </button>
+              </div>
+            }
+          >
+            <label class="journal-search">
+              <Search size={16} />
+              <input
+                type="search"
+                aria-label="搜索当前记录"
+                placeholder="搜索当前记录"
+                value={query()}
+                onInput={(e) => {
+                  search(e.currentTarget.value);
+                  more(12);
+                }}
+              />
+            </label>
+            <Show when={!filtered().length}>
+              <p class="journal-progress">没有找到相关记录，换个词试试。</p>
+            </Show>
+            <ol class="journal-timeline">
+              <For each={filtered().slice(0, limit())}>
+                {(entry, i) => (
+                  <li data-category={entry.category}>
                     <Show
-                      when={entry.hex}
-                      fallback={<NavSigil kind={entry.category} />}
+                      when={
+                        tab() === "all" &&
+                        (i() === 0 ||
+                          dateLabel(filtered()[i() - 1]?.date) !==
+                            dateLabel(entry.date))
+                      }
                     >
-                      <Hexagram
-                        bits={hexagrams[entry.hex - 1].bits}
-                        size="tiny"
-                      />
+                      <div class="journal-date">{dateLabel(entry.date)}</div>
                     </Show>
-                    <span>
-                      <small>
-                        {entry.label}
-                        {tab() === "all"
-                          ? ""
-                          : entry.pending && entry.deadline
-                            ? "　·　" + entry.deadline + " 回看"
-                            : "　·　" + dateLabel(entry.date)}
-                      </small>
-                      <strong>{entry.title}</strong>
-                      <Show when={entry.detail !== entry.title}>
-                        <span>{entry.detail}</span>
+                    <button
+                      class="journal-entry"
+                      type="button"
+                      onClick={() => open(entry)}
+                    >
+                      <Show
+                        when={entry.hex}
+                        fallback={<NavSigil kind={entry.category} />}
+                      >
+                        <Hexagram
+                          bits={hexagrams[entry.hex - 1].bits}
+                          size="tiny"
+                        />
                       </Show>
-                    </span>
-                    <ArrowUpRight size={17} />
-                  </button>
-                </li>
-              )}
-            </For>
-          </ol>
-          <Show when={filtered().length > limit()}>
-            <button class={sx.inline} onClick={() => more((n) => n + 12)}>
-              继续看更早的记录 <Plus size={15} />
-            </button>
+                      <span>
+                        <small>
+                          {entry.label}
+                          {tab() === "all"
+                            ? ""
+                            : entry.pending && entry.deadline
+                              ? "　·　" + entry.deadline + " 回看"
+                              : "　·　" + dateLabel(entry.date)}
+                        </small>
+                        <strong>{entry.title}</strong>
+                        <Show when={entry.detail !== entry.title}>
+                          <span>{entry.detail}</span>
+                        </Show>
+                      </span>
+                      <ArrowUpRight size={17} />
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ol>
+            <Show when={filtered().length > limit()}>
+              <button class={sx.inline} onClick={() => more((n) => n + 12)}>
+                继续看更早的记录 <Plus size={15} />
+              </button>
+            </Show>
           </Show>
         </Show>
+        <Show when={tab() !== "all" && entries().length > 0}>
+          <button
+            type="button"
+            class={sx.inline}
+            onClick={() => props.go(empty()[3])}
+          >
+            <Plus size={16} />
+            {empty()[2]}
+          </button>
+        </Show>
       </Show>
-      <Show when={tab() !== "all" && entries().length > 0}>
-        <button
-          type="button"
-          class={sx.inline}
-          onClick={() => props.go(copy[tab()][3])}
-        >
-          <Plus size={16} />
-          {copy[tab()][2]}
-        </button>
-      </Show>
+      <button type="button" class={sx.inline} onClick={() => props.go("cases")}>
+        去案例馆练习 <ArrowRight size={15} />
+      </button>
       <details class="journal-backup">
         <summary>本机存储与备份</summary>
         <p>

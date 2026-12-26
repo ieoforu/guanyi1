@@ -37,7 +37,7 @@ export const perspectives = {
     name: "租房",
     topic: "home",
     hex: 56,
-    reflect: "选择一个落脚点时，我最需要的安定感来自哪里？",
+    reflect: "退租时，谁负责交接，谁负责结算？有哪些费用还没有核对？",
     practice:
       "读旅卦，想一想暂居他处时的分寸。把入住与退租两次交接记录摆在一起，核对物品、费用和日期。",
   },
@@ -96,9 +96,42 @@ export type Example = keyof typeof examples;
 export type Viewpoint = "qimen" | "ziwei" | "library";
 export interface Visit {
   subject?: Subject;
+  question?: string;
+  caseKey?: string;
+  ziTopic?: string;
+  practice?: {
+    topicId: Subject;
+    stepId: string;
+    evidence: "unknown" | "pending" | "verbal" | "written";
+  };
   recordId?: string;
   historySaved?: number;
   example?: Example;
   archive?: boolean;
   workspace?: boolean;
+}
+
+// A revised question can keep the current lens, never a sealed chart or
+// assumptions that belong to the example the reader just edited.
+export function reviseQuestion(previous: Visit, question: string): Visit {
+  if (previous.question === question) return previous;
+  const { subject, ziTopic, historySaved, workspace } = previous;
+  return { subject, ziTopic, historySaved, workspace, question };
+}
+
+export function qimenVisit(
+  previous: Visit,
+  subject: Subject,
+  recordId: string,
+  question: string,
+  practice: Visit["practice"],
+): Visit {
+  const entry =
+    previous.practice ??
+    (previous.example ? examples[previous.example] : undefined);
+  const same =
+    previous.subject === subject &&
+    entry?.stepId === practice?.stepId &&
+    previous.question === question;
+  return { ...(same ? previous : {}), subject, recordId, question, practice };
 }

@@ -62,7 +62,7 @@
 }
 .journal-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-bottom: 1px solid var(--gy-rule);
 }
 .journal-tabs button {
@@ -298,3 +298,8 @@
     right: -3%;
   }
 }
+
+.gy-journal .practice-record, .gy-journal .practice-year {border-bottom:1px solid var(--gy-rule);padding-bottom:14px}
+.gy-journal :is(.practice-record, .practice-year) summary {cursor:pointer;line-height:1.75;font-family:var(--gy-song);font-size:18px;color:var(--gy-paper);padding:10px 0}
+.gy-journal .practice-record p {white-space:pre-wrap}
+.gy-journal .practice-record form {padding-top:18px;border-top:1px solid var(--gy-rule)}

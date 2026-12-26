@@ -267,6 +267,9 @@ export default function Landing(props: { onNavigate: (key: string) => void }) {
         </nav>
         <footer class={sx.row}>
           <span>观易</span>
+          <a href="#/cases" onClick={(e) => follow(e, "cases")}>
+            案例馆
+          </a>
           <a href="#/sources" onClick={(e) => follow(e, "sources")}>
             典籍与方法
           </a>

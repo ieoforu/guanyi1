@@ -1,3 +1,5 @@
+import { liangForTopic, routeObservation } from "../ziweiReviewNotes.js";
+import { lifeStage, readLifeDecision } from "../ziweiLifeDecisions.js";
 import { sx } from "./ZiweiLiangReading.stylex";
 import { Group } from "../ui";
 import { For, Show, createSignal, createMemo } from "solid-js";
@@ -13,10 +15,13 @@ import { selectLiangScope } from "../ziweiLiangScope.js";
 import { projectLiangLayers } from "../ziweiLiangLayers.js";
 import "./ZiweiLiangReading.css";
 import type { ReadingProps } from "./ZiweiPlainReading";
-type LiangProps = Pick<ReadingProps, "candidate" | "date" | "hour"> &
+type LiangProps = Pick<
+  ReadingProps,
+  "candidate" | "date" | "hour" | "topicId" | "question"
+> &
   Pick<ReadingProps["query"], "periods">;
 export default function ZiweiLiangReading(props: LiangProps) {
-  const [topic, setTopic] = createSignal("事业与职业"),
+  const [topic, setTopic] = createSignal(() => liangForTopic(props.topicId)),
     [stage, setStage] = createSignal("不指定"),
     [timeOpen, setTimeOpen] = createSignal(false);
   const reference = createMemo(() => adaptLiangCandidate(props.candidate));
@@ -49,7 +54,47 @@ export default function ZiweiLiangReading(props: LiangProps) {
           (!r.section.relevance || r.section.relevance === "direct"),
       ) || [],
   );
-  const example = createMemo(() => modernReading(reading().topic, stage()));
+  const age = createMemo(() =>
+    lifeStage(props.candidate.chart, props.candidate, props.date),
+  );
+  const activeStage = () =>
+    ["early", "school"].includes(age()) ? "儿童" : stage();
+  const check = createMemo(() =>
+    props.question
+      ? readLifeDecision(props.candidate.chart, {
+          candidate: props.candidate,
+          selectedDate: props.date,
+          question: props.question,
+          topicId: props.topicId,
+        })
+      : null,
+  );
+  const housing = () =>
+    topic() === "房产与居住" && props.topicId === "home"
+      ? check()?.option?.id
+      : undefined;
+  const example = createMemo(() => {
+    if (check()?.blocked) return check().blocked;
+    if (age() === "unknown") return "请先核对观察日期与出生时间。";
+    if (activeStage() !== "儿童") {
+      if (housing() === "utility")
+        return "先核对交接日表底与本期账单，查清用量、单价和分摊规则。";
+      if (housing() === "deposit")
+        return "先核对押金退款期限和交接记录，已有扣费时请对方列清每笔依据。";
+      if (
+        topic() === liangForTopic(props.topicId) &&
+        check()?.option &&
+        stage() === "不指定" &&
+        topic() !== "健康象义"
+      )
+        return check().option.ask;
+    }
+    return modernReading(reading().topic, activeStage());
+  });
+  const observation = () =>
+    check()?.blocked || age() === "unknown"
+      ? ""
+      : routeObservation(reading(), activeStage(), housing());
   const describe = (e) =>
     e.from +
     e.stem +
@@ -94,7 +139,8 @@ export default function ZiweiLiangReading(props: LiangProps) {
                   {"举例情境"}
                   <select
                     data-s-ziweiliangreading=""
-                    value={stage()}
+                    value={activeStage()}
+                    disabled={["early", "school"].includes(age())}
                     onChange={($event) => {
                       setStage($event.currentTarget.value);
                     }}
@@ -132,6 +178,12 @@ export default function ZiweiLiangReading(props: LiangProps) {
               </Show>
               <small data-s-ziweiliangreading="">{"观易生活对照"}</small>
               <p data-s-ziweiliangreading="">{example()}</p>
+              <Show when={observation()}>
+                {(text) => <p data-s-ziweiliangreading="">{text()}</p>}
+              </Show>
+              <small data-s-ziweiliangreading="">
+                连线采用张世贤教学表，以上追问由观易编写。这里不把传承不同的表合在一起计数。
+              </small>
               <details data-s-ziweiliangreading="">
                 <summary data-s-ziweiliangreading="">
                   {"逐条查依据 · "}

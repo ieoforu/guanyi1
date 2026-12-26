@@ -11,6 +11,7 @@ import {
 } from "solid-js";
 
 import { lifeTopics } from "../data/qimenLife.js";
+import { lifeChoices } from "../data/qimenLifeChoices.js";
 import { lifeCase, evidenceOptions } from "../qimenLife.js";
 import "./QimenLifeForm.css";
 type Topic = (typeof lifeTopics)[number];
@@ -28,6 +29,8 @@ export interface StartCase {
   evidence: string;
 }
 interface LifeFormProps {
+  subject?: string;
+  question?: string;
   startCase?: StartCase;
   busy?: boolean;
   error?: string;
@@ -42,14 +45,27 @@ export default function QimenLifeForm(props: LifeFormProps) {
   const initial = untrack(() => props.startCase);
   const initialTopic =
     lifeTopics.find((t) => t.id === initial?.topicId) ?? lifeTopics[0];
-  const initialStep = initialTopic.steps.find((s) => s.id === initial?.stepId);
+  const initialStep =
+    initialTopic.id === initial?.topicId &&
+    Object.hasOwn(evidenceOptions, initial.evidence)
+      ? initialTopic.steps.find((s) => s.id === initial.stepId)
+      : undefined;
   const [topic, setTopic] = createSignal(initialTopic),
     [step, setStep] = createSignal(initialStep ?? initialTopic.steps[0]);
   const [evidence, setEvidence] = createSignal(
-    initialStep && Object.hasOwn(evidenceOptions, initial.evidence)
-      ? initial.evidence
-      : "unknown",
+    initialStep ? initial.evidence : "unknown",
   );
+  const [condition, setCondition] = createSignal("unknown");
+  const [originalQuestion, setOriginalQuestion] = createSignal(
+    untrack(() => (initialStep ? props.question || "" : "")),
+  );
+  // A question edited in another module has no confirmed milestone. Offer
+  // the wording only in its subject and require the user to attach it.
+  const suggestedTopic = () =>
+    !props.startCase && props.question?.trim()
+      ? lifeTopics.find((t) => t.id === props.subject)
+      : undefined;
+  const fork = () => lifeChoices[step().id];
   const [chosen, choose] = createSignal(!!initialStep);
   let goal: HTMLHeadingElement;
   let scenes: HTMLDetailsElement;
@@ -61,16 +77,19 @@ export default function QimenLifeForm(props: LifeFormProps) {
   const [date, setDate] = createSignal(untrack(() => props.now())),
     [manual, setManual] = createSignal(false),
     [changed, setChanged] = createSignal(false);
-  // An in-page example updates the live picker. Keep anything the user
-  // typed, including their date and notes. The example supplies no personal data.
+  // A new example supplies a new question, never a status inferred from prose.
+  // Keep an existing draft's date, alias and notes for the user to review.
   createEffect(
-    () => props.startCase,
-    (entry) => {
+    () => [props.startCase, props.question] as const,
+    ([entry, question]) => {
       const next = lifeTopics.find((t) => t.id === entry?.topicId);
       const nextStep = next?.steps.find((s) => s.id === entry?.stepId);
       if (!nextStep || !Object.hasOwn(evidenceOptions, entry.evidence)) return;
       setTopic(next);
       setStep(nextStep);
+      setOriginalQuestion(question || "");
+      setCondition("unknown");
+      resetProgress();
       setEvidence(entry.evidence);
       choose(true);
       scenes.open = false;
@@ -95,6 +114,8 @@ export default function QimenLifeForm(props: LifeFormProps) {
   }
   function chooseStep(next: Step) {
     setStep(next);
+    setOriginalQuestion("");
+    setCondition("unknown");
     setEvidence("unknown");
     resetProgress();
   }
@@ -104,6 +125,8 @@ export default function QimenLifeForm(props: LifeFormProps) {
       topic(),
       step(),
       evidence(),
+      condition(),
+      originalQuestion(),
       subject(),
       notes(),
       deadline(),
@@ -133,9 +156,16 @@ export default function QimenLifeForm(props: LifeFormProps) {
       props.onError?.("请用简短的代称区分这件事。");
       return;
     }
+    if (originalQuestion().length > 800) {
+      props.onError?.("请将原问题控制在 800 字以内。");
+      return;
+    }
     const input = manual() ? date() : props.now();
     props.onSubmit({
-      ...lifeCase(topic().id, step().id, subject(), notes(), evidence()),
+      ...lifeCase(topic().id, step().id, subject(), notes(), evidence(), {
+        originalQuestion: originalQuestion(),
+        condition: condition(),
+      }),
       deadline: deadline(),
       date: input,
       timePrecision: manual() && seconds() ? "second" : "minute",
@@ -159,11 +189,41 @@ export default function QimenLifeForm(props: LifeFormProps) {
             fallback={
               <div class="qm-pick-heading">
                 <h2>最近在等什么？</h2>
-                <p>选一件正在发生的事，再说说走到了哪一步。</p>
+                <Show
+                  when={suggestedTopic()}
+                  fallback={<p>选一件正在发生的事，再说说走到了哪一步。</p>}
+                >
+                  <p>
+                    选「{suggestedTopic()?.title}
+                    」并核对进展后，可以带入刚才的问题。
+                  </p>
+                </Show>
               </div>
             }
           >
             <div class="goal" aria-live="polite">
+              <Show when={originalQuestion().trim()}>
+                <p class={sx.question}>原问题 · {originalQuestion()}</p>
+              </Show>
+              <Show
+                when={
+                  !originalQuestion().trim() &&
+                  suggestedTopic()?.id === topic().id
+                }
+              >
+                <div class={sx.question}>
+                  <p>刚才的问题 · {props.question}</p>
+                  <button
+                    type="button"
+                    class={["origin-link", sx.carry]}
+                    onClick={() =>
+                      setOriginalQuestion(props.question?.trim() || "")
+                    }
+                  >
+                    将原话带入当前进展 ↗
+                  </button>
+                </div>
+              </Show>
               <h3
                 tabindex="-1"
                 ref={(el) => {
@@ -269,6 +329,21 @@ export default function QimenLifeForm(props: LifeFormProps) {
               </For>
             </select>
           </label>
+          <div class={sx.decision}>
+            <label>
+              {fork().question}
+              <select
+                class={sx.fact}
+                name="condition"
+                ref={selectValue(condition)}
+                onChange={(event) => setCondition(event.currentTarget.value)}
+              >
+                <option value="unknown">尚未确认，先看两种情况</option>
+                <option value="yes">{fork().yes.label}</option>
+                <option value="no">{fork().no.label}</option>
+              </select>
+            </label>
+          </div>
           <label data-s-qimenlifeform="">
             事情代称
             <input
@@ -321,8 +396,21 @@ export default function QimenLifeForm(props: LifeFormProps) {
           </div>
           <p>选择你想回来核实的日期，实际发生时间由你记录。</p>
           <details class="qm-advanced">
-            <summary>补充情况、指定起局时间或另存更正</summary>
+            <summary>编辑原问题、补充情况、改时间或另存进展</summary>
             <div class={sx.options}>
+              <label>
+                原问题（选填）
+                <textarea
+                  name="originalQuestion"
+                  value={originalQuestion()}
+                  maxlength={800}
+                  rows={2}
+                  placeholder="保留原话，按上面所选的进展和标准核对。"
+                  onInput={(event) =>
+                    setOriginalQuestion(event.currentTarget.value)
+                  }
+                />
+              </label>
               <label data-s-qimenlifeform="">
                 {"已知情况（选填，仅作记录） "}
                 <textarea

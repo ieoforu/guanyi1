@@ -13,9 +13,16 @@ interface ReviewProps {
         deadline: string;
         situation: string;
         success: string;
-        life?: { stepId: string };
+        life?: { stepId: string; originalQuestion?: string };
       };
       chart: { input: string };
+      life?: {
+        decision?: {
+          revisit: string;
+          review?: { question: string; labels: string[] };
+        };
+        actions?: { id: string; text: string }[];
+      };
     };
   };
   answer: Answer;
@@ -71,7 +78,9 @@ const defaultLabels = [
 
 export default function QimenLifeReview(props: ReviewProps) {
   const info = createMemo(() => props.record.report.caseInfo);
-  const prompts = () => reviewPrompts[info().life?.stepId];
+  const prompts = () =>
+    props.record.report.life?.decision?.review ??
+    reviewPrompts[info().life?.stepId];
   const today = () => props.now().slice(0, 10);
   const chartDay = () => props.record.report.chart.input.slice(0, 10);
   const happened = () => ["达成", "部分达成"].includes(props.answer.outcome);
@@ -90,10 +99,26 @@ export default function QimenLifeReview(props: ReviewProps) {
           {info().deadline} 回看　/　{info().subject || "本次问事"}
         </div>
         <h2>{prompts()?.question ?? props.answer.question}</h2>
+        <Show when={info().life?.originalQuestion}>
+          <p>原问题 · {info().life.originalQuestion}</p>
+        </Show>
         <Show when={info().situation}>
           <p>当时的情况是「{info().situation}」。</p>
         </Show>
         <p>回看标准是「{info().success}」。</p>
+        <Show when={props.record.report.life?.decision}>
+          <aside aria-label="当时的建议">
+            <h3>再看当时的建议</h3>
+            <p>
+              {
+                props.record.report.life.actions?.find((a) => a.id === "action")
+                  ?.text
+              }
+            </p>
+            <p>{props.record.report.life.decision.revisit}</p>
+            <small>可以记录与原先想法不符的情况。原报告会保留。</small>
+          </aside>
+        </Show>
         <Show when={hasQimenFeedback(props.record)}>
           <aside aria-label="已保存的进展">
             <h3>最近一次记录 · {reviewLabel(props.record)}</h3>

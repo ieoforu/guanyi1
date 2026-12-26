@@ -241,3 +241,5 @@
   border-radius: 0;
   padding: 4px 0 4px 1.2em;
 }
+
+.app-shell .xu-case-link { display:flex; align-items:center; justify-content:center; gap:10px; width:90%; margin:0 auto 30px; min-height:44px; color:var(--gy-gold); font-size:14px; }

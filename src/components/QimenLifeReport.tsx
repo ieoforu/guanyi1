@@ -7,6 +7,7 @@ import "./QimenLifeReport.css";
 interface LifeReading {
   theme: string;
   lens: string;
+  bridge?: string;
   day: string;
   hour: string;
   dayPalace: number;
@@ -19,9 +20,16 @@ interface LifeReading {
 }
 interface LifeReportProps {
   report: {
-    chart: { input: string; dun: string; ju: number };
+    chart: {
+      input: string;
+      dun: string;
+      ju: number;
+      steps?: { id: string; text: string }[];
+    };
+    sourcesSnapshot?: { id: string; title: string }[];
     caseInfo: {
       questions: string;
+      life?: { originalQuestion?: string };
       subject: string;
       situation: string;
       deadline: string;
@@ -33,6 +41,12 @@ interface LifeReportProps {
       checkpoint: string;
       boundary: string;
       evidenceNote: string;
+      decision?: {
+        question: string;
+        answer: string;
+        revisit: string;
+        alternatives: { condition: string; action: string }[];
+      };
       actions: { id: string; label: string; text: string }[];
       reading:
         | (LifeReading & { paused?: never })
@@ -44,12 +58,32 @@ interface LifeReportProps {
   onAgain?: () => void;
   onReview: () => void;
   reviewLabel?: string;
+  onPractice?: (entry: import("../practice").ReviewSeed) => void;
   perspectives?: import("@solidjs/web").JSX.Element;
 }
 export default function QimenLifeReport(props: LifeReportProps) {
   const life = createMemo(() => props.report.life);
   const r = createMemo(() => life().reading);
   const info = createMemo(() => props.report.caseInfo);
+  const decision = () => life().decision;
+  function recordPractice() {
+    const d = decision();
+    props.onPractice?.({
+      due: info().deadline,
+      title: life().title + " · " + life().stage,
+      question: info().life?.originalQuestion || info().questions,
+      action: action()?.text || life().checkpoint,
+      basis: [
+        d && d.question + d.answer,
+        life().checkpoint,
+        r().paused || r().bridge,
+        d?.revisit,
+        "核对标准 · " + info().success,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    });
+  }
 
   const action = createMemo(() =>
     life().actions.find((item) => item.id === "action"),
@@ -76,14 +110,49 @@ export default function QimenLifeReport(props: LifeReportProps) {
       </header>
       <div class={sx.columns}>
         <section class="qm-next-step">
+          <Show when={info().life?.originalQuestion}>
+            <p class={sx.original}>{info().life.originalQuestion}</p>
+          </Show>
           <h2>{action()?.text || life().checkpoint}</h2>
           <Show when={r().paused}>
             <p role="status">{r().paused}</p>
           </Show>
+          <Show when={decision()}>
+            <p>
+              <small>
+                {decision().question} {decision().answer}
+              </small>
+            </p>
+          </Show>
           <p>{life().checkpoint}</p>
           <p>{life().evidenceNote}</p>
+          <Show when={r().bridge}>
+            <aside aria-label="本局与现实核对" class={sx.bridge}>
+              <small>盘上提示 · 现代类比</small>
+              <p>{r().bridge}</p>
+            </aside>
+          </Show>
           <Show when={r().first === "action"}>
             <small>本局优先关注 · 核实进展</small>
+          </Show>
+          <Show when={decision()}>
+            <div class={sx.revisit}>
+              <small>什么情况会改变这个建议？</small>
+              <p>{decision().revisit}</p>
+              <Show when={decision().alternatives.length}>
+                <details>
+                  <summary>对照其他情况</summary>
+                  <For each={decision().alternatives}>
+                    {(alt) => (
+                      <p>
+                        <small>{alt.condition}　</small>
+                        {alt.action}
+                      </p>
+                    )}
+                  </For>
+                </details>
+              </Show>
+            </div>
           </Show>
           <details>
             <summary>当时的问题与进展</summary>
@@ -126,6 +195,15 @@ export default function QimenLifeReport(props: LifeReportProps) {
               {props.reviewLabel || "记录进展"}{" "}
               <span aria-hidden="true">→</span>
             </button>
+            <Show when={props.onPractice}>
+              <button
+                type="button"
+                class="origin-link"
+                onClick={recordPractice}
+              >
+                把这一步记入我的复盘 ↗
+              </button>
+            </Show>
           </div>
         </section>
       </div>
@@ -174,6 +252,35 @@ export default function QimenLifeReport(props: LifeReportProps) {
                 {(note) => <p data-s-qimenlifereport="">{note}</p>}
               </For>
             </Group>
+          </Show>
+          <Show when={props.report.chart.steps?.length}>
+            <details class={sx.lesson}>
+              <summary>这张盘怎样排出来？</summary>
+              <For each={props.report.chart.steps}>
+                {(step) => (
+                  <p>
+                    {step.text}
+                    <small> 〔{step.id}〕</small>
+                  </p>
+                )}
+              </For>
+              <For
+                each={props.report.sourcesSnapshot?.filter((source) =>
+                  props.report.chart.steps.some((s) => s.id === source.id),
+                )}
+              >
+                {(source) => (
+                  <p>
+                    <small>
+                      〔{source.id}〕{source.title}
+                    </small>
+                  </p>
+                )}
+              </For>
+              <p>
+                这些来源用于核对盘面。生活建议由观易整理，不能当成原书的判断。
+              </p>
+            </details>
           </Show>
         </details>
       </Show>

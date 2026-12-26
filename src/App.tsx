@@ -1,9 +1,13 @@
+import type { ReviewSeed, Draft, Source } from "./practice.ts";
+import { stories } from "./data/lifeStories";
 import type { ReadingKind, ReadingTimes } from "./journal";
 import { visitHistory } from "./visitHistory";
 import {
   perspectives,
   isSubject,
   examples,
+  reviseQuestion,
+  qimenVisit,
   type Visit,
   type Viewpoint,
 } from "./perspectives";
@@ -56,6 +60,11 @@ const OriginJourney = asyncPage(
   () => import("./components/OriginJourney"),
   (status) => <QimenRouteState name="观易图卷" error={status.error} />,
 );
+const MethodGuide = asyncPage(() => import("./components/MethodGuide.tsx"));
+const PracticeDialog = asyncPage(
+  () => import("./components/PracticeDialog.tsx"),
+);
+const Casebook = asyncPage(() => import("./components/Casebook.tsx"));
 const Journal = asyncPage(
   () => import("./components/Journal"),
   (status) => <QimenRouteState name="我的观易" error={status.error} />,
@@ -94,6 +103,10 @@ export default function App() {
       setToast("浏览器未能保存，请导出备份。");
     }
   };
+  const [draft, setDraft] = createSignal<Draft | null>(null);
+  const [reviewRevision, bumpReviews] = createSignal(0);
+  const rememberFrom = (source: Source) => (entry: ReviewSeed) =>
+    setDraft({ ...entry, source });
   const historyContext = visitHistory();
   const [visit, setVisit] = createSignal<Visit>(historyContext.current());
   const navigation = [
@@ -151,6 +164,7 @@ export default function App() {
           : navigation.some((n) => n.key === key) ||
               key === "explore" ||
               key === "notebook" ||
+              key === "cases" ||
               key === "sources"
             ? key
             : "home";
@@ -246,6 +260,7 @@ export default function App() {
   );
   function syncRoute() {
     const { key, page, hex, desk } = readRoute();
+    setDraft(null);
     // Native Back can run before the previous chapters are back in the DOM.
     // The atlas owns its own chapter anchors.
     if ((view() !== page || selected() !== hex) && page !== "explore") {
@@ -295,6 +310,10 @@ export default function App() {
     )
       return;
     return page;
+  }
+  function rememberVisit(next: Visit) {
+    setVisit(() => next);
+    historyContext.remember(next);
   }
   function followPerspective(to: Viewpoint, next: Visit) {
     if (!next.subject) return;
@@ -391,7 +410,11 @@ export default function App() {
       const title =
         name ||
         navigation.find((item) => item.key === page)?.label ||
-        (page === "sources" ? "典籍与方法" : "观易图卷");
+        (page === "cases"
+          ? "生活案例馆"
+          : page === "sources"
+            ? "典籍与方法"
+            : "观易图卷");
       document.title =
         page === "home" || page === "notebook" || page === "explore"
           ? title
@@ -492,6 +515,19 @@ export default function App() {
           },
         ]}
       >
+        <Show when={draft()} keyed>
+          {(d) => (
+            <PracticeDialog
+              draft={d}
+              onClose={() => setDraft(null)}
+              onSaved={() => {
+                setDraft(null);
+                bumpReviews((n) => n + 1);
+                setToast("已存到本机，可在「我的观易 → 复盘」查看。");
+              }}
+            />
+          )}
+        </Show>
         <Show when={panel()}>
           <PrivateDesk
             chart={panel().chart}
@@ -603,6 +639,7 @@ export default function App() {
                   <a href="#/explore" onClick={() => setMobileMenu(false)}>
                     五行与八卦
                   </a>
+                  <button onClick={() => go("cases")}>案例馆</button>
                   <button onClick={() => go("sources")}>典籍与方法</button>
                 </div>
                 <span data-s-app="" class="mobile-nav-note">
@@ -647,26 +684,52 @@ export default function App() {
             {(page) => (
               <XuEntrance
                 page={page}
-                onExample={(to, example) =>
-                  followPerspective(to, { subject: example, example })
-                }
+                onExample={(to, example) => {
+                  const story = stories.find((x) => x.id === example);
+                  followPerspective(to, {
+                    subject: example,
+                    example,
+                    question: story.lead + story.question,
+                  });
+                }}
               />
             )}
           </Show>
           <Show when={view() === "explore"}>
             <OriginJourney onNavigate={go} />
           </Show>
+          <Show when={view() === "cases"}>
+            <Casebook
+              selected={visit().caseKey}
+              onSelect={(caseKey) => rememberVisit({ caseKey })}
+              onFollow={followPerspective}
+              onReview={rememberFrom("cases")}
+            />
+          </Show>
           <Show when={view() === "qimen" && !selected()}>
             <QimenPage
+              subject={visit().subject}
               recordId={visit().recordId}
               archive={visit().archive}
               startCase={
-                visit().example ? examples[visit().example] : undefined
+                visit().practice ??
+                (visit().example ? examples[visit().example] : undefined)
               }
               startOffer={visit().example === "job"}
-              renderPerspectives={(topicId, recordId) =>
+              question={visit().question}
+              onReview={rememberFrom("qimen")}
+              renderPerspectives={(topicId, recordId, question, practice) =>
                 isSubject(topicId)
-                  ? lens("qimen", { subject: topicId, recordId })
+                  ? lens(
+                      "qimen",
+                      qimenVisit(
+                        visit(),
+                        topicId,
+                        recordId,
+                        question,
+                        practice,
+                      ),
+                    )
                   : null
               }
               onHome={() => {
@@ -680,9 +743,15 @@ export default function App() {
               onReady={onWorkbenchReady}
               historySaved={visit().historySaved}
               topic={
-                visit().subject
+                visit().ziTopic ??
+                (visit().subject
                   ? perspectives[visit().subject].topic
-                  : undefined
+                  : undefined)
+              }
+              question={visit().question}
+              onReview={rememberFrom("ziwei")}
+              onQuestion={(question) =>
+                rememberVisit(reviseQuestion(visit(), question))
               }
               renderPerspectives={
                 visit().subject ? () => lens("ziwei", visit()) : undefined
@@ -691,6 +760,13 @@ export default function App() {
           </Show>
           <Show when={view() === "library"}>
             <YiReading
+              onReview={rememberFrom("library")}
+              stepId={
+                visit().practice?.stepId ??
+                (visit().example ? examples[visit().example].stepId : undefined)
+              }
+              subject={visit().subject}
+              question={visit().question}
               hex={selected()}
               query={query()}
               trigram={trigram()}
@@ -723,6 +799,8 @@ export default function App() {
           </Show>
           <Show when={view() === "notebook" && !selected()}>
             <Journal
+              onReview={rememberFrom("personal")}
+              reviewRevision={reviewRevision()}
               saved={saved()}
               learned={learned()}
               notes={notes()}
@@ -867,6 +945,7 @@ export default function App() {
                     <ArrowRight size={14} />
                   </button>
                 </section>
+                <MethodGuide go={go} />
               </div>
             </div>
           </Show>
@@ -889,6 +968,11 @@ export default function App() {
                     }}
                   >
                     {"我的观易"}
+                  </button>
+                </Show>
+                <Show when={view() !== "cases"}>
+                  <button data-s-app="" onClick={() => go("cases")}>
+                    生活案例馆
                   </button>
                 </Show>
                 <Show when={view() !== "sources"}>
