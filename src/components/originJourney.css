@@ -243,25 +243,25 @@ body:has(.is-atlas) {
   height: 60px;
   justify-content: space-between;
   padding: 0 clamp(12px, 4vw, 70px);
-  background: #060b10f5;
-  border-bottom: 1px solid #ebc68829;
-  color: #d9cdbe;
+  background: #0b0913f5;
+  border-bottom: 1px solid var(--gy-rule);
+  color: var(--gy-paper);
   font: 400 15px var(--gy-song);
 }
 .atlas-head .wordmark {
   gap: 9px;
   display: flex;
   align-items: center;
-  color: #efd3a0;
+  color: var(--gy-paper);
 }
 .atlas-head .wordmark strong {
-  font:
-    27px/1 GuanyiLandingBrush,
-    var(--gy-song);
+  font: 400 27px/1 var(--gy-song);
+  letter-spacing: 0.12em;
 }
 .atlas-head .wordmark svg {
   width: 23px;
   height: 23px;
+  display: none;
 }
 .atlas-head .wordmark .wordmark-en,
 .atlas-head nav a span + span {
@@ -320,6 +320,9 @@ body:has(.is-atlas) {
   align-items: center;
 }
 @media (max-width: 820px) {
+  .atlas-head .wordmark svg {
+    display: block;
+  }
   .atlas-head .wordmark strong,
   .atlas-head > a:last-child,
   .atlas-head nav a span:first-child {

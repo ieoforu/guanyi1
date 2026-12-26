@@ -5,6 +5,7 @@ import {
   For,
   Show,
   createSignal,
+  createEffect,
   createMemo,
   onSettled,
   createStore,
@@ -142,6 +143,15 @@ export default function QimenWorkbench(props: WorkbenchProps) {
     setTab(value);
     focusStep(request);
   }
+  createEffect(
+    () => props.startCase,
+    (entry) => {
+      if (!entry) return;
+      setGuided(true);
+      chooseTab("ask");
+    },
+    { defer: true },
+  );
   const storageKey = "guanyi.qimen.records.v1";
   const load = () => {
     try {

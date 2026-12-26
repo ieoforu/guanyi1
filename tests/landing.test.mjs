@@ -3,27 +3,46 @@ import assert from "node:assert/strict";
 import { mountDOM, nextTick } from "./solid-harness.mjs";
 
 const { default: Landing } = await import("../src/components/Landing.tsx");
+const { ModuleLifeExamples } = await import("../src/components/XuEntrance.tsx");
 
-test("首页三个入口使用站内路由，生活实例可用键盘切换并打开观卦", async (t) => {
-  const visits = [];
-  const { root, unmount } = mountDOM(() =>
-    Landing({
-      onNavigate: (page) => visits.push(page),
-      onReadExample: () => visits.push("hex/20"),
-    }),
-  );
+function mount(t, component) {
+  const { root, unmount } = mountDOM(component);
   document.body.append(root);
   t.after(() => {
     unmount();
     root.remove();
   });
-  assert.equal(root.querySelector(".opening-dial").hash, "#/explore/stars");
+  return root;
+}
+
+test("首页五幕可跳过，易之演化保留完整时长，图卷和三个入口使用原路由", (t) => {
+  const visits = [];
+  const root = mount(t, () =>
+    Landing({ onNavigate: (page) => visits.push(page) }),
+  );
+  assert.deepEqual(
+    [...root.querySelectorAll(".xu-chapter")].map((el) => el.id),
+    ["xu-home", "xu-genesis", "xu-five", "xu-bagua", "xu-paths"],
+  );
+  assert.equal(root.querySelectorAll(".xu-rail button").length, 5);
+  assert.equal(root.querySelector("#xu-genesis input[type=range]").max, "68");
+  assert.ok(root.querySelector(".xu-skip"));
+  assert.equal(
+    root.querySelectorAll("#xu-five .xu-poster-choices button").length,
+    5,
+  );
+  assert.equal(
+    root.querySelectorAll("#xu-bagua .xu-poster-choices button").length,
+    8,
+  );
   assert.deepEqual(
     [...root.querySelectorAll(".chapter-links a")].map((link) => link.hash),
     [
+      "#/explore/genesis",
       "#/explore",
       "#/explore/bagua",
       "#/explore/palaces",
+      "#/explore/stars",
       "#/explore/stars/film",
     ],
   );
@@ -32,71 +51,75 @@ test("首页三个入口使用站内路由，生活实例可用键盘切换并�
   assert.match(film.textContent, /紫微垣\s*00:40/);
   assert.equal(film.getAttribute("aria-haspopup"), "dialog");
   assert.ok(film.querySelector("svg"));
-  assert.equal(
-    root.querySelectorAll(".opening-dial .dipper-star.north").length,
-    7,
-  );
-  assert.equal(
-    root.querySelectorAll(".opening-dial .dipper-star.south").length,
-    6,
-  );
   const paths = [...root.querySelectorAll(".paths a")];
   assert.deepEqual(
     paths.map((a) => a.hash),
-    ["#/qimen", "#/ziwei", "#/library"],
+    ["#/library", "#/ziwei", "#/qimen"],
   );
+  assert.equal(paths[1].querySelectorAll(".xu-spark").length, 7 + 6);
+  assert.equal(paths[0].querySelectorAll(".xu-yao").length, 6);
+  assert.equal(paths[2].querySelectorAll(".xu-block").length, 9);
   for (const link of paths) link.click();
-  assert.deepEqual(visits, ["qimen", "ziwei", "library"]);
-  assert.equal(root.querySelector(".wordmark").hash, "#/home");
-  assert.ok(root.querySelector('a[href="#/explore"]'));
-  const tabs = root.querySelectorAll('[role="tab"]');
-  const visible = () => root.querySelector('[role="tabpanel"]:not([hidden])');
-  assert.match(visible().textContent, /书面录用通知/);
-  tabs[1].click();
-  await nextTick();
-  assert.match(visible().textContent, /官禄宫/);
-  tabs[1].dispatchEvent(
-    new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-  );
-  await nextTick();
-  assert.equal(document.activeElement, tabs[2]);
-  assert.equal(tabs[2].getAttribute("aria-selected"), "true");
-  assert.equal(visible().id, tabs[2].getAttribute("aria-controls"));
-  visible().querySelector("a").click();
-  assert.equal(visits.at(-1), "hex/20");
+  assert.deepEqual(visits, ["library", "ziwei", "qimen"]);
+  assert.equal(root.querySelector(".xu-cases"), null);
 });
 
-test("三件生活实例分别带场景进入问事、命盘与读卦，主入口保持独立", async (t) => {
-  const calls = [];
-  const { root, unmount } = mountDOM(() =>
-    Landing({
-      onNavigate: (page) => calls.push(page),
-      onExample: (to, subject) => calls.push([to, subject]),
-      onReadExample: () => assert.fail("不应走旧的固定卦入口"),
-    }),
+for (const [page, phrase] of [
+  ["qimen", /书面录用通知/],
+  ["ziwei", /官禄宫/],
+  ["library", /风地观/],
+]) {
+  test(
+    page + " 分站保留求职、租房、合作原文与上下文，支持键盘选择",
+    async (t) => {
+      const calls = [];
+      const root = mount(t, () =>
+        ModuleLifeExamples({
+          page,
+          onExample: (to, id) => calls.push([to, id]),
+        }),
+      );
+      const tabs = root.querySelectorAll('[role="tab"]');
+      const visible = () =>
+        root.querySelector('[role="tabpanel"]:not([hidden])');
+      const key = async (i, key) => {
+        tabs[i].dispatchEvent(
+          new window.KeyboardEvent("keydown", { key, bubbles: true }),
+        );
+        await nextTick();
+      };
+      assert.equal(tabs.length, 3);
+      assert.match(visible().textContent, phrase);
+      for (const [i, id] of ["job", "rent", "business"].entries()) {
+        if (i === 1) {
+          tabs[1].click();
+          await nextTick();
+        }
+        if (i === 2) {
+          await key(1, "ArrowRight");
+          assert.equal(document.activeElement, tabs[2]);
+        }
+        assert.equal(tabs[i].getAttribute("aria-selected"), "true");
+        assert.equal(visible().id, tabs[i].getAttribute("aria-controls"));
+        for (const selector of ["small", "h3", "h4", "p", "blockquote"])
+          assert.ok(visible().querySelector(selector).textContent.length > 4);
+        const link = visible().querySelector("a");
+        assert.equal(
+          link.hash,
+          "#/" + (page === "library" ? "hex/" + [20, 56, 13][i] : page),
+        );
+        link.click();
+        await nextTick();
+        assert.deepEqual(calls.at(-1), [page, id]);
+      }
+      await key(2, "Home");
+      assert.equal(document.activeElement, tabs[0]);
+      await key(0, "ArrowLeft");
+      assert.equal(document.activeElement, tabs[2]);
+      await key(2, "ArrowRight");
+      assert.equal(document.activeElement, tabs[0]);
+      await key(0, "End");
+      assert.equal(document.activeElement, tabs[2]);
+    },
   );
-  document.body.append(root);
-  t.after(() => {
-    unmount();
-    root.remove();
-  });
-  const stories = [...root.querySelectorAll(".story-picker button")];
-  assert.equal(stories.length, 3);
-  for (const [i, subject] of ["job", "rent", "business"].entries()) {
-    stories[i].click();
-    await nextTick();
-    assert.equal(stories[i].getAttribute("aria-pressed"), "true");
-    for (const [j, dest] of ["qimen", "ziwei", "library"].entries()) {
-      root.querySelectorAll('[role="tab"]')[j].click();
-      await nextTick();
-      const link = root.querySelector('[role="tabpanel"]:not([hidden]) a');
-      if (dest === "library")
-        assert.equal(link.hash, "#/hex/" + [20, 56, 13][i]);
-      link.click();
-      await nextTick();
-      assert.deepEqual(calls.at(-1), [dest, subject]);
-    }
-  }
-  root.querySelector(".paths a").click();
-  assert.equal(calls.at(-1), "qimen");
-});
+}

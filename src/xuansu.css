@@ -1,0 +1,163 @@
+/* Public navigation and workbench surfaces. Keep semantic chart colours local. */
+html,
+body,
+.app-shell {
+  background: var(--xu-night);
+}
+.app-shell .global-nav {
+  background: #0b0913ed;
+  border-color: #d5cbe122;
+}
+.app-shell.is-landing .global-nav {
+  background: linear-gradient(180deg, #090810dd, transparent);
+  border: 0;
+  backdrop-filter: none;
+}
+.app-shell .global-nav-inner {
+  height: var(--xu-nav);
+  max-width: none;
+  padding-inline: var(--xu-edge);
+  gap: clamp(16px, 3vw, 60px);
+}
+.app-shell .global-nav .wordmark {
+  min-height: 44px;
+  list-style: none;
+}
+.app-shell .global-nav .wordmark strong {
+  font: 400 clamp(26px, 2.35vw, 42px)/1.1 var(--gy-song);
+  letter-spacing: 0.13em;
+  color: var(--gy-paper);
+}
+.global-nav .access-hold strong {
+  filter: drop-shadow(0 0 9px #c4afff);
+}
+.app-shell .global-nav .desktop-navigation {
+  margin-left: auto;
+  gap: clamp(22px, 4.4vw, 96px);
+}
+.app-shell .desktop-navigation a {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font: 400 clamp(16px, 1.24vw, 23px)/1.4 var(--gy-song);
+  color: #dbd3d0;
+  position: relative;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+}
+.app-shell .desktop-navigation a:hover,
+.app-shell .desktop-navigation a.active {
+  color: var(--gy-paper);
+}
+.app-shell .desktop-navigation a.active:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0.1em;
+  height: 1.5px;
+  background: var(--gy-accent);
+  box-shadow: 0 1px 10px color-mix(in srgb, var(--gy-accent) 72%, transparent);
+}
+.app-shell .site-footer,
+.app-shell .mobile-navigation,
+.app-shell .mobile-quick-nav {
+  background: #100e19f7;
+  border-color: var(--gy-rule);
+}
+.app-shell .site-footer button,
+.app-shell .site-footer a {
+  color: var(--gy-accent);
+}
+.app-shell
+  :is(.page, .yi-book, .zw-page, .qm-workspace)
+  :is(input, select, textarea) {
+  border-color: #cfc4da42;
+}
+.app-shell
+  :is(.page, .yi-book, .zw-page, .qm-workspace)
+  :is(input, select, textarea):focus {
+  outline-color: var(--gy-accent);
+}
+.app-shell .sources-page,
+.app-shell .sources-page .paper-panel {
+  background: var(--xu-night);
+}
+.app-shell .sources-page .source-card {
+  border-color: var(--gy-rule);
+  background: var(--xu-surface);
+}
+.app-shell .zw-page {
+  --zw-mist: #d0c4e1;
+  --zw-gold: #e5d5c5;
+  background:
+    radial-gradient(ellipse 70% 490px at 72% 0, #29203888, transparent),
+    var(--xu-ink);
+}
+.app-shell .qimen-workbench.qm-workspace {
+  background:
+    radial-gradient(ellipse 58% 450px at 78% 0%, #521d211c, transparent),
+    var(--xu-ink);
+}
+.app-shell .qm-masthead h1 svg {
+  color: var(--gy-accent);
+}
+.app-shell .xu-cases ~ [data-page-shell] {
+  border-top: 1px solid var(--gy-rule);
+}
+.app-shell
+  [data-page-shell]
+  :is(.zp-form, .qm-masthead, #hex-library)[tabindex="-1"]:focus {
+  outline: none;
+}
+@media (min-width: 761px) and (max-width: 1040px) {
+  :root {
+    --xu-edge: 4vw;
+    --xu-nav: 64px;
+  }
+  .app-shell .global-nav .desktop-navigation {
+    gap: 2.5vw;
+  }
+  .app-shell .desktop-navigation a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --xu-edge: clamp(20px, 5.65vw, 26px);
+    --xu-nav: 62px;
+  }
+  .app-shell .global-nav .wordmark strong {
+    font-size: 25px;
+  }
+  .app-shell .global-nav .nav-menu-button {
+    display: inline-flex;
+    color: var(--gy-paper);
+  }
+  .app-shell .global-nav:has(.mobile-navigation) {
+    background: var(--xu-night);
+  }
+}
+
+.app-shell .qm-workspace .qm-tabs button[aria-current="step"] {
+  color: var(--gy-accent);
+  border-color: currentColor;
+}
+.app-shell .qm-workspace .qm-tabs button[aria-current="step"]::after {
+  background: currentColor;
+}
+.app-shell .qm-workspace :is(.qm-caption, .qm-modes, .qm-tools summary) {
+  color: #e1b49d;
+}
+.app-shell .zw-page .zw-intro .zw-kicker {
+  color: var(--gy-accent);
+}
+.app-shell
+  :is(.xu-entrance, .gy-landing, .xu-cases, .global-nav)
+  :focus-visible {
+  outline: 2px solid var(--gy-paper);
+  outline-offset: 3px;
+}

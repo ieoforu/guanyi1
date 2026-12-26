@@ -100,4 +100,5 @@ export interface Visit {
   historySaved?: number;
   example?: Example;
   archive?: boolean;
+  workspace?: boolean;
 }

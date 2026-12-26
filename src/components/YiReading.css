@@ -1,20 +1,20 @@
 /* One continuous page. The chapter, the catalogue and the reading column
    share a left margin; the broad wash ends before it reaches the type. */
 .yi-book {
-  --yi-paper: #e5eee9;
-  --yi-secondary: #b8cbc6;
-  --yi-muted: #91aaa7;
-  --yi-jade: #98dfcb;
-  --yi-gold: #dbbe86;
-  --yi-rule: #99c6ba33;
+  --yi-paper: var(--gy-paper);
+  --yi-secondary: #d6cfc7;
+  --yi-muted: #b5acbd;
+  --yi-accent: #e5d3b4;
+  --yi-gold: #ebcaa1;
+  --yi-rule: #c8b8d12e;
   --yi-serif:
     "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "STSong", SimSun, serif;
   --yi-size: 18px;
   --yi-canon: 24px;
   padding: 68px 0 clamp(80px, 11vh, 150px);
   background:
-    radial-gradient(ellipse 1100px 540px at 66% 165px, #0f2423, transparent),
-    linear-gradient(#091110 0, #080f0f 860px, #080e0e 100%);
+    radial-gradient(ellipse 1100px 540px at 66% 165px, #2a202c, transparent),
+    linear-gradient(#0c0a15 0, #08070d 860px, #08070d 100%);
   font:
     16px/1.7 "PingFang SC",
     "Noto Sans CJK SC",
@@ -60,10 +60,10 @@
 }
 .yi-book :is(button, select, a):not(:disabled):hover,
 .yi-book button[aria-pressed="true"] {
-  color: var(--yi-jade);
+  color: var(--yi-accent);
 }
 .yi-book :is(button, select, a, input, textarea):focus-visible {
-  outline: 2px solid var(--yi-jade);
+  outline: 2px solid var(--yi-accent);
   outline-offset: 3px;
 }
 .yi-book button:disabled {
@@ -108,7 +108,7 @@
 .yi-book .yi-saying {
   font: 400 clamp(18px, 1.47vw, 22px)/1.9 var(--yi-serif);
   letter-spacing: 0.065em;
-  color: #d2ded4;
+  color: var(--yi-secondary);
 }
 .yi-book .yi-practice,
 .yi-book .yi-subject {
@@ -124,12 +124,12 @@
   gap: 22px;
   font-size: 15px;
   letter-spacing: 0.1em;
-  border: 1px solid #7cc4b379;
-  color: var(--yi-jade);
-  background: #84ddc309;
+  border: 1px solid #e5d3b479;
+  color: var(--yi-accent);
+  background: #ddd1bc09;
 }
 .yi-book .yi-primary:hover {
-  background: #84ddc320;
+  background: #ddd1bc20;
 }
 .yi-book .yi-art {
   position: absolute;
@@ -165,7 +165,7 @@
 }
 .yi-book .yi-path button {
   position: relative;
-  color: #cddbd5;
+  color: var(--yi-secondary);
   font: 400 16px/1.6 var(--yi-serif);
   letter-spacing: 0.08em;
 }
@@ -173,7 +173,7 @@
   font:
     italic 16px Georgia,
     serif;
-  color: #84b9ac;
+  color: var(--yi-accent);
   margin-right: 17px;
   letter-spacing: 0.04em;
 }
@@ -196,7 +196,7 @@
   margin-left: 12px;
 }
 .yi-search {
-  border-bottom: 1px solid #7db4a874;
+  border-bottom: 1px solid #ddd1bc74;
   width: min(322px, 100%);
   color: var(--yi-secondary);
   gap: 12px;
@@ -214,7 +214,7 @@
   border-radius: 0;
 }
 .yi-book .yi-search input::placeholder {
-  color: #90a5a1;
+  color: var(--yi-muted);
 }
 .yi-search button,
 .yi-turn div button,
@@ -230,7 +230,7 @@
 }
 .yi-trigrams {
   gap: clamp(7px, 1.4vw, 20px);
-  color: #adbfbb;
+  color: #c2bac5;
 }
 .yi-book .yi-trigrams button {
   position: relative;
@@ -267,7 +267,7 @@
   background: transparent;
 }
 .yi-book option {
-  background: #10201f;
+  background: var(--xu-surface);
   color: var(--yi-paper);
 }
 .yi-result {
@@ -278,7 +278,7 @@
 }
 .yi-book .yi-result button,
 .yi-book .yi-empty button {
-  color: var(--yi-jade);
+  color: var(--yi-accent);
 }
 .yi-list {
   column-gap: 2.6%;
@@ -309,7 +309,7 @@
   align-self: flex-start;
 }
 .yi-index span {
-  color: #84c5af;
+  color: var(--yi-accent);
 }
 .yi-book .yi-open canvas {
   width: 39px;
@@ -339,13 +339,13 @@
   position: absolute;
   top: 20px;
   right: -7px;
-  color: #86a29e;
+  color: var(--yi-muted);
 }
 .yi-book .yi-bookmark[aria-pressed="true"] {
   color: var(--yi-gold);
 }
 .yi-book .yi-open:hover {
-  text-shadow: 0 0 24px #70c6b050;
+  text-shadow: 0 0 24px #e5d3b450;
 }
 .yi-empty,
 .yi-end {
@@ -389,7 +389,7 @@
 }
 .yi-book .yi-subject {
   font: 17px/1.85 var(--yi-serif);
-  color: #c3d4ce;
+  color: var(--yi-secondary);
   margin-top: 0;
   letter-spacing: 0.11em;
 }
@@ -397,7 +397,7 @@
   gap: 29px;
   margin-top: 21px;
   font-size: 14px;
-  color: #c6d5d0;
+  color: var(--yi-secondary);
 }
 .yi-bar {
   border-block: 1px solid var(--yi-rule);
@@ -420,7 +420,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--yi-jade);
+  background: var(--yi-accent);
 }
 .yi-prefs {
   color: var(--yi-secondary);
@@ -436,7 +436,7 @@
 .yi-reading {
   padding-top: clamp(36px, 5vw, 72px);
   font-size: var(--yi-size);
-  color: #cbdbd6;
+  color: var(--yi-secondary);
 }
 .yi-reading :is(p, blockquote) {
   margin: 0;
@@ -452,7 +452,7 @@
   font: 400 var(--yi-canon)/2.05 var(--yi-serif);
   letter-spacing: 0.09em;
   background: transparent;
-  color: #edf2e9;
+  color: var(--yi-paper);
   padding: 0;
   border: none;
   border-radius: 0;
@@ -465,7 +465,7 @@
 .yi-reading .yi-label {
   font: 500 0.9em/1.6 var(--yi-serif);
   letter-spacing: 0.22em;
-  color: var(--yi-jade);
+  color: var(--yi-accent);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -478,7 +478,7 @@
   height: 6px;
   transform: rotate(45deg);
   background: currentColor;
-  box-shadow: 0 0 12px #86ddc979;
+  box-shadow: 0 0 12px #e5d3b479;
 }
 .yi-verses > div,
 .yi-verses > aside {
@@ -486,7 +486,7 @@
 }
 .yi-reading aside {
   font-size: 0.94em;
-  color: #b8cec6;
+  color: #c8bdc9;
   position: relative;
 }
 .yi-reading aside h3 {
@@ -508,14 +508,14 @@
 .yi-book .yi-continue,
 .yi-reading footer button,
 .yi-notes button {
-  color: var(--yi-jade);
+  color: var(--yi-accent);
   font-size: 15px;
   letter-spacing: 0.075em;
   margin-top: 12px;
 }
 .yi-book .yi-annotate {
   font-size: 14px;
-  color: #9bc3b8;
+  color: #cbbdb5;
 }
 .yi-divider {
   border-top: 1px solid var(--yi-rule);
@@ -536,7 +536,7 @@
 .yi-pair small {
   font-size: 0.92em;
   line-height: 1.9;
-  color: #b3c6c1;
+  color: #c8bdc9;
 }
 .yi-pair p {
   margin-top: 0.7em;
@@ -544,7 +544,7 @@
 .yi-pair small {
   display: block;
   font-size: 0.85em;
-  color: #95ada6;
+  color: var(--yi-muted);
 }
 .yi-book .yi-reading details {
   color: var(--yi-secondary);
@@ -559,7 +559,7 @@
   cursor: pointer;
   line-height: 44px;
   font-size: 0.94em;
-  color: var(--yi-jade);
+  color: var(--yi-accent);
 }
 .yi-reading details p {
   font-size: 0.95em;
@@ -570,7 +570,7 @@
 }
 .yi-book .yi-continue {
   margin-top: 30px;
-  border-bottom: 1px solid #80bfb279;
+  border-bottom: 1px solid #ddd1bc79;
 }
 .yi-book .yi-original article {
   max-width: 790px;
@@ -626,7 +626,7 @@
 }
 .yi-book .yi-small-xiang blockquote {
   font-size: 1.09em;
-  color: #d4e2d8;
+  color: #ded6cd;
 }
 .yi-line-case {
   margin-top: 24px;
@@ -648,15 +648,15 @@
   background: repeating-linear-gradient(
     transparent 0,
     transparent calc(2.35em - 1px),
-    #b2c9bc24 calc(2.35em - 1px),
-    #b2c9bc24 2.35em
+    #c7b4cb24 calc(2.35em - 1px),
+    #c7b4cb24 2.35em
   );
   color: var(--yi-paper);
   padding: 0 0.4em;
   outline-offset: 8px;
 }
 .yi-notes textarea::placeholder {
-  color: #809b92;
+  color: var(--yi-muted);
 }
 .yi-notes > div {
   margin-top: 10px;

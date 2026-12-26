@@ -146,3 +146,47 @@ test("求职、合作、租房实例只带入当前节点和已有答复，等�
     }
   }
 });
+
+test("同页点击生活实例只切换主题与进展，已填写的代称和回看日期仍保留", async () => {
+  const { createSignal } = await import("solid-js");
+  const { examples } = await import("../src/perspectives.ts");
+  const { default: Form } = await import("../src/components/QimenLifeForm.tsx");
+  const [entry, choose] = createSignal();
+  const { root, unmount } = mountDOM(() =>
+    Form({
+      get startCase() {
+        return entry();
+      },
+      now: () => "2026-06-28T10:00",
+      onSubmit: () => assert.fail("案例不能自动起局"),
+    }),
+  );
+  try {
+    root.querySelector('.topics button[aria-label="求职"]').click();
+    await nextTick();
+    const input = root.querySelector("input[required]");
+    input.value = "我的草稿";
+    input.dispatchEvent(new window.Event("input", { bubbles: true }));
+    root.querySelectorAll(".days button")[1].click();
+    await nextTick();
+    for (const select of [examples.rent, examples.business, examples.job]) {
+      choose(select);
+      await nextTick();
+      assert.equal(
+        root.querySelector(".qm-case-form select").value,
+        select.stepId,
+      );
+      assert.equal(
+        root.querySelectorAll(".qm-case-form select")[1].value,
+        select.evidence,
+      );
+      assert.equal(input.value, "我的草稿");
+      assert.equal(
+        root.querySelector('input[type="date"]').value,
+        "2026-07-05",
+      );
+    }
+  } finally {
+    unmount();
+  }
+});

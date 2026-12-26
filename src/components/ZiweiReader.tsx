@@ -51,14 +51,14 @@ export default function ZiweiReader(props: ReaderProps = {}) {
   const incomingTopic = createMemo(() =>
     PROFESSIONAL_TOPICS.find((item) => item.id === props.topic),
   );
-  const initialLevel = (): Level => {
-    const id = incomingTopic()?.id;
+  const levelFor = (id?: string): Level => {
     return !id || id === "self"
       ? "self"
       : id === "review"
         ? "study"
         : "explore";
   };
+  const initialLevel = () => levelFor(incomingTopic()?.id);
   const [level, setLevel] = createSignal<Level>(initialLevel);
   const [topicId, setTopicId] = createSignal(() =>
     initialLevel() === "explore" ? incomingTopic().id : "career",
@@ -209,6 +209,17 @@ export default function ZiweiReader(props: ReaderProps = {}) {
       window.removeEventListener("storage", refresh);
     };
   });
+  // An example can be selected after the form or a chart is already open.
+  createEffect(
+    incomingTopic,
+    (topic) => {
+      if (!topic) return;
+      setLevel(levelFor(topic.id));
+      setTopicId(topic.id);
+      setReturnTo(null);
+    },
+    { defer: true },
+  );
   // A saved timestamp is supplied only by an explicit pick in 我的观易.
   createEffect(
     () => props.historySaved,

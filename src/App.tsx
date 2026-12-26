@@ -31,6 +31,7 @@ import {
   CheckCircle2,
 } from "./icons";
 import Landing from "./components/Landing";
+import XuEntrance from "./components/XuEntrance.tsx";
 import QimenRouteState from "./components/QimenRouteState.tsx";
 import { mergeStudyBackup } from "./studyBackup.js";
 import NavSigil from "./components/NavSigil.tsx";
@@ -109,16 +110,16 @@ export default function App() {
       sub: "太极生化 · 六十四卦",
     },
     {
-      key: "qimen",
-      label: "奇门遁甲",
-      icon: Compass,
-      sub: "九宫为盘 · 时空为局",
-    },
-    {
       key: "ziwei",
       label: "紫微斗数",
       icon: Compass,
       sub: "星曜为象 · 十二宫观人生",
+    },
+    {
+      key: "qimen",
+      label: "奇门遁甲",
+      icon: Compass,
+      sub: "九宫为盘 · 时空为局",
     },
     {
       key: "notebook",
@@ -245,10 +246,14 @@ export default function App() {
   );
   function syncRoute() {
     const { key, page, hex, desk } = readRoute();
-    // Direct chapter links scroll far down the atlas. Do not carry that
-    // offset into a short workbench or the sources page.
-    if (view() === "explore" && page !== "explore")
-      onSettled(() => glideTo(0, { immediate: true }));
+    // Native Back can run before the previous chapters are back in the DOM.
+    // The atlas owns its own chapter anchors.
+    if ((view() !== page || selected() !== hex) && page !== "explore") {
+      const position = history.state?.gyScroll;
+      onSettled(() =>
+        glideTo(Number.isFinite(position) ? position : 0, { immediate: true }),
+      );
+    }
     setVisit(() => historyContext.current());
     setSelected(hex);
     setView(page);
@@ -266,7 +271,30 @@ export default function App() {
       });
       return;
     }
-    if (key === "divination") history.replaceState(null, "", "#/qimen");
+    if (key === "divination") {
+      history.replaceState(null, "", "#/qimen");
+      const direct = { workspace: true };
+      historyContext.remember(direct);
+      setVisit(direct);
+    }
+  }
+  // A direct visit, restored record or reading takes precedence over the introduction.
+  function entrance(): Viewpoint | undefined {
+    const page = view();
+    if (page !== "library" && page !== "qimen" && page !== "ziwei") return;
+    const target = visit();
+    if (
+      selected() ||
+      target.subject ||
+      target.recordId ||
+      target.archive ||
+      target.historySaved ||
+      target.workspace ||
+      isInviteEntry() ||
+      location.hash === "#/desk"
+    )
+      return;
+    return page;
   }
   function followPerspective(to: Viewpoint, next: Visit) {
     if (!next.subject) return;
@@ -471,14 +499,16 @@ export default function App() {
             onClose={closePanel}
           />
         </Show>
-        <Show when={view() !== "home" && view() !== "explore"}>
+        <Show when={view() !== "explore"}>
           <header data-s-app="" class="global-nav">
             <div data-s-app="" class="global-nav-inner">
               <AccessMark
                 onHome={() => {
                   go("home");
                 }}
-              />
+              >
+                <strong>观易</strong>
+              </AccessMark>
               <nav
                 data-s-app=""
                 aria-label="主要导航"
@@ -500,7 +530,6 @@ export default function App() {
                         }
                       }}
                     >
-                      <NavSigil kind={n.key} />
                       {n.key === "home" ? "首页" : n.label}
                     </a>
                   )}
@@ -612,13 +641,17 @@ export default function App() {
             </header>
           </Show>
           <Show when={view() === "home"}>
-            <Landing
-              onExample={(to, example) =>
-                followPerspective(to, { subject: example, example })
-              }
-              onNavigate={go}
-              onReadExample={() => openHex(hexagrams[19])}
-            />
+            <Landing onNavigate={go} />
+          </Show>
+          <Show when={entrance()} keyed>
+            {(page) => (
+              <XuEntrance
+                page={page}
+                onExample={(to, example) =>
+                  followPerspective(to, { subject: example, example })
+                }
+              />
+            )}
           </Show>
           <Show when={view() === "explore"}>
             <OriginJourney onNavigate={go} />
@@ -672,7 +705,7 @@ export default function App() {
               onOrder={setOrder}
               onFilterSaved={setOnlySaved}
               onOpen={openHex}
-              onBack={() => go("library")}
+              onBack={() => go("library", { workspace: true })}
               onNotebook={() => go("notebook")}
               onSave={(id) => {
                 markTime("saved", id, !saved().includes(id));

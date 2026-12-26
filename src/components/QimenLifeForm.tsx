@@ -61,6 +61,22 @@ export default function QimenLifeForm(props: LifeFormProps) {
   const [date, setDate] = createSignal(untrack(() => props.now())),
     [manual, setManual] = createSignal(false),
     [changed, setChanged] = createSignal(false);
+  // An in-page example updates the live picker. Keep anything the user
+  // typed, including their date and notes. The example supplies no personal data.
+  createEffect(
+    () => props.startCase,
+    (entry) => {
+      const next = lifeTopics.find((t) => t.id === entry?.topicId);
+      const nextStep = next?.steps.find((s) => s.id === entry?.stepId);
+      if (!nextStep || !Object.hasOwn(evidenceOptions, entry.evidence)) return;
+      setTopic(next);
+      setStep(nextStep);
+      setEvidence(entry.evidence);
+      choose(true);
+      scenes.open = false;
+    },
+    { defer: true },
+  );
   const day = () => date().slice(0, 10);
   function pick(next: Topic) {
     scenes.open = false;

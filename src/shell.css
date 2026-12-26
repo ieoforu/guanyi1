@@ -1,13 +1,18 @@
 /* Shared type and ink palette. Let the workbenches keep their own charts. */
 :root {
-  --gy-ink: #090b0c;
-  --gy-paper: #f2ecdf;
-  --gy-gold: #e1bf82;
-  --gy-quiet: #b4b1a8;
-  --gy-rule: #d8bd8d38;
-  --gy-cinnabar: #d6846c;
+  --xu-night: #0c0a15;
+  --xu-ink: #08070d;
+  --xu-surface: #14111e;
+  --xu-nav: 72px;
+  --xu-edge: clamp(24px, 6.2vw, 180px);
+  --gy-ink: var(--xu-ink);
+  --gy-paper: #ede3d3;
+  --gy-quiet: #b8b0c2;
+  --gy-rule: #d5cbe12b;
+  --gy-gold: #ddd1bc;
+  --gy-violet: #c4afff;
+  --gy-cinnabar: #e8836f;
   --gy-jade: #9ccbbb;
-  --gy-violet: #c6b6e4;
   --gy-song:
     "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", STSong, SimSun, serif;
   --gy-sans:
@@ -18,12 +23,13 @@
 }
 .app-shell {
   --gy-accent: var(--gy-gold);
+  color: #ede7df;
 }
 .app-shell[data-area="ziwei"] {
   --gy-accent: var(--gy-violet);
 }
-.app-shell[data-area="library"] {
-  --gy-accent: var(--gy-jade);
+.app-shell[data-area="qimen"] {
+  --gy-accent: var(--gy-cinnabar);
 }
 .app-shell :focus-visible {
   outline: 2px solid var(--gy-accent);
@@ -31,31 +37,6 @@
 }
 .app-shell button {
   touch-action: manipulation;
-}
-.app-shell .global-nav {
-  border-color: #e1c7971c;
-  background: #090b0ce8;
-}
-.global-nav .wordmark strong {
-  font:
-    400 24px/1.1 GuanyiLandingBrush,
-    var(--gy-song);
-  color: var(--gy-paper);
-}
-.global-nav .wordmark svg {
-  color: var(--gy-gold);
-}
-.global-nav .desktop-navigation a {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  padding: 0;
-  min-height: 48px;
-  font: 15px var(--gy-song);
-  color: #bfbaae;
-}
-.global-nav .desktop-navigation a.active {
-  color: var(--gy-accent);
 }
 .global-nav .nav-menu-button {
   min-height: 44px;
@@ -88,7 +69,7 @@
 .app-shell .toast-message {
   left: 50%;
   color: var(--gy-paper);
-  background: #17201c;
+  background: #252030;
   font-size: 14px;
 }
 .app-shell .source-card p {
@@ -115,21 +96,6 @@
     display: none;
   }
 }
-@media (min-width: 761px) and (max-width: 1020px) {
-  .global-nav-inner {
-    gap: 14px;
-    padding-inline: 3%;
-  }
-  .global-nav .desktop-navigation {
-    gap: 17px;
-  }
-  .global-nav .desktop-navigation a {
-    font-size: 14px;
-  }
-  .global-nav .desktop-navigation a .nav-sigil {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
   html:not(:has(.is-landing)) {
     scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
@@ -142,7 +108,7 @@
     height: 62px;
     border: 1px solid #e2d0ad30;
     border-radius: 18px;
-    background: #0c0e0ff5;
+    background: #100e19f7;
   }
   .app-shell .mobile-quick-nav button {
     color: #bcbab4;
@@ -209,7 +175,8 @@
   .app-shell .site-footer .origin-footer-links > span {
     display: none;
   }
-  .app-shell :is(input, textarea, select):focus {
+  /* Avoid iOS focus zoom without moving the submit button on blur. */
+  .app-shell[data-area] :is(input, textarea, select) {
     font-size: max(16px, 1em);
   }
 }
