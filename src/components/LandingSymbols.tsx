@@ -60,32 +60,27 @@ export default function LandingSymbols() {
         </symbol>
         <symbol id="ziwei" viewBox="0 0 80 80">
           <use href="#ring" />
-          <ellipse
-            opacity=".6"
-            stroke-width=".9"
-            transform="rotate(-32 40 40)"
-            cx="40"
-            cy="40"
-            rx="41"
-            ry="13.6"
+          <path d="M19 20 19 30 33 33 37 25 19 20M37 25 47 23 54 21 65 27" />
+          <path
+            stroke="#9ed9ed"
+            d="M14 46 31 55 43 54 50 48 60 49 59 58 43 54"
           />
           <path
-            d="m14.5 47.3 10-12.5 10.7 2 8.4-5 5.2 11.6 13-3.7-2.2-15.9-16 8"
-            stroke-width="1.35"
+            stroke-linecap="round"
+            stroke-width="4"
+            d="M19 20h.1 M19 30h.1 M33 33h.1 M37 25h.1 M47 23h.1 M54 21h.1 M65 27h.1"
           />
-          <g fill="currentColor" stroke="none">
-            <circle cx="14.5" cy="47.3" r="2" />
-            <circle cx="24.5" cy="34.8" r="2.7" />
-            <circle cx="35.2" cy="36.8" r="2" />
-            <circle cx="48.8" cy="43.4" r="2.6" />
-            <circle cx="61.8" cy="39.7" r="2.45" />
-            <circle cx="59.6" cy="23.8" r="2.3" />
-            <path d="M43.6 23.8Q44.6 30.8 51.6 31.8 44.6 32.8 43.6 39.8 42.6 32.8 35.6 31.8 42.6 30.8 43.6 23.8Z" />
-            <circle cx="23" cy="22" r="1.1" />
-            <circle cx="47" cy="60" r="1.5" />
-            <circle cx="52" cy="55" r=".9" />
-            <circle cx="34" cy="52" r="1.3" />
-          </g>
+          <path
+            stroke="#a0d9ee"
+            stroke-linecap="round"
+            stroke-width="4"
+            d="M14 46h.1 M31 55h.1 M43 54h.1 M50 48h.1 M60 49h.1 M59 58h.1"
+          />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M40 31 42 38 49 40 42 42 40 49 38 42 31 40 38 38Z"
+          />
         </symbol>
         <symbol id="yi" viewBox="0 0 80 80">
           <use href="#ring" />

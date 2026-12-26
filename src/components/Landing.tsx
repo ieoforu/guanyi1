@@ -1,7 +1,8 @@
 import type { Example, Viewpoint } from "../perspectives";
-import { For, Show, createEffect, createSignal, onSettled } from "solid-js";
+import { For, Show, createSignal, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { createOpening } from "../three/celestialOpening.js";
+import { drawHorizon } from "../three/inkHorizon.ts";
+import ZiweiOrbit from "./ZiweiOrbit.tsx";
 import { account, openPanel, panel } from "../privateAccess.js";
 import AccessMark from "./AccessMark.tsx";
 import LandingFilm from "./LandingFilm.tsx";
@@ -144,53 +145,35 @@ function Glyph(props: { name: string; class?: string }) {
   );
 }
 
-function Sky(props: { running: boolean }) {
+function Horizon() {
   let canvas!: HTMLCanvasElement;
-  let scene: ReturnType<typeof createOpening> | undefined;
-  const [visible, setVisible] = createSignal(false);
-  const [awake, setAwake] = createSignal(!document.hidden);
-  let time = 1.2;
   onSettled(() => {
-    scene = createOpening(canvas, { landing: true });
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     function resize() {
-      scene.resize();
-      scene.draw(time);
+      const { clientWidth: w, clientHeight: h } = canvas;
+      if (!w || !h) return;
+      const ratio = Math.min(
+        devicePixelRatio,
+        2,
+        Math.sqrt(4_500_000 / (w * h)),
+      );
+      const width = Math.round(w * ratio),
+        height = Math.round(h * ratio);
+      if (width === canvas.width && height === canvas.height) return;
+      canvas.width = width;
+      canvas.height = height;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawHorizon(ctx, w, h);
     }
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
     resize();
-    const size = new ResizeObserver(resize);
-    const viewport = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
-    const visibility = () => setAwake(!document.hidden);
-    size.observe(canvas);
-    viewport.observe(canvas);
-    document.addEventListener("visibilitychange", visibility);
-    return () => {
-      size.disconnect();
-      viewport.disconnect();
-      document.removeEventListener("visibilitychange", visibility);
-    };
+    return () => observer.disconnect();
   });
-  createEffect(
-    () => visible() && awake() && props.running,
-    (animate) => {
-      if (!animate) return;
-      let last = 0;
-      let frame = requestAnimationFrame(draw);
-      function draw(now: number) {
-        if (!last || now - last >= 32) {
-          if (last) time += Math.min(0.09, (now - last) / 1000);
-          last = now;
-          scene.draw(time);
-        }
-        frame = requestAnimationFrame(draw);
-      }
-      return () => cancelAnimationFrame(frame);
-    },
-  );
   return (
     <canvas
-      id="sky"
+      class="ink-horizon"
       ref={(el) => {
         canvas = el;
       }}
@@ -237,89 +220,94 @@ function Examples(props: {
       class="cases"
       aria-labelledby="question"
     >
-      <div class="story-picker" role="group" aria-label="选择生活实例">
-        <For each={stories}>
-          {(entry, i) => (
-            <button
-              type="button"
-              aria-pressed={story() === i() ? "true" : "false"}
-              onClick={() => choose(i())}
-            >
-              {entry.label}
-            </button>
-          )}
-        </For>
+      <div class="case-lead">
+        <p class="case-title">生活实例</p>
+        <div class="story-picker" role="group" aria-label="选择生活实例">
+          <For each={stories}>
+            {(entry, i) => (
+              <button
+                type="button"
+                aria-pressed={story() === i() ? "true" : "false"}
+                onClick={() => choose(i())}
+              >
+                {entry.label}
+              </button>
+            )}
+          </For>
+        </div>
+        <h2 id="question" aria-live="polite">
+          {current().lead}
+          <br class="phone-break" />
+          {current().question}
+        </h2>
       </div>
-      <h2 id="question" aria-live="polite">
-        {current().lead}
-        <br class="phone-break" />
-        {current().question}
-      </h2>
-      <div role="tablist" class="tabs" aria-label="从三个角度看这件事">
+      <div class="case-reading">
+        <div role="tablist" class="tabs" aria-label="从三个角度看这件事">
+          <For each={paths}>
+            {(item, index) => (
+              <button
+                type="button"
+                role="tab"
+                id={item.tab}
+                aria-controls={item.panel}
+                ref={(el) => {
+                  buttons[index()] = el;
+                }}
+                aria-selected={selected() === index() ? "true" : "false"}
+                tabindex={selected() === index() ? 0 : -1}
+                onClick={() => select(index())}
+                onKeyDown={move}
+              >
+                {item.label}
+              </button>
+            )}
+          </For>
+        </div>
         <For each={paths}>
-          {(item, index) => (
-            <button
-              type="button"
-              role="tab"
-              id={item.tab}
-              aria-controls={item.panel}
-              ref={(el) => {
-                buttons[index()] = el;
-              }}
-              aria-selected={selected() === index() ? "true" : "false"}
-              tabindex={selected() === index() ? 0 : -1}
-              onClick={() => select(index())}
-              onKeyDown={move}
-            >
-              {item.label}
-            </button>
-          )}
+          {(item, index) => {
+            const reading = () => current().readings[index()];
+            return (
+              <article
+                id={item.panel}
+                role="tabpanel"
+                aria-labelledby={item.tab}
+                class="panel"
+                hidden={selected() !== index()}
+              >
+                <div class="illustration">
+                  <Glyph name={item.symbol} />
+                  <span>{reading().caption}</span>
+                </div>
+                <div class="landing-insight">
+                  <h3>{reading().title}</h3>
+                  <p>{reading().copy}</p>
+                  <blockquote>{reading().quote}</blockquote>
+                  <a
+                    class="home-link"
+                    href={"#/" + reading().destination}
+                    onClick={(e) => {
+                      if (
+                        !props.onExample ||
+                        e.button ||
+                        e.metaKey ||
+                        e.ctrlKey ||
+                        e.shiftKey ||
+                        e.altKey
+                      )
+                        return props.follow(e, reading().destination);
+                      e.preventDefault();
+                      props.onExample(item.key, current().id);
+                    }}
+                  >
+                    {reading().link}
+                    <Glyph name="arr" />
+                  </a>
+                </div>
+              </article>
+            );
+          }}
         </For>
       </div>
-      <For each={paths}>
-        {(item, index) => {
-          const reading = () => current().readings[index()];
-          return (
-            <article
-              id={item.panel}
-              role="tabpanel"
-              aria-labelledby={item.tab}
-              class="panel"
-              hidden={selected() !== index()}
-            >
-              <div class="illustration">
-                <Glyph name={item.symbol} />
-                <span>{reading().caption}</span>
-              </div>
-              <div class="landing-insight">
-                <h3>{reading().title}</h3>
-                <p>{reading().copy}</p>
-                <blockquote>{reading().quote}</blockquote>
-                <a
-                  class="home-link"
-                  href={"#/" + reading().destination}
-                  onClick={(e) => {
-                    if (
-                      !props.onExample ||
-                      e.button ||
-                      e.metaKey ||
-                      e.ctrlKey ||
-                      e.shiftKey ||
-                      e.altKey
-                    )
-                      return props.follow(e, reading().destination);
-                    e.preventDefault();
-                    props.onExample(item.key, current().id);
-                  }}
-                >
-                  {reading().link}
-                  <Glyph name="arr" />
-                </a>
-              </div>
-            </article>
-          );
-        }}
-      </For>
     </section>
   );
 }
@@ -369,8 +357,14 @@ export default function Landing(props: {
         tabindex="-1"
         aria-label="观易首页"
       >
-        <div class="space" aria-hidden="true" />
-        <Sky running={playing() && !film() && !panel()} />
+        <Horizon />
+        <a
+          class="opening-dial"
+          href="#/explore/stars"
+          aria-label="打开紫微垣星图，认识北斗七星与南斗六星"
+        >
+          <ZiweiOrbit paused={!playing() || film() || !!panel()} />
+        </a>
         <header>
           <AccessMark class="brand" onHome={() => props.onNavigate("home")}>
             <Glyph class="logo" name="logo" />
@@ -396,6 +390,15 @@ export default function Landing(props: {
             </For>
           </nav>
           <div class={sx.accountLinks}>
+            <button
+              class="sound"
+              type="button"
+              aria-label={skyLabel()}
+              title={skyLabel()}
+              onClick={() => setPlaying((x) => !x)}
+            >
+              <Glyph name={playing() ? "pause" : "play"} />
+            </button>
             <Show when={account()}>
               <button
                 class={["book", sx.desk]}
@@ -422,6 +425,27 @@ export default function Landing(props: {
           </h1>
           <p>知变 · 明理 · 观己</p>
         </div>
+        <nav class="chapter-links" aria-label="观易图卷">
+          <button
+            class="watch"
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setFilm(true)}
+          >
+            <Glyph name="play" />
+            易之演化<small>01:08</small>
+          </button>
+          <a href="#/explore" aria-label="五行生克同流">
+            五行<span>生克</span>
+          </a>
+          <a href="#/explore/bagua" aria-label="后天八卦">
+            <span>后天</span>八卦
+          </a>
+          <a href="#/explore/palaces" aria-label="奇门九宫">
+            <span>奇门</span>九宫
+          </a>
+          <a href="#/explore/stars">紫微垣</a>
+        </nav>
         <nav aria-label="从这里开始" class="paths">
           <For each={paths}>
             {(item) => (
@@ -436,34 +460,9 @@ export default function Landing(props: {
             )}
           </For>
         </nav>
-        <div class="tools">
-          <button
-            class="watch"
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => setFilm(true)}
-          >
-            <Glyph name="play" />
-            易之演化<small>01:08</small>
-          </button>
-          <a
-            href="#example"
-            class="examples"
-            onClick={(e) => jump(e, "example")}
-          >
-            生活实例
-            <Glyph name="chev" />
-          </a>
-          <button
-            class="sound"
-            type="button"
-            aria-label={skyLabel()}
-            onClick={() => setPlaying((x) => !x)}
-          >
-            <Glyph name={playing() ? "pause" : "play"} />
-            <span>{skyLabel()}</span>
-          </button>
-        </div>
+        <a href="#example" class="examples" onClick={(e) => jump(e, "example")}>
+          生活实例 <Glyph name="chev" />
+        </a>
       </section>
       <Examples follow={follow} onExample={props.onExample} />
       <footer>

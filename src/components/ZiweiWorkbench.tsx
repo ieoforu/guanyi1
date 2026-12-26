@@ -1,6 +1,7 @@
-import { Show, onSettled } from "solid-js";
+import { Show, onSettled, createSignal } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { PROFESSIONAL_TOPICS } from "../ziweiTopicCatalog.js";
+import ZiweiHomePortal from "./ZiweiHomePortal.tsx";
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
 import ZiweiReader from "./ZiweiReader.tsx";
 import { sx } from "./ZiweiWorkbench.stylex";
@@ -14,6 +15,12 @@ type WorkbenchProps = {
 };
 
 export default function ZiweiWorkbench(props: WorkbenchProps) {
+  let viewer!: HTMLDialogElement;
+  const [open, setOpen] = createSignal(false);
+  function closeSky() {
+    viewer.close();
+    setOpen(false);
+  }
   const topic = () =>
     PROFESSIONAL_TOPICS.find((item) => item.id === props.topic);
   onSettled(() => {
@@ -33,10 +40,37 @@ export default function ZiweiWorkbench(props: WorkbenchProps) {
               : "从十二宫，读懂自己的选择。"}
           </p>
         </div>
-        <div class="zw-sky" aria-hidden="true">
-          <ZiweiOrbit compact illuminate />
+        <div class="zw-sky">
+          <ZiweiOrbit compact paused={open()} />
+          <button
+            type="button"
+            aria-label="打开紫微垣，查看北斗七星和南斗六星"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setOpen(true);
+              viewer.showModal();
+            }}
+          >
+            <span>紫微垣 ↗</span>
+          </button>
         </div>
       </header>
+      <dialog
+        class="zw-starmap"
+        aria-label="紫微垣与南北斗"
+        data-lenis-prevent=""
+        ref={(el) => {
+          viewer = el;
+        }}
+        onClose={() => setOpen(false)}
+      >
+        <button type="button" class="zw-starmap-close" onClick={closeSky}>
+          关闭星图 ×
+        </button>
+        <Show when={open()}>
+          <ZiweiHomePortal fromWorkbench onEnter={closeSky} />
+        </Show>
+      </dialog>
       <Show when={props.renderPerspectives}>
         <div class="zw-perspectives">{props.renderPerspectives?.()}</div>
       </Show>

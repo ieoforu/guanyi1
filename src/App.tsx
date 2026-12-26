@@ -31,8 +31,6 @@ import {
   CheckCircle2,
 } from "./icons";
 import Landing from "./components/Landing";
-import OriginJourney from "./components/OriginJourney.tsx";
-import HomeSections from "./components/HomeSections.tsx";
 import QimenRouteState from "./components/QimenRouteState.tsx";
 import { mergeStudyBackup } from "./studyBackup.js";
 import NavSigil from "./components/NavSigil.tsx";
@@ -53,6 +51,10 @@ import {
 } from "./motion";
 import { hexagrams } from "./engine";
 import "./App.css";
+const OriginJourney = asyncPage(
+  () => import("./components/OriginJourney"),
+  (status) => <QimenRouteState name="观易图卷" error={status.error} />,
+);
 const Journal = asyncPage(
   () => import("./components/Journal"),
   (status) => <QimenRouteState name="我的观易" error={status.error} />,
@@ -243,6 +245,10 @@ export default function App() {
   );
   function syncRoute() {
     const { key, page, hex, desk } = readRoute();
+    // Direct chapter links scroll far down the atlas. Do not carry that
+    // offset into a short workbench or the sources page.
+    if (view() === "explore" && page !== "explore")
+      onSettled(() => glideTo(0, { immediate: true }));
     setVisit(() => historyContext.current());
     setSelected(hex);
     setView(page);
@@ -261,18 +267,6 @@ export default function App() {
       return;
     }
     if (key === "divination") history.replaceState(null, "", "#/qimen");
-    if (key === "explore") {
-      // WebKit needs the first layout before it can resolve the two dvh panels.
-      onSettled(() => {
-        requestAnimationFrame(() => {
-          document.querySelector(".journey-more")?.scrollIntoView({
-            block: "start",
-            behavior: "instant",
-          });
-        });
-      });
-      return;
-    }
   }
   function followPerspective(to: Viewpoint, next: Visit) {
     if (!next.subject) return;
@@ -355,7 +349,7 @@ export default function App() {
   createEffect(
     () => [view(), selected()] as const,
     ([page, hex]) => {
-      // Translating the home wrapper also moves its scroll snap positions.
+      // The landing and atlas own their animated layers and chapter positions.
       if (!["home", "explore", "qimen", "ziwei"].includes(page) || hex)
         animatePage();
       refreshMotion();
@@ -369,9 +363,11 @@ export default function App() {
       const title =
         name ||
         navigation.find((item) => item.key === page)?.label ||
-        (page === "sources" ? "典籍与方法" : "五行与八卦");
+        (page === "sources" ? "典籍与方法" : "观易图卷");
       document.title =
-        page === "home" || page === "notebook" ? title : title + " · 观易";
+        page === "home" || page === "notebook" || page === "explore"
+          ? title
+          : title + " · 观易";
     },
   );
   function onWorkbenchReady() {
@@ -463,7 +459,7 @@ export default function App() {
         class={[
           "app-shell",
           {
-            "is-home": view() === "explore",
+            "is-atlas": view() === "explore",
             "is-landing": view() === "home",
           },
         ]}
@@ -475,7 +471,7 @@ export default function App() {
             onClose={closePanel}
           />
         </Show>
-        <Show when={view() !== "home"}>
+        <Show when={view() !== "home" && view() !== "explore"}>
           <header data-s-app="" class="global-nav">
             <div data-s-app="" class="global-nav-inner">
               <AccessMark
@@ -625,24 +621,7 @@ export default function App() {
             />
           </Show>
           <Show when={view() === "explore"}>
-            <OriginJourney
-              renderSlot={(slot) => (
-                <Group>
-                  <HomeSections
-                    onReplay={slot.replay}
-                    onLibrary={() => {
-                      go("library");
-                    }}
-                    onQimen={() => {
-                      go("qimen");
-                    }}
-                    onZiwei={() => {
-                      go("ziwei");
-                    }}
-                  />
-                </Group>
-              )}
-            />
+            <OriginJourney onNavigate={go} />
           </Show>
           <Show when={view() === "qimen" && !selected()}>
             <QimenPage
@@ -858,7 +837,7 @@ export default function App() {
               </div>
             </div>
           </Show>
-          <Show when={view() !== "home"}>
+          <Show when={view() !== "home" && view() !== "explore"}>
             <footer data-s-app="" class="site-footer">
               <span data-s-app="" class="footer-brand">
                 {"观易 "}
@@ -894,7 +873,7 @@ export default function App() {
             </footer>
           </Show>
         </main>
-        <Show when={view() !== "home"}>
+        <Show when={view() !== "home" && view() !== "explore"}>
           <nav
             data-s-app=""
             style={{

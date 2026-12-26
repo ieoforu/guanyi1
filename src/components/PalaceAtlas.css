@@ -1,0 +1,275 @@
+/* Brass sighting ring around a fixed, south-up plate. */
+.palace-atlas {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: calc(100svh - 60px);
+  padding: clamp(32px, 5vh, 64px) 4vw;
+  color: #f4e7cf;
+  background:
+    radial-gradient(ellipse 57% 69% at 34% 52%, #69452a30, transparent 85%),
+    linear-gradient(#060b10, #090f13 47%, #060b10);
+  font-family: var(--gy-sans);
+}
+.palace-atlas * {
+  box-sizing: border-box;
+}
+.palace-atlas .pa-body {
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  grid-template-rows: 1fr 1fr;
+  column-gap: clamp(24px, 5vw, 96px);
+}
+.pa-heading,
+.pa-legend {
+  width: min(100%, 390px);
+  grid-column: 2;
+  text-align: left;
+}
+.palace-atlas .pa-heading {
+  align-self: end;
+  padding-bottom: 34px;
+}
+.palace-atlas .pa-heading h2 {
+  color: #f8ecd9;
+  font: 400 clamp(38px, 4.6vw, 62px)/1.28 var(--gy-song);
+  margin: 0;
+  letter-spacing: 0.14em;
+}
+.palace-atlas p {
+  color: #c5b9a7;
+  font: 400 clamp(15px, 1.2vw, 17px)/1.7 var(--gy-sans);
+  letter-spacing: 0.03em;
+}
+.palace-atlas .pa-heading p {
+  margin: 17px 0 30px;
+}
+.pa-modes button {
+  color: #baaf9e;
+  border-bottom: 1px solid transparent;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+}
+.pa-modes button[aria-pressed="true"] {
+  color: #ffda95;
+  border-color: #e3b674;
+}
+.pa-modes button:hover {
+  color: #ffedc9;
+}
+.palace-atlas .pa-instrument {
+  position: relative;
+  grid-area: 1 / 1 / span 2 / 2;
+  width: min(100%, max(420px, 76svh), 660px);
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+.pa-instrument::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow:
+    0 22px 58px 12px #010406d9,
+    0 0 82px 8px #c791482a;
+}
+.pa-dial {
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: visible;
+  touch-action: manipulation;
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pa-index {
+  transform-origin: 0 0;
+  transition:
+    transform 0.78s cubic-bezier(0.21, 0.68, 0.2, 1),
+    opacity 0.35s;
+}
+.palace-atlas .pa-cell {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ddc395;
+  outline-offset: -4px;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: color 0.4s;
+}
+.palace-atlas .pa-cell:focus-visible {
+  outline: 2px solid #f1daaa;
+  outline-offset: -3px;
+}
+.pa-cell::before,
+.pa-cell::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4%;
+  opacity: 0;
+  transition: opacity 0.48s;
+}
+.pa-cell::before {
+  background: radial-gradient(circle at 50% 40%, #1171683d, #5fe0c511);
+  box-shadow: inset 0 0 0 1px #81d5c87d;
+}
+.pa-cell::after {
+  background: radial-gradient(circle at 50% 44%, #e9ac554a, #c5762126);
+  box-shadow:
+    inset 0 0 0 1px #ffd180aa,
+    inset 0 0 14px 3px #d8943f26;
+}
+.pa-cell[data-opposite="true"]::before,
+.pa-cell[aria-pressed="true"]::after {
+  opacity: 1;
+}
+.palace-atlas .pa-cell[data-opposite="true"] {
+  color: #a5ddd0;
+}
+.palace-atlas .pa-cell[aria-pressed="true"] {
+  color: #ffdd9f;
+}
+@media (hover: hover) {
+  .palace-atlas .pa-cell:not([aria-pressed="true"]):hover::after {
+    opacity: 0.48;
+  }
+}
+.pa-cell svg {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+.pa-cell .pa-symbol,
+.pa-cell .pa-dots {
+  transform-origin: 0 0;
+  transition:
+    transform 0.54s cubic-bezier(0.21, 0.68, 0.2, 1),
+    opacity 0.32s;
+}
+.pa-instrument[data-view="dots"] .pa-symbol,
+.pa-instrument[data-view="palaces"] .pa-dots {
+  transform: scale(0.5);
+  opacity: 0;
+}
+.pa-instrument[data-view="dots"] .pa-dots,
+.pa-instrument[data-view="palaces"] .pa-symbol {
+  transition-delay: 0.1s;
+}
+.palace-atlas .pa-legend {
+  align-self: start;
+}
+.palace-atlas .pa-legend h3 {
+  margin: 0;
+  color: #ffda95;
+  font: 400 clamp(23px, 2.4vw, 31px)/1.5 var(--gy-song);
+  letter-spacing: 0.1em;
+}
+.pa-legend .pa-meta {
+  color: #f4e7cf;
+  font: 400 16px/1.5 var(--gy-song);
+}
+.palace-atlas .pa-legend p {
+  margin: 10px 0 22px;
+  min-height: 2.3em;
+}
+.pa-legend .pa-actions {
+  border-top: 1px solid #ccac752e;
+  padding-top: 12px;
+  font-size: 16px;
+}
+.pa-legend .pa-actions button:first-child {
+  color: #a0d2c7;
+}
+@media (max-width: 760px) {
+  .palace-atlas {
+    padding: clamp(14px, 3svh, 24px) 0;
+    background:
+      radial-gradient(ellipse 90% 48% at 50% 50%, #63402936, transparent),
+      #060b10;
+  }
+  .palace-atlas .pa-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: clamp(5px, 1.5svh, 18px);
+  }
+  .palace-atlas .pa-heading {
+    grid-column: 1;
+    text-align: center;
+    width: 100%;
+    padding: 0 12px;
+  }
+  .palace-atlas .pa-heading h2 {
+    font-size: clamp(28px, 8vw, 40px);
+    padding-left: 0.14em;
+  }
+  .palace-atlas .pa-heading p {
+    margin: 8px 0;
+    font-size: 14px;
+  }
+  .palace-atlas .pa-instrument {
+    grid-area: 2 / 1 / 3 / 2;
+    width: min(98%, max(274px, calc(100svh - 382px)), 510px);
+  }
+  .palace-atlas .pa-legend {
+    grid-column: 1;
+    width: min(calc(100% - 42px), 360px);
+  }
+  .palace-atlas .pa-legend p {
+    margin: 4px 0 10px;
+    font-size: 14px;
+    min-height: 1.7em;
+  }
+  .pa-legend .pa-actions {
+    font-size: 15px;
+    padding-top: 5px;
+  }
+  .pa-legend .pa-meta {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) and (max-height: 680px) {
+  .palace-atlas {
+    padding: 9px 0;
+  }
+  .palace-atlas .pa-body {
+    row-gap: 3px;
+  }
+  .palace-atlas .pa-heading h2 {
+    font-size: 26px;
+  }
+  .palace-atlas .pa-heading p {
+    margin: 3px 0 0;
+    font-size: 13px;
+  }
+  .palace-atlas .pa-legend h3 {
+    font-size: 21px;
+  }
+  .palace-atlas .pa-legend p {
+    margin: 2px 0 5px;
+    font-size: 13px;
+  }
+  .pa-legend .pa-actions {
+    padding-top: 0;
+  }
+  .palace-atlas .pa-instrument {
+    width: min(94%, max(256px, calc(100svh - 303px)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .palace-atlas *,
+  .palace-atlas *::before,
+  .palace-atlas *::after {
+    transition: none !important;
+  }
+}

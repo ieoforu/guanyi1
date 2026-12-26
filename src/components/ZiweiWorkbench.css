@@ -20,7 +20,7 @@
   margin-inline: auto;
 }
 .zw-page .zw-intro {
-  min-height: 160px;
+  min-height: 237px;
   padding-block: 80px 19px;
 }
 .zw-intro h1 {
@@ -33,14 +33,75 @@
   max-width: min(64vw, 38em);
   text-wrap: balance;
 }
+
+.zw-page .zw-intro > div:first-child {
+  max-width: 58%;
+}
+.zw-intro p:last-child {
+  max-width: 100%;
+}
 .zw-sky {
   position: absolute;
-  width: clamp(174px, 45vw, 340px);
-  right: clamp(-40px, -4vw, -10px);
+  display: grid;
+  justify-items: center;
+  right: 0;
   top: calc(50% + 32px);
   transform: translateY(-50%);
-  pointer-events: none;
-  mask-image: radial-gradient(closest-side, black 84%, transparent);
+  width: min(38vw, 144px);
+}
+.zw-sky button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  color: #ead1a2;
+  font: 14px var(--gy-song);
+  background: none;
+  white-space: nowrap;
+  padding: 0 0 2px;
+  border: 0;
+}
+.zw-sky .zw-orbit-art {
+  margin-bottom: 24px;
+}
+.zw-sky button:hover {
+  color: white;
+}
+body:has(.zw-starmap[open]) {
+  overflow: hidden;
+}
+.zw-page .zw-starmap {
+  padding: 0;
+  width: min(1210px, 100%);
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto;
+  background: #060b10;
+  color: #f4dfbf;
+  border: 1px solid #c9a96e45;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.zw-starmap::backdrop {
+  background: #02040ce8;
+}
+.zw-starmap .zw-starmap-close {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-left: auto;
+  padding: 0 20px;
+  min-height: 44px;
+  background: #060b10;
+  border: none;
+  color: inherit;
+  font: 15px var(--gy-song);
+}
+.zw-starmap .zw-home-portal {
+  min-height: 0;
+  padding-top: 8px;
 }
 .zw-page .zw-perspectives {
   margin-block: 0 22px;
@@ -62,10 +123,12 @@
   }
   .zw-page .zw-intro {
     padding-block: 94px 24px;
+    min-height: 326px;
   }
   .zw-sky {
     right: 0;
-    top: calc(50% + 50px);
+    top: calc(50% + 34px);
+    width: 220px;
   }
 }
 
@@ -74,12 +137,7 @@
     display: none;
   }
   .zw-intro p:last-child {
-    max-width: 65vw;
+    max-width: 100%;
     font-size: 14px;
-  }
-  .zw-sky {
-    width: 152px;
-    right: -10px;
-    top: calc(50% + 31px);
   }
 }

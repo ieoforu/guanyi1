@@ -7,9 +7,15 @@ gsap.registerPlugin(ScrollTrigger);
 
 let lenis;
 let refreshFrame;
+// A workbench can mount between two frames, just after the long atlas
+// is removed. Refreshing an empty set of triggers then restores the
+// previous frame's cached scroll offset over the new page's position.
+function refreshTriggers() {
+  if (ScrollTrigger.getAll().length) ScrollTrigger.refresh();
+}
 function scheduleRefresh() {
   cancelAnimationFrame(refreshFrame);
-  refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+  refreshFrame = requestAnimationFrame(refreshTriggers);
 }
 
 export const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -67,7 +73,7 @@ export function animatePage(container = document.querySelector("main")) {
 
 export function refreshMotion() {
   lenis?.resize();
-  ScrollTrigger.refresh();
+  refreshTriggers();
 }
 
 export function startMotion() {

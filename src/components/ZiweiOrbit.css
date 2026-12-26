@@ -1,135 +1,137 @@
-.zw-orbit-art[data-s-ziweiorbit] {
+.zw-orbit-art {
+  --north: #ffce79;
+  --south: #85e4ff;
+  color: #eed092;
+  line-height: 1;
+}
+.zw-orbit-art svg.dipper-sky {
+  display: block;
   position: relative;
   width: 100%;
-  aspect-ratio: 1;
-  isolation: isolate;
-  pointer-events: none;
+  height: 100%;
+  fill: none;
+  stroke: none;
+  overflow: visible;
 }
-.zw-nebula[data-s-ziweiorbit] {
-  inset: 4%;
-  background:
-    radial-gradient(ellipse at 46% 42%, #9b67b51d, transparent 48%),
-    radial-gradient(ellipse at 62% 65%, #9b744016, transparent 55%);
-  filter: blur(12px);
+.zw-orbit-art .north {
+  color: var(--north);
 }
-.zw-star[data-s-ziweiorbit] {
-  background: #e2d7ea;
-  animation: zw-shimmer-ziweiorbit 6s ease-in-out infinite;
+.zw-orbit-art .south {
+  color: var(--south);
 }
-.zw-armillary[data-s-ziweiorbit] {
-  inset: 12%;
-  perspective: 750px;
-  transform: rotate(-22deg);
+.dipper-sky :is(.north, .south) text,
+.dipper-sky text:is(.north, .south) {
+  fill: currentColor;
 }
-.zw-orbital[data-s-ziweiorbit],
-.zw-equator[data-s-ziweiorbit] {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #c5a4d137;
-  border-radius: 50%;
+.dipper-sky text {
+  font: 400 22px var(--gy-song);
+  letter-spacing: 0.03em;
+  paint-order: stroke fill;
+  stroke: #06121b96;
+  stroke-width: 2.5px;
+  text-shadow: 0 1px 5px #00101d;
+  stroke-linejoin: round;
 }
-.zw-orbital-one[data-s-ziweiorbit] {
-  transform: rotateX(64deg) rotateY(18deg);
-  box-shadow: 0 0 35px #9464b60a;
-  animation: zw-orbit-a-ziweiorbit 35s linear infinite;
+.dipper-sky .dipper-engraving text {
+  font-size: 25px;
+  letter-spacing: 0.12em;
 }
-.zw-orbital-two[data-s-ziweiorbit] {
-  transform: rotateY(64deg) rotateX(28deg);
-  animation: zw-orbit-b-ziweiorbit 48s linear infinite;
+.dipper-sky .dipper-engraving text:last-child:not(.south) {
+  font-size: 21px;
 }
-.zw-orbital-three[data-s-ziweiorbit] {
-  inset: 9%;
-  transform: rotateX(31deg) rotateY(-42deg);
-  border-color: #c9a97035;
+.dipper-sky .stellar-rays {
+  animation: stellar-swell 4.8s ease-in-out infinite;
+  animation-delay: inherit;
 }
-.zw-equator[data-s-ziweiorbit] {
-  inset: -9%;
-  transform: rotateX(74deg);
-  border-color: #af945623;
+.dipper-sky .dial-drift {
+  animation: polar-clock 200s linear infinite;
+  transform-origin: 320px 320px;
 }
-.zw-constellation[data-s-ziweiorbit] {
-  inset: 0;
+.dipper-sky .dipper-trace {
+  animation: twin-trace 7s cubic-bezier(0.43, 0.12, 0.7, 0.97) infinite;
 }
-.zw-polar-label[data-s-ziweiorbit] {
-  font: 14px var(--serif);
-  writing-mode: vertical-rl;
+.dipper-sky .star-target {
+  opacity: 0;
+  transition: opacity 0.25s;
 }
-.is-compact .zw-orbit-caption[data-s-ziweiorbit] {
-  display: none;
+.dipper-sky .is-active .star-target {
+  opacity: 1;
 }
-@keyframes zw-shimmer-ziweiorbit {
-  50% {
-    opacity: 0.15;
-  }
+.dipper-sky .is-active text {
+  fill: #fff;
+  font-weight: 600;
 }
-@keyframes zw-orbit-a-ziweiorbit {
-  to {
-    transform: rotateX(64deg) rotateY(18deg) rotateZ(360deg);
-  }
+.zw-orbit-art .dipper-pin {
+  width: 10.6%;
+  height: 10.6%;
+  min-height: 0;
+  max-width: 58px;
+  max-height: 58px;
+  box-shadow: none;
 }
-@keyframes zw-orbit-b-ziweiorbit {
-  to {
-    transform: rotateY(64deg) rotateX(28deg) rotateZ(-360deg);
-  }
+.zw-orbit-art .dipper-pin:is(:hover, :focus-visible) {
+  outline: 1px solid #f5d89c7d;
+  outline-offset: -5px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .zw-star[data-s-ziweiorbit],
-  .zw-orbital[data-s-ziweiorbit] {
-    animation: none;
-  }
+.zw-orbit-art.is-compact .dial-etch {
+  opacity: 0.76;
 }
-.is-seven-sequence .zw-star[data-s-ziweiorbit],
-.is-seven-sequence .zw-orbital[data-s-ziweiorbit] {
+.zw-orbit-art.is-compact .dipper-lines {
+  stroke-width: 3.2;
+}
+.zw-orbit-art.is-compact .dipper-lines polyline:nth-child(3n + 2) {
+  stroke-width: 4;
+}
+.zw-orbit-art.is-idle * {
+  animation-play-state: paused !important;
+}
+.zw-orbit-art.is-idle .dipper-trace {
+  opacity: 0;
   animation: none;
 }
-.is-seven-sequence .zw-seven-point[data-s-ziweiorbit] {
-  opacity: 0.18;
-}
-.zw-seven-solo[data-s-ziweiorbit],
-.zw-seven-together[data-s-ziweiorbit] {
-  opacity: 0;
-}
-.is-illuminating .zw-seven-solo[data-s-ziweiorbit] {
-  animation: zw-seven-wake-ziweiorbit 12s ease-in-out infinite;
-  animation-delay: var(--star-delay);
-}
-.is-illuminating .zw-seven-together[data-s-ziweiorbit] {
-  animation: zw-seven-unite-ziweiorbit 12s ease-in-out infinite;
-}
-@keyframes zw-seven-wake-ziweiorbit {
-  0%,
-  11%,
-  100% {
+@keyframes twin-trace {
+  0% {
+    stroke-dashoffset: 0.09;
     opacity: 0;
   }
-  2%,
-  7% {
-    opacity: 1;
+  12% {
+    opacity: 0.95;
   }
-}
-@keyframes zw-seven-unite-ziweiorbit {
-  0%,
-  57%,
-  100% {
+  64% {
+    stroke-dashoffset: -0.91;
     opacity: 0;
   }
-  63%,
-  87% {
-    opacity: 1;
+  100% {
+    stroke-dashoffset: -0.91;
+    opacity: 0;
   }
-  94% {
-    opacity: 0.3;
+}
+@keyframes stellar-swell {
+  0%,
+  72%,
+  100% {
+    transform: scale(0.84);
+  }
+  81% {
+    transform: scale(1.26);
+  }
+}
+@keyframes polar-clock {
+  to {
+    transform: rotate(360deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .is-illuminating .zw-seven-solo[data-s-ziweiorbit],
-  .is-illuminating .zw-seven-together[data-s-ziweiorbit] {
+  .zw-orbit-art:not(.is-playing)
+    :is(.stellar-rays, .dial-drift, .dipper-trace) {
     animation: none;
   }
-  .is-seven-sequence .zw-seven-point[data-s-ziweiorbit] {
-    opacity: 1;
-  }
-  .zw-seven-lights[data-s-ziweiorbit] {
+  .zw-orbit-art:not(.is-playing) .dipper-trace {
     display: none;
   }
+}
+
+.zw-orbit-art .polar-pin[aria-pressed="true"] {
+  outline: 1px solid #e4d0ff;
+  outline-offset: 1px;
 }

@@ -1,22 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
 import { mountDOM, nextTick } from "./solid-harness.mjs";
 
-// The DOM harness has no canvas rendering backend. Exercise the real Solid
-// navigation, example controls and access mark without painting the sky.
-const sky = registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier === "../three/celestialOpening.js")
-      return {
-        shortCircuit: true,
-        url: "data:text/javascript,export function createOpening(){return {resize(){},draw(){}}}",
-      };
-    return next(specifier, context);
-  },
-});
 const { default: Landing } = await import("../src/components/Landing.tsx");
-sky.deregister();
 
 test("首页三个入口使用站内路由，生活实例可用键盘切换并打开观卦", async (t) => {
   const visits = [];
@@ -31,6 +17,20 @@ test("首页三个入口使用站内路由，生活实例可用键盘切换并�
     unmount();
     root.remove();
   });
+  assert.equal(root.querySelector(".opening-dial").hash, "#/explore/stars");
+  assert.deepEqual(
+    [...root.querySelectorAll(".chapter-links a")].map((link) => link.hash),
+    ["#/explore", "#/explore/bagua", "#/explore/palaces", "#/explore/stars"],
+  );
+  assert.match(root.querySelector(".watch").textContent, /易之演化/);
+  assert.equal(
+    root.querySelectorAll(".opening-dial .dipper-star.north").length,
+    7,
+  );
+  assert.equal(
+    root.querySelectorAll(".opening-dial .dipper-star.south").length,
+    6,
+  );
   const paths = [...root.querySelectorAll(".paths a")];
   assert.deepEqual(
     paths.map((a) => a.hash),

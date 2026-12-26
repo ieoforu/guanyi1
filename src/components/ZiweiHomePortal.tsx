@@ -1,55 +1,130 @@
-import { sx } from "./ZiweiHomePortal.stylex";
-import { Group } from "../ui";
-
+import { createSignal, Show, onSettled } from "solid-js";
+import { ArrowRight, ArrowUpRight, Pause, Play } from "../icons";
+import { stars } from "../data/dippers.ts";
 import ZiweiOrbit from "./ZiweiOrbit.tsx";
-import ScrollCopy from "./ScrollCopy.tsx";
-import InkText from "./InkText.tsx";
+import { sx } from "./ZiweiHomePortal.stylex";
 import "./ZiweiHomePortal.css";
-export default function ZiweiHomePortal(props: { onEnter: () => void }) {
+
+export default function ZiweiHomePortal(props: {
+  onEnter: () => void;
+  fromWorkbench?: boolean;
+}) {
+  const [selection, select] = createSignal(-1);
+  const selected = () =>
+    selection() === stars.length
+      ? {
+          name: "北极星",
+          group: "pole",
+          bayer: "小熊座 α",
+          note: "北极星靠近北天极。环绕它的淡紫色星点示意紫微垣的两道垣墙，左垣八星，右垣七星。它与北斗的七颗星各有其位。",
+        }
+      : stars[selection()];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const [paused, pause] = createSignal(motion.matches);
+  onSettled(() => {
+    const change = () => pause(motion.matches);
+    motion.addEventListener("change", change);
+    return () => motion.removeEventListener("change", change);
+  });
   return (
-    <>
-      <section
-        data-s-ziweihomeportal=""
-        aria-labelledby="ziwei-home-title"
-        class={["zw-home-portal", sx.zwHomePortal]}
-      >
-        <ZiweiOrbit
-          compact={true}
-          class="zw-home-art"
-          scope={{ "data-s-ziweihomeportal": "" }}
-        />
-        <ScrollCopy
-          class="zw-home-copy"
-          scope={{ "data-s-ziweihomeportal": "" }}
-          renderSlot={(slot) => (
-            <Group>
-              <span
-                data-s-ziweihomeportal=""
-                class={["zw-home-eyebrow", sx.zwHomeEyebrow]}
-              >
-                {"紫微斗数 / 星河与人生"}
-              </span>
-              <h2 data-s-ziweihomeportal="" id="ziwei-home-title">
-                <InkText
-                  text={"观星河之序，\\n照人生之境。"}
-                  active={slot.active}
-                />
-              </h2>
-              <p data-s-ziweihomeportal="">
-                {"以十二宫为镜，以星曜为象。"}
-                <br data-s-ziweihomeportal="" />
-                {"从天地的流转，回到与你有关的人生。"}
-              </p>
-              <button data-s-ziweihomeportal="" onClick={() => props.onEnter()}>
-                {"探索紫微斗数"}
-              </button>
-              <small data-s-ziweihomeportal="">
-                {"初篇 · 问题准备与星宫导览"}
-              </small>
-            </Group>
-          )}
-        />
-      </section>
-    </>
+    <section
+      id="atlas-stars"
+      class="atlas-chapter zw-home-portal"
+      aria-labelledby="ziwei-home-title"
+    >
+      <div class={["twin-atlas", sx.layout]}>
+        <header>
+          <p>
+            北斗七星 <i /> <span>南斗六星</span>
+          </p>
+          <h2 id="ziwei-home-title">紫微垣</h2>
+        </header>
+        <div class="twins-plate">
+          <ZiweiOrbit
+            labels
+            paused={paused()}
+            selected={selection()}
+            onSelect={select}
+          />
+        </div>
+        <div class="twins-reading">
+          <div class={["twins-legend", sx.actions]}>
+            <button
+              class={sx.option}
+              type="button"
+              aria-pressed={selection() === -1 ? "true" : "false"}
+              onClick={() => select(-1)}
+            >
+              全图
+            </button>
+            <button
+              class={sx.option}
+              type="button"
+              aria-pressed={selected()?.group === "north" ? "true" : "false"}
+              onClick={() => select(0)}
+            >
+              北斗
+            </button>
+            <button
+              class={sx.option}
+              type="button"
+              aria-pressed={selected()?.group === "south" ? "true" : "false"}
+              onClick={() => select(7)}
+            >
+              南斗
+            </button>
+            <button
+              class={sx.option}
+              type="button"
+              aria-label={paused() ? "播放星光" : "暂停星光"}
+              onClick={() => pause((v) => !v)}
+            >
+              <Show when={paused()} fallback={<Pause size={16} />}>
+                <Play size={16} />
+              </Show>
+            </button>
+          </div>
+          <div aria-live="polite" aria-atomic="true" class="twin-caption">
+            <Show
+              when={selected()}
+              fallback={
+                <>
+                  <h3>北极居中，南北两斗遥相望。</h3>
+                  <p>
+                    紫微垣环绕北天极，左右两垣如宫墙。北斗七星在大熊座，南斗六星属二十八宿中的斗宿，位于人马座。
+                  </p>
+                </>
+              }
+            >
+              <h3>
+                {selected()?.name} <small>{selected()?.bayer}</small>
+              </h3>
+              <p>{selected()?.note}</p>
+            </Show>
+          </div>
+          <div class={["twins-actions", sx.actions]}>
+            <button
+              type="button"
+              class={sx.option}
+              onClick={() => select((i) => (i >= stars.length - 1 ? 0 : i + 1))}
+            >
+              {selected() ? "下一颗" : "逐星看"}
+              <ArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              class={sx.option}
+              onClick={() => props.onEnter()}
+            >
+              {props.fromWorkbench ? "回到排盘" : "进入紫微斗数"}{" "}
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
+          <p class="twins-note">
+            点星看解说。两斗分别缩放，图中间距与朝向仅作示意。
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
