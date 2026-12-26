@@ -55,8 +55,7 @@ function horizon(c,t){
   c.save();c.globalAlpha*=opacity;
   const y=112;
   const pulse=start?ease(1,1.6,t)*(1-ease(3.4,4.6,t)):ease(64,66,t)*(1-ease(66,67.96,t));
-  const width=start?209*ease(1.38,3.45,t):209*(1-ease(66,67.65,t));
-  const beamY=start?mix(y,0,ease(1.5,3.55,t)):mix(0,y,ease(66.1,67.55,t));
+  const lightY=start?mix(y,0,ease(1.5,3.55,t)):mix(0,y,ease(66.1,67.55,t));
   const drop=start?ease(0,1.35,t):0;
   const pointY=mix(-376,y,drop);
   c.translate(0,y);
@@ -76,13 +75,15 @@ function horizon(c,t){
     c.fillStyle=tail;c.fillRect(-1.8,pointY-325,3.6,325);
     aura(c,0,pointY-97,38,gold,.42,6);light(c,0,pointY,9,gold);c.restore();
   }
+  // 一阳复始只升起一点，收束的光线留给万象归一。
+  const width=start?0:209*(1-ease(66,67.65,t));
   if(width>0){
-    aura(c,0,beamY,width*1.82,gold,.57,.1);
+    aura(c,0,lightY,width*1.82,gold,.57,.1);
     c.shadowColor='#ffbb55';c.shadowBlur=11;
-    c.fillStyle=white;c.fillRect(-width,beamY-2,width*2,4);
+    c.fillStyle=white;c.fillRect(-width,lightY-2,width*2,4);
     c.shadowBlur=0;
   }
-  if(pulse>0)light(c,0,beamY,pulse*13,gold);
+  if(pulse>0)light(c,0,lightY,pulse*13,gold);
   c.restore();
 }
 

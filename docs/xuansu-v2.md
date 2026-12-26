@@ -38,12 +38,13 @@ npm run verify:citations
 npm run preview
 ```
 
-专项测试包括 landing、xu-scenes、xu-posters、qimen-solid-form、qimen-solid-workbench、yi-reading、bagua-atlas、dipper-film、genesis-journey、solid-reading-lifecycle 和 ziwei-reader-stars-render。基线动画可通过下列命令对照。
+专项测试包括 landing、xu-scenes、xu-posters、qimen-solid-form、qimen-solid-workbench、yi-reading、bagua-atlas、dipper-film、genesis-journey、solid-reading-lifecycle 和 ziwei-reader-stars-render。与基线相比，只有 `genesisInk.js` 的开场绘制有意调整。「一阳复始」以单个光点升起，横向光线只在片尾「万象归一」收束时出现。
 
 ```sh
-git diff --exit-code ff2feb63c3787a353134c72002c7bf1c91bcbca8 -- 'src/three/genesis*' 'src/three/dipper*' src/components/DipperFilm.tsx
+git diff ff2feb63c3787a353134c72002c7bf1c91bcbca8 -- src/three/genesisInk.js
+git diff --exit-code ff2feb63c3787a353134c72002c7bf1c91bcbca8 -- 'src/three/genesis*' ':(exclude)src/three/genesisInk.js' 'src/three/dipper*' src/components/DipperFilm.tsx
 ```
 
-浏览器复核时分别打开基线弹窗和新首页第二幕，暂停后将两块 Canvas 固定为 512×512，DPR 为 1。依次定位到 0、2.9、4、10、15、19、23、27、31、35、39、43、47、55、59、64、67.9 秒。等待两次浏览器绘制后，对照原始 RGBA 字节和两行字幕。此次 17 组均一致。
+浏览器复核时分别打开基线弹窗和新首页第二幕，暂停后将两块 Canvas 固定为 512×512，DPR 为 1。依次定位到 0、2.9、4、10、15、19、23、27、31、35、39、43、47、55、59、64、67.9 秒。等待两次浏览器绘制后，对照原始 RGBA 字节和两行字幕。17 组字幕应一致，仅 2.9 和 4 秒画面应有差异。另检查 3.4 秒光点两侧没有横线或条状光晕，66 秒仍有收束光线。
 
 模拟尺寸覆盖 320、375、390、430 像素宽的竖屏、844×390 横屏和 1440×900 桌面。检查返回定位、弱网提前点击、无 WebGL、动态资源缺失、菜单键盘操作、减少动态效果与后台恢复。模拟器无法代替真实 iOS Safari 的地址栏、安全区、输入法和 GPU 测试。
